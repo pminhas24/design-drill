@@ -1,0 +1,45 @@
+export const TOPICS = [
+  "caching",
+  "load-balancing",
+  "databases",
+  "replication",
+  "partitioning",
+  "consistency",
+  "messaging",
+  "api-design",
+  "reliability",
+  "estimation",
+  "networking",
+  "storage",
+] as const;
+
+export type Topic = (typeof TOPICS)[number];
+
+/** 1 = warm-up, 2 = interview standard, 3 = senior-level nuance */
+export type Difficulty = 1 | 2 | 3;
+
+type Base = {
+  /** Stable id, never reused: "<topic>-<number>" */
+  id: string;
+  topic: Topic;
+  difficulty: Difficulty;
+  prompt: string;
+  /** Shown after answering. Plain language, 1-4 sentences. */
+  explanation: string;
+};
+
+export type ChoiceQuestion = Base & {
+  kind: "choice";
+  choices: string[];
+  /** Index into choices */
+  answer: number;
+};
+
+export type ShortQuestion = Base & {
+  kind: "short";
+  /** Points a good answer covers. Used for self-check now and AI feedback later. */
+  keyPoints: string[];
+  sampleAnswer: string;
+};
+
+export type Question = ChoiceQuestion | ShortQuestion;
