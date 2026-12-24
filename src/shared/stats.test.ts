@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { QUESTIONS } from "../content/questions.js";
-import { TOPICS } from "../content/types.js";
+import { TOPICS, topicLabel } from "../content/types.js";
 import { emptyProgress, recordAnswer, type Progress } from "./daily.js";
 import { pastDays, reviews, topicResults } from "./stats.js";
 
@@ -11,6 +11,13 @@ const progress = (): Progress => {
   p = recordAnswer(p, "storage-1", true, DAY);
   return recordAnswer(p, "gone-1", false, "2027-01-01");
 };
+
+describe("topicLabel", () => {
+  it("reads naturally", () => {
+    expect(topicLabel("load-balancing")).toBe("Load balancing");
+    expect(topicLabel("api-design")).toBe("API design");
+  });
+});
 
 describe("topicResults", () => {
   it("counts answered questions and those right last time, for every topic", () => {

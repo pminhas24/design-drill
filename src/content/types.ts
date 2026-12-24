@@ -15,6 +15,13 @@ export const TOPICS = [
 
 export type Topic = (typeof TOPICS)[number];
 
+/** "load-balancing" becomes "Load balancing". */
+export function topicLabel(topic: Topic): string {
+  if (topic === "api-design") return "API design";
+  const words = topic.replaceAll("-", " ");
+  return words[0]!.toUpperCase() + words.slice(1);
+}
+
 /** 1 = warm-up, 2 = interview standard, 3 = senior-level nuance */
 export type Difficulty = 1 | 2 | 3;
 

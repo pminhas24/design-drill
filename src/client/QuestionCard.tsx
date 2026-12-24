@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { useFocusOnMount } from "./useFocusOnMount.js";
 import { useKeys } from "./useKeys.js";
-import type { Question } from "../content/types.js";
+import { topicLabel, type Question } from "../content/types.js";
 import { displayChoices, type OpenQuestion } from "../shared/daily.js";
 
 type Props = {
@@ -19,7 +19,7 @@ export function QuestionCard({ question, day, position, total, open, onAnswer, o
   const heading = useFocusOnMount<HTMLHeadingElement>();
   return (
     <section className="card">
-      <p className="muted">{`Question ${position} of ${total} · ${question.topic.replaceAll("-", " ")}`}</p>
+      <p className="muted">{`Question ${position} of ${total} · ${topicLabel(question.topic)}`}</p>
       <h2 className="prompt" ref={heading} tabIndex={-1}>{question.prompt}</h2>
       {question.kind === "choice" ? (
         <Choice question={question} day={day} open={open} onAnswer={onAnswer} onOpen={onOpen} />

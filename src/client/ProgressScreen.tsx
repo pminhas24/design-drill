@@ -1,5 +1,6 @@
 import { useState, type ChangeEvent } from "react";
 import { QUESTIONS } from "../content/questions.js";
+import { topicLabel } from "../content/types.js";
 import type { DayKey, Progress } from "../shared/daily.js";
 import { pastDays, reviews, topicResults } from "../shared/stats.js";
 import { exportProgress, importProgress, type ImportResult } from "../shared/transfer.js";
@@ -52,9 +53,7 @@ export function ProgressScreen({ progress, today, onImport }: Props) {
           <tbody>
             {topicResults(QUESTIONS, progress).map((t) => (
               <tr key={t.topic}>
-                <th scope="row" className="topic">
-                  {t.topic.replaceAll("-", " ")}
-                </th>
+                <th scope="row">{topicLabel(t.topic)}</th>
                 <td>{`${t.answered} of ${t.total}`}</td>
                 <td>{t.answered === 0 ? "-" : `${t.right} of ${t.answered}`}</td>
               </tr>

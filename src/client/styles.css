@@ -44,7 +44,7 @@ h2:focus, h3:focus { outline: none; }
 .results th, .results td { padding: 0.4rem 0.5rem 0.4rem 0; border-bottom: 1px solid var(--line); text-align: left; font-weight: inherit; }
 .results td, .results thead th:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
 .results thead th { font-size: 0.85rem; opacity: 0.8; }
-.topic { text-transform: capitalize; }
+.results th:last-child, .results td:last-child { padding-right: 0; }
 .plain { list-style: none; padding: 0; margin: 0; }
 .plain li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.4rem 0; border-bottom: 1px solid var(--line); }
 .error { color: light-dark(#b3341f, #ff9d8a); }
