@@ -16,6 +16,25 @@ describe("question bank", () => {
   it("has enough questions for a week of daily drills", () => {
     expect(QUESTIONS.length).toBeGreaterThanOrEqual(35);
   });
+
+  it("has at least 120 questions, spread evenly over topics and levels", () => {
+    expect(QUESTIONS.length).toBeGreaterThanOrEqual(120);
+    for (const t of TOPICS) {
+      const inTopic = QUESTIONS.filter((q) => q.topic === t);
+      expect(inTopic.length, t).toBeGreaterThanOrEqual(8);
+      expect(new Set(inTopic.map((q) => q.difficulty)).size, `levels in ${t}`).toBe(3);
+    }
+  });
+
+  it("has about one short answer in five", () => {
+    const share = QUESTIONS.filter((q) => q.kind === "short").length / QUESTIONS.length;
+    expect(share).toBeGreaterThan(0.17);
+    expect(share).toBeLessThan(0.23);
+  });
+
+  it("does not repeat a prompt", () => {
+    expect(new Set(QUESTIONS.map((q) => q.prompt)).size).toBe(QUESTIONS.length);
+  });
 });
 
 describe("validateQuestions", () => {

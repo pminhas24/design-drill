@@ -229,7 +229,7 @@ export const QUESTIONS: Question[] = [
       "You run three identical stateless web servers behind a load balancer. One needs a security patch and a restart. How do you avoid downtime?",
     choices: [
       "Take it out of rotation, let its open requests finish, patch it, then add it back",
-      "Restart all three together so they stay on the same version",
+      "Restart all three together at a quiet hour, so that they always stay on exactly the same version",
       "Patch it while it is still receiving new requests",
       "Point DNS at a maintenance page until the patch is done",
     ],
@@ -247,7 +247,7 @@ export const QUESTIONS: Question[] = [
     choices: [
       "Keep session data in a store that both servers can read",
       "Ask users to log in again when it happens",
-      "Make each server's memory larger",
+      "Give each server enough memory to hold every user's session at once",
       "Send all the traffic to the first server",
     ],
     answer: 0,
@@ -281,7 +281,7 @@ export const QUESTIONS: Question[] = [
     choices: [
       "The balancer pulls every server, so even pages that need no database go down",
       "The balancer sends the traffic to the database instead",
-      "Only the servers with open database connections are removed",
+      "Only the servers that happen to have open database connections at that moment are removed",
       "Nothing changes, because health checks do not affect routing",
     ],
     answer: 0,
@@ -297,7 +297,7 @@ export const QUESTIONS: Question[] = [
       "Several independent load balancers each see only their own share of traffic. Each one picks two random servers and sends the request to the less busy of the two. Why is this often better than each one picking the server it thinks is least busy overall?",
     choices: [
       "It avoids every balancer rushing to the same server on stale information",
-      "It guarantees that all servers have exactly equal load",
+      "It guarantees that every server has exactly the same number of requests at all times",
       "It removes the need for health checks",
       "It always sends a given user to the same server",
     ],
@@ -420,7 +420,7 @@ export const QUESTIONS: Question[] = [
       "A page lists 50 blog posts and runs one more query per post to fetch its author. What is the usual fix?",
     choices: [
       "Fetch all the authors in one query, with a join or a list of ids",
-      "Run the 51 queries on a faster network",
+      "Run the 51 queries at the same time from a larger group of app servers",
       "Store the page in a transaction",
       "Add an index on the post's title",
     ],
@@ -488,7 +488,7 @@ export const QUESTIONS: Question[] = [
       "Your app runs on 200 small instances, and each keeps a pool of 20 database connections. The database starts to struggle even though few queries are running. What should you try first?",
     choices: [
       "A shared connection pooler between the app and the database",
-      "A larger pool in each app instance",
+      "A larger pool in each app instance, so that no request waits for a connection",
       "An index on every column",
       "A longer query timeout",
     ],
@@ -607,7 +607,7 @@ export const QUESTIONS: Question[] = [
       "Up to about 4 seconds of confirmed writes may be missing",
       "No loss, because replicas are exact copies",
       "All writes from the past day are lost",
-      "Reads fail until the old primary comes back",
+      "Reads and writes both fail until the old primary comes back online",
     ],
     answer: 0,
     explanation:
@@ -623,7 +623,7 @@ export const QUESTIONS: Question[] = [
     choices: [
       "A primary that cannot reach a majority must stop accepting writes",
       "Let both take writes and keep whichever has more rows",
-      "Give the old primary a faster disk",
+      "Let both take writes, and have the old primary copy its rows over at the end of each day",
       "Send reads to both and compare the answers",
     ],
     answer: 0,
@@ -796,7 +796,7 @@ export const QUESTIONS: Question[] = [
       "Split that post's counter into several sub-counters and add them up on read",
       "Hash the post id with a stronger hash function",
       "Move to range partitioning on the post id",
-      "Give the shard a second index on post id",
+      "Give the shard a second index on post id, so that each like finds its row faster",
     ],
     answer: 0,
     explanation:
@@ -812,7 +812,7 @@ export const QUESTIONS: Question[] = [
     choices: [
       "Create many more logical partitions than servers, and move whole partitions as you add servers",
       "Keep mod 4 and give each server a bigger disk forever",
-      "Change to mod 5 when the fifth server arrives",
+      "Change the formula to mod 5 when the fifth server arrives, and then to mod 6 for the sixth one after that",
       "Pick a random shard for each write",
     ],
     answer: 0,
@@ -915,7 +915,7 @@ export const QUESTIONS: Question[] = [
       "If writes stop, all copies will come to hold the same value",
       "Every read returns the newest value",
       "All copies are updated at the same instant",
-      "Writes are never lost, whatever fails",
+      "Writes are never lost, whatever combination of machines happens to fail",
     ],
     answer: 0,
     explanation:
@@ -931,7 +931,7 @@ export const QUESTIONS: Question[] = [
     choices: [
       "The check for a free seat and the booking happen as one atomic step",
       "Both people see a success page, and one is refunded later",
-      "Both servers have the same amount of memory",
+      "Both servers show the same number of free seats when each page first loads",
       "The seat count is cached on each server",
     ],
     answer: 0,
@@ -982,7 +982,7 @@ export const QUESTIONS: Question[] = [
     choices: [
       "Y did not cause X, but X may or may not have led to Y",
       "X definitely caused Y",
-      "X happened exactly 4 milliseconds before Y",
+      "X happened exactly 4 milliseconds before Y on a shared clock",
       "Both events happened at the same time",
     ],
     answer: 0,
@@ -1086,7 +1086,7 @@ export const QUESTIONS: Question[] = [
     choices: [
       "The extra orders wait in the queue and are worked off after the rush",
       "The workers become fast enough for 500 per second",
-      "Orders above 300 per second are rejected",
+      "Orders above 300 per second are rejected, so the workers never fall behind at all",
       "Every order finishes within a second",
     ],
     answer: 0,
@@ -1153,7 +1153,7 @@ export const QUESTIONS: Question[] = [
       "Your service saves an order to its database and then publishes an event. Sometimes it crashes in between, so the event is never sent. Which pattern fixes this?",
     choices: [
       "Write the event to an outbox table in the same transaction, and publish from there",
-      "Publish the event first and then save the order",
+      "Publish the event first and save the order afterwards, so that a crash can only ever lose the order",
       "Wait one second between the two steps",
       "Publish the event twice each time",
     ],
@@ -1283,7 +1283,7 @@ export const QUESTIONS: Question[] = [
     choices: [
       "Some posts from the previous page show up again",
       "The newest posts are deleted",
-      "The pages load in a random order",
+      "The pages load in a random order that changes on each scroll",
       "Every page after the first is empty",
     ],
     answer: 0,
@@ -1317,7 +1317,7 @@ export const QUESTIONS: Question[] = [
     choices: [
       "Return 202 with a job id at once, and let the client check the job or get a callback",
       "Hold the connection open until the export is done",
-      "Return 200 at once and email an engineer if it fails",
+      "Return 200 with an empty file at once, and email an engineer to finish the export by hand if it fails",
       "Ask the client to send the request again every second until it works",
     ],
     answer: 0,
@@ -1477,7 +1477,7 @@ export const QUESTIONS: Question[] = [
       "Show the page without recommendations, or with a generic list",
       "Show an error page until recommendations are back",
       "Keep retrying until recommendations load",
-      "Send shoppers to the home page",
+      "Send shoppers to the home page until all of the services are healthy again",
     ],
     answer: 0,
     explanation:
@@ -1509,7 +1509,7 @@ export const QUESTIONS: Question[] = [
       "Your target is 99.9 percent of requests succeeding over 30 days. Ten days in, you have used 90 percent of the allowed failures. What does the error budget idea suggest?",
     choices: [
       "Slow down risky releases and put reliability work first until the budget recovers",
-      "Lower the target to 99 percent for the rest of the month",
+      "Lower the target to 99 percent for the rest of the month, so that the releases can carry on as planned",
       "Release faster, before the budget runs out",
       "Stop measuring until the 30 days are over",
     ],
@@ -1735,7 +1735,7 @@ export const QUESTIONS: Question[] = [
     choices: [
       "Turns the site's name into an IP address the browser can connect to",
       "Encrypts the page while it travels",
-      "Picks the fastest cable to your server",
+      "Checks that the site's content has not been changed since the last visit",
       "Stores the site's cookies",
     ],
     answer: 0,
@@ -1769,7 +1769,7 @@ export const QUESTIONS: Question[] = [
     choices: [
       "Reuse connections, so the setup round trips happen only once",
       "Add more CPU to the API servers",
-      "Return the errors in a shorter format",
+      "Return the errors in a shorter format, with less text for clients to read",
       "Turn off the server's request logs",
     ],
     answer: 0,
@@ -1941,7 +1941,7 @@ export const QUESTIONS: Question[] = [
       "Users upload large videos through your app servers, which then copy them to object storage. The app servers are running out of bandwidth. What is the best fix?",
     choices: [
       "Give the client a short-lived signed URL to upload straight to object storage",
-      "Compress the videos on the app servers after they arrive",
+      "Compress the videos on the app servers after they arrive, before copying them to object storage",
       "Make the storage bucket writable by anyone",
       "Save the videos in the database instead",
     ],
@@ -1975,7 +1975,7 @@ export const QUESTIONS: Question[] = [
       "A dashboard sums one column over a billion rows, in a table with 80 columns. Why is a column-based format much faster here than a row-based one?",
     choices: [
       "It reads only the column it needs, and similar values compress well",
-      "It keeps every column of a row next to each other",
+      "It keeps every column of a row next to each other, so one read returns the whole row",
       "It holds the whole table in memory",
       "It makes updates to single rows faster",
     ],
@@ -1992,7 +1992,7 @@ export const QUESTIONS: Question[] = [
       "An LSM-tree storage engine writes to memory first and then flushes sorted files to disk. Why does it need compaction in the background?",
     choices: [
       "To merge files, so reads check fewer of them and old versions are removed",
-      "To turn the files into a single B-tree in memory",
+      "To turn all of the files into a single B-tree in memory that replaces the ones on disk",
       "To copy the files to other servers",
       "To encrypt the files once they are full",
     ],
