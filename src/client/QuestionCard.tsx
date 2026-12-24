@@ -1,24 +1,27 @@
-import { useState } from "react";
+import { useMemo } from "react";
 import type { Question } from "../content/types.js";
-import { displayChoices } from "../shared/daily.js";
+import { displayChoices, type OpenQuestion } from "../shared/daily.js";
 
 type Props = {
   question: Question;
   day: string;
   position: number;
   total: number;
-  onAnswer: (id: string, correct: boolean) => void;
+  /** Saved state of this question, if the person has picked, typed or revealed anything. */
+  open?: OpenQuestion;
+  onAnswer: (id: string, correct: boolean, picked?: number) => void;
+  onOpen: (open: OpenQuestion | undefined) => void;
 };
 
-export function QuestionCard({ question, day, position, total, onAnswer }: Props) {
+export function QuestionCard({ question, day, position, total, open, onAnswer, onOpen }: Props) {
   return (
     <section className="card">
       <p className="muted">{`Question ${position} of ${total} · ${question.topic.replaceAll("-", " ")}`}</p>
       <h2 className="prompt">{question.prompt}</h2>
       {question.kind === "choice" ? (
-        <Choice question={question} day={day} onAnswer={onAnswer} />
+        <Choice question={question} day={day} open={open} onAnswer={onAnswer} onOpen={onOpen} />
       ) : (
-        <Short question={question} onAnswer={onAnswer} />
+        <Short question={question} open={open} onAnswer={onAnswer} onOpen={onOpen} />
       )}
     </section>
   );
@@ -27,15 +30,13 @@ export function QuestionCard({ question, day, position, total, onAnswer }: Props
 function Choice({
   question,
   day,
+  open,
   onAnswer,
-}: {
-  question: Extract<Question, { kind: "choice" }>;
-  day: string;
-  onAnswer: Props["onAnswer"];
-}) {
-  const [shown] = useState(() => displayChoices(question, day));
-  const [picked, setPicked] = useState<number | null>(null);
-  const correct = picked === shown.answer;
+  onOpen,
+}: Pick<Props, "day" | "open" | "onAnswer" | "onOpen"> & { question: Extract<Question, { kind: "choice" }> }) {
+  const shown = useMemo(() => displayChoices(question, day), [question, day]);
+  const picked = open?.picked === undefined ? null : shown.order.indexOf(open.picked);
+  const pick = (i: number) => onAnswer(question.id, i === shown.answer, shown.order[i]);
 
   return (
     <>
@@ -45,7 +46,7 @@ function Choice({
             picked === null ? "" : i === shown.answer ? "right" : i === picked ? "wrong" : "dim";
           return (
             <li key={c}>
-              <button className={`choice ${state}`} disabled={picked !== null} onClick={() => setPicked(i)}>
+              <button className={`choice ${state}`} disabled={picked !== null} onClick={() => pick(i)}>
                 {c}
               </button>
             </li>
@@ -54,9 +55,9 @@ function Choice({
       </ol>
       {picked !== null && (
         <Feedback
-          title={correct ? "Correct" : "Not quite"}
+          title={picked === shown.answer ? "Correct" : "Not quite"}
           explanation={question.explanation}
-          onNext={() => onAnswer(question.id, correct)}
+          onNext={() => onOpen(undefined)}
         />
       )}
     </>
@@ -65,13 +66,12 @@ function Choice({
 
 function Short({
   question,
+  open,
   onAnswer,
-}: {
-  question: Extract<Question, { kind: "short" }>;
-  onAnswer: Props["onAnswer"];
-}) {
-  const [text, setText] = useState("");
-  const [revealed, setRevealed] = useState(false);
+  onOpen,
+}: Pick<Props, "open" | "onAnswer" | "onOpen"> & { question: Extract<Question, { kind: "short" }> }) {
+  const text = open?.text ?? "";
+  const revealed = open?.revealed ?? false;
 
   return (
     <>
@@ -81,10 +81,10 @@ function Short({
         placeholder="Write your answer in a few sentences."
         value={text}
         disabled={revealed}
-        onChange={(e) => setText(e.target.value)}
+        onChange={(e) => onOpen({ id: question.id, text: e.target.value })}
       />
       {!revealed ? (
-        <button className="primary" onClick={() => setRevealed(true)}>
+        <button className="primary" onClick={() => onOpen({ id: question.id, text, revealed: true })}>
           Check my answer
         </button>
       ) : (

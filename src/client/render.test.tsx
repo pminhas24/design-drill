@@ -10,7 +10,7 @@ it("renders the start screen and every question", () => {
   const html = renderToString(createElement(App));
   expect(html).toContain("Start today");
   for (const q of QUESTIONS) {
-    const h = renderToString(createElement(QuestionCard, { question: q, day: "2027-01-05", position: 1, total: 5, onAnswer: () => {} }));
+    const h = renderToString(createElement(QuestionCard, { question: q, day: "2027-01-05", position: 1, total: 5, onAnswer: () => {}, onOpen: () => {} }));
     expect(h).toContain("Question 1 of 5");
   }
 });

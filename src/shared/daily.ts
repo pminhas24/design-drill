@@ -42,13 +42,13 @@ export function shuffle<T>(items: readonly T[], rand: () => number): T[] {
   return out;
 }
 
-/** Choices in display order, plus where the correct one landed. */
+/** Choices in display order, where the correct one landed, and each one's original index. */
 export function displayChoices(q: { id: string; choices: string[]; answer: number }, day: DayKey) {
   const order = shuffle(
     q.choices.map((_, i) => i),
     seededRandom(`${day}:${q.id}`),
   );
-  return { choices: order.map((i) => q.choices[i]!), answer: order.indexOf(q.answer) };
+  return { choices: order.map((i) => q.choices[i]!), answer: order.indexOf(q.answer), order };
 }
 
 // ---------- progress ----------
@@ -67,30 +67,59 @@ export type Progress = {
   session: Session | null;
 };
 
-export type Session = { day: DayKey; ids: string[]; results: Record<string, boolean> };
+export type Session = { day: DayKey; ids: string[]; results: Record<string, boolean>; open?: OpenQuestion };
+
+/** The question on screen, saved so a reload shows it exactly as it was left. */
+export type OpenQuestion = {
+  id: string;
+  /** Multiple choice: the pick, as an index into the question's own `choices`. */
+  picked?: number;
+  /** Short answer: what has been typed, and whether the sample answer has been shown. */
+  text?: string;
+  revealed?: boolean;
+};
 
 export function emptyProgress(): Progress {
   return { version: 1, attempts: {}, streak: { count: 0, lastDay: null }, history: {}, session: null };
 }
 
-/** Today's session, starting a new one if the stored one is from another day. */
+export function isFinished(s: Session): boolean {
+  return s.ids.every((id) => id in s.results);
+}
+
+function isUnderway(s: Session): boolean {
+  return !isFinished(s) && (Object.keys(s.results).length > 0 || s.open !== undefined);
+}
+
+/** The session to show on `day`: that day's, or one left unfinished the day before, or else a new one. */
 export function sessionFor(p: Progress, questions: Question[], day: DayKey): Progress {
-  if (p.session?.day === day) return p;
+  const s = p.session;
+  if (s && (s.day === day || (isUnderway(s) && addDays(s.day, 1) === day))) return p;
   const ids = pickDaily(questions, p, day).map((q) => q.id);
   return { ...p, session: { day, ids, results: {} } };
 }
 
-/** Records one answer in today's session and in the review schedule. Finishes the day after the last one. */
-export function answer(p: Progress, id: string, correct: boolean, day: DayKey): Progress {
+/**
+ * Records one answer in the current session and in the review schedule. Finishes the day after the last one.
+ * A drill finished past midnight counts for the day it began; reviews are spaced from `day`, when it was answered.
+ * Pass `picked` for multiple choice, to keep the question open until the person has read the feedback.
+ */
+export function answer(p: Progress, id: string, correct: boolean, day: DayKey, picked?: number): Progress {
   const s = p.session;
-  if (!s || s.day !== day || !s.ids.includes(id) || id in s.results) return p;
+  if (!s || !s.ids.includes(id) || id in s.results) return p;
   const results = { ...s.results, [id]: correct };
-  let next: Progress = { ...recordAnswer(p, id, correct, day), session: { ...s, results } };
+  const open = picked === undefined ? undefined : { id, picked };
+  let next: Progress = { ...recordAnswer(p, id, correct, day), session: { ...s, results, open } };
   if (Object.keys(results).length === s.ids.length) {
     const right = Object.values(results).filter(Boolean).length;
-    next = completeDay(next, day, right, s.ids.length);
+    next = completeDay(next, s.day, right, s.ids.length);
   }
   return next;
+}
+
+/** Saves or clears the question on screen without answering it. */
+export function setOpen(p: Progress, open: OpenQuestion | undefined): Progress {
+  return p.session ? { ...p, session: { ...p.session, open } } : p;
 }
 
 /** Reads stored progress, falling back to empty progress if it is missing or damaged. */
@@ -117,13 +146,15 @@ export function recordAnswer(p: Progress, id: string, correct: boolean, day: Day
 
 export function completeDay(p: Progress, day: DayKey, correct: number, total: number): Progress {
   const { lastDay, count } = p.streak;
+  const history = { ...p.history, [day]: { correct, total } };
+  if (lastDay && day < lastDay) return { ...p, history };
   let next = 1;
   if (lastDay === day) next = count;
   else if (lastDay && addDays(lastDay, 1) === day) next = count + 1;
   return {
     ...p,
     streak: { count: next, lastDay: day },
-    history: { ...p.history, [day]: { correct, total } },
+    history,
   };
 }
 

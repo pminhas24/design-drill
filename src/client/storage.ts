@@ -10,6 +10,15 @@ export function loadProgress(): Progress {
   }
 }
 
+/** Calls back when another tab changes the saved progress. */
+export function onProgressChange(callback: () => void): () => void {
+  const listener = (e: StorageEvent) => {
+    if (e.key === KEY || e.key === null) callback();
+  };
+  window.addEventListener("storage", listener);
+  return () => window.removeEventListener("storage", listener);
+}
+
 export function saveProgress(p: Progress): void {
   try {
     localStorage.setItem(KEY, JSON.stringify(p));

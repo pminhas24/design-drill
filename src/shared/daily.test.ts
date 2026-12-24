@@ -71,6 +71,15 @@ describe("streaks", () => {
   });
 });
 
+describe("completeDay", () => {
+  it("does not break the streak when an earlier day is finished late", () => {
+    const p = completeDay(completeDay(emptyProgress(), "2027-01-04", 5, 5), "2027-01-05", 5, 5);
+    const late = completeDay(p, "2027-01-03", 4, 5);
+    expect(late.streak).toEqual({ count: 2, lastDay: "2027-01-05" });
+    expect(late.history["2027-01-03"]).toEqual({ correct: 4, total: 5 });
+  });
+});
+
 describe("sessions", () => {
   it("freezes the day's set and finishes the day after the last answer", () => {
     let p = sessionFor(emptyProgress(), QUESTIONS, DAY);
