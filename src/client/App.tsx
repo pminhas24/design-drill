@@ -54,6 +54,7 @@ export function App() {
     const next = sessionFor(imported, QUESTIONS, today);
     setProgress(next);
     setStarted(Boolean(next.session!.open));
+    return saveProgress(next);
   };
   const startToday = () => {
     setProgress((p) => sessionFor(p, QUESTIONS, today));

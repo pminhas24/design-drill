@@ -1,4 +1,4 @@
-import { useState, type ChangeEvent } from "react";
+import { useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import { QUESTIONS } from "../content/questions.js";
 import { topicLabel } from "../content/types.js";
 import type { DayKey, Progress } from "../shared/daily.js";
@@ -8,7 +8,12 @@ import { useFocusOnMount } from "./useFocusOnMount.js";
 
 const DAYS_SHOWN = 30;
 
-type Props = { progress: Progress; today: DayKey; onImport: (p: Progress) => void };
+type Props = {
+  progress: Progress;
+  today: DayKey;
+  /** Replaces all progress. Returns false if the browser could not save it. */
+  onImport: (p: Progress) => boolean;
+};
 
 export function ProgressScreen({ progress, today, onImport }: Props) {
   const heading = useFocusOnMount<HTMLHeadingElement>();
@@ -90,7 +95,8 @@ export function ProgressScreen({ progress, today, onImport }: Props) {
 
 function Transfer({ progress, today, onImport }: Props) {
   const [result, setResult] = useState<ImportResult | null>(null);
-  const [imported, setImported] = useState(false);
+  const [imported, setImported] = useState<"saved" | "unsaved" | null>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
 
   const download = () => {
     const url = URL.createObjectURL(new Blob([exportProgress(progress)], { type: "application/json" }));
@@ -106,9 +112,9 @@ function Transfer({ progress, today, onImport }: Props) {
     const input = e.target;
     const file = input.files?.[0];
     if (!file) return;
-    setImported(false);
+    setImported(null);
     try {
-      setResult(importProgress(await readText(file)));
+      setResult(importProgress(await readText(file), today));
     } catch {
       setResult({ ok: false, error: "Design Drill could not read this file." });
     }
@@ -118,7 +124,7 @@ function Transfer({ progress, today, onImport }: Props) {
 
   return (
     <section className="card" aria-labelledby="transfer-heading">
-      <h2 id="transfer-heading">Move your progress</h2>
+      <h2 id="transfer-heading" ref={heading} tabIndex={-1}>Move your progress</h2>
       <p>Progress is saved only in this browser. Export a file to keep a copy or to move it to another device.</p>
       <div className="row">
         <button onClick={download}>Export progress</button>
@@ -134,27 +140,48 @@ function Transfer({ progress, today, onImport }: Props) {
       )}
       {result?.ok && (
         <div className="feedback" role="group" aria-label="Confirm import">
-          <p>
+          <FocusedText>
             {`This file has ${count(Object.keys(result.progress.attempts).length, "answered question")} and ${count(pastDays(result.progress).length, "finished day")}. `}
             It will replace all the progress in this browser. Export first if you want to keep a copy.
-          </p>
+          </FocusedText>
           <div className="row">
             <button
               className="primary"
               onClick={() => {
-                onImport(result.progress);
+                setImported(onImport(result.progress) ? "saved" : "unsaved");
                 setResult(null);
-                setImported(true);
               }}
             >
               Replace my progress
             </button>
-            <button onClick={() => setResult(null)}>Cancel</button>
+            <button
+              onClick={() => {
+                setResult(null);
+                heading.current?.focus();
+              }}
+            >
+              Cancel
+            </button>
           </div>
         </div>
       )}
-      {imported && <p role="status">Progress imported.</p>}
+      {imported === "saved" && <FocusedText>Progress imported.</FocusedText>}
+      {imported === "unsaved" && (
+        <FocusedText>
+          Progress imported for now, but this browser could not save it. It will be gone when you close the page.
+        </FocusedText>
+      )}
     </section>
+  );
+}
+
+/** Text that takes focus when it appears, so the next step is read out and Tab carries on from here. */
+function FocusedText({ children }: { children: ReactNode }) {
+  const ref = useFocusOnMount<HTMLParagraphElement>();
+  return (
+    <p ref={ref} tabIndex={-1}>
+      {children}
+    </p>
   );
 }
 

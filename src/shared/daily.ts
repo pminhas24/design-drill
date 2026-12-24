@@ -91,15 +91,22 @@ function isUnderway(s: Session): boolean {
   return s.open !== undefined || (!isFinished(s) && Object.keys(s.results).length > 0);
 }
 
-/** Drops questions that have left the bank, so a saved session never waits for one that cannot be shown. */
-function withoutRemoved(p: Progress, questions: Question[]): Progress {
+/** Whether the question on screen can still be shown: it is in the bank, and any pick is one of its choices. */
+function fitsBank(open: OpenQuestion, questions: Question[]): boolean {
+  const q = questions.find((x) => x.id === open.id);
+  return q !== undefined && (open.picked === undefined || (q.kind === "choice" && open.picked < q.choices.length));
+}
+
+/** Drops what no longer matches the bank, so a saved session never waits for a question that cannot be shown. */
+function fitToBank(p: Progress, questions: Question[]): Progress {
   const s = p.session;
   const known = new Set(questions.map((q) => q.id));
-  if (!s || s.ids.every((id) => known.has(id))) return p;
+  if (!s) return p;
+  const open = s.open && fitsBank(s.open, questions) ? s.open : undefined;
+  if (open === s.open && s.ids.every((id) => known.has(id))) return p;
   const ids = s.ids.filter((id) => known.has(id));
   if (ids.length === 0) return { ...p, session: null };
   const results = Object.fromEntries(Object.entries(s.results).filter(([id]) => known.has(id)));
-  const open = s.open && known.has(s.open.id) ? s.open : undefined;
   const session = { ...s, ids, results, open };
   const next = { ...p, session };
   if (!isFinished(session) || p.history[s.day]) return next;
@@ -108,7 +115,7 @@ function withoutRemoved(p: Progress, questions: Question[]): Progress {
 
 /** The session to show on `day`: that day's, or one left unfinished the day before, or else a new one. */
 export function sessionFor(saved: Progress, questions: Question[], day: DayKey): Progress {
-  const p = withoutRemoved(saved, questions);
+  const p = fitToBank(saved, questions);
   const s = p.session;
   if (s && (s.day === day || (isUnderway(s) && addDays(s.day, 1) === day))) return p;
   const ids = pickDaily(questions, p, day).map((q) => q.id);
@@ -230,11 +237,11 @@ export function completeDay(p: Progress, day: DayKey, correct: number, total: nu
   };
 }
 
-/** The streak as it stands today: it lapses once a whole day is missed. */
+/** The streak as it stands today: it lapses once a whole day is missed. Travel west can make the last day tomorrow. */
 export function currentStreak(p: Progress, today: DayKey): number {
   const { lastDay, count } = p.streak;
   if (!lastDay) return 0;
-  return lastDay === today || addDays(lastDay, 1) === today ? count : 0;
+  return [-1, 0, 1].some((n) => addDays(today, n) === lastDay) ? count : 0;
 }
 
 export const DAILY_SIZE = 5;

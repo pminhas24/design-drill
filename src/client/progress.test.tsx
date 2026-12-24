@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, renderHook, screen, within } from "@testing-library/react";
 import { QUESTIONS } from "../content/questions.js";
 import { emptyProgress, type Progress } from "../shared/daily.js";
 import { exportProgress, importProgress } from "../shared/transfer.js";
 import { App } from "./App.js";
+import { useKeys } from "./useKeys.js";
 
 const KEY = "design-drill:progress:v1";
 const DAY = "2027-01-05";
@@ -52,7 +53,10 @@ describe("progress screen", () => {
     render(<App />);
     click("Progress");
     const row = screen.getByRole("row", { name: /^caching/i });
-    expect(within(row).getAllByRole("cell").map((c) => c.textContent)).toEqual(["2 of 10", "1 of 2"]);
+    expect(within(row).getAllByRole("cell").map((c) => c.textContent)).toEqual([
+      `2 of ${QUESTIONS.filter((q) => q.topic === "caching").length}`,
+      "1 of 2",
+    ]);
     expect(screen.getByText(/Jan 4/).closest("li")!.textContent).toContain("4 of 5");
     const due = screen.getByRole("region", { name: /due for review/i });
     expect(within(due).getByText(prompt("caching-1"))).toBeTruthy();
@@ -98,7 +102,7 @@ describe("export and import", () => {
       r.onload = () => resolve(r.result as string);
       r.readAsText(blob!);
     });
-    expect(importProgress(text)).toEqual({ ok: true, progress: base });
+    expect(importProgress(text, DAY)).toEqual({ ok: true, progress: base });
   });
 
   it("asks before replacing progress, and can be cancelled", async () => {
@@ -108,12 +112,27 @@ describe("export and import", () => {
     const other = { ...base, streak: { count: 9, lastDay: DAY }, history: { [DAY]: { correct: 5, total: 5 } } };
     await chooseFile(exportProgress(other));
     expect(saved().streak.count).toBe(1);
+    expect(document.activeElement!.textContent).toMatch(/will replace all the progress/);
     click("Cancel");
     expect(saved().streak.count).toBe(1);
+    expect(document.activeElement).toBe(screen.getByRole("heading", { name: "Move your progress" }));
     await chooseFile(exportProgress(other));
     click("Replace my progress");
     expect(saved().streak.count).toBe(9);
     expect(screen.getByText("9 day streak")).toBeTruthy();
+    expect(document.activeElement!.textContent).toBe("Progress imported.");
+  });
+
+  it("warns when the browser could not save the import", async () => {
+    seed();
+    render(<App />);
+    click("Progress");
+    await chooseFile(exportProgress({ ...base, streak: { count: 9, lastDay: DAY } }));
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new DOMException("full", "QuotaExceededError");
+    });
+    click("Replace my progress");
+    expect(document.activeElement!.textContent).toMatch(/could not save/);
   });
 
   it("explains a bad file and changes nothing", async () => {
@@ -123,6 +142,22 @@ describe("export and import", () => {
     await chooseFile("not json");
     expect(screen.getByRole("alert").textContent).toMatch(/design drill/i);
     expect(saved()).toEqual(base);
+  });
+});
+
+describe("useKeys", () => {
+  it("reports single key presses, but not typing in a field or a held key", () => {
+    const onKey = vi.fn();
+    renderHook(() => useKeys(onKey));
+    const box = document.body.appendChild(document.createElement("textarea"));
+    fireEvent.keyDown(box, { key: "1" });
+    fireEvent.keyDown(document.body, { key: "2", repeat: true });
+    expect(onKey).not.toHaveBeenCalled();
+    box.disabled = true;
+    fireEvent.keyDown(box, { key: "3" });
+    fireEvent.keyDown(document.body, { key: "4" });
+    expect(onKey.mock.calls).toEqual([["3"], ["4"]]);
+    box.remove();
   });
 });
 
@@ -150,8 +185,9 @@ describe("keyboard", () => {
     key("1", { ctrlKey: true });
     expect(saved().session!.results).toEqual({});
     key("1");
-    key("Enter", { repeat: true });
-    expect(screen.getByRole("button", { name: /next/i })).toBeTruthy();
+    // The browser turns an Enter that is not cancelled into a click on the focused button.
+    expect(key("Enter", { repeat: true })).toBe(false);
+    expect(key("Enter")).toBe(true);
   });
 
   it("lets you type numbers and new lines in a short answer, check with Ctrl+Enter, then mark with 1 or 2", () => {

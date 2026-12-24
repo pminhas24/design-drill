@@ -26,10 +26,12 @@ export function onProgressChange(callback: () => void): () => void {
   };
 }
 
-export function saveProgress(p: Progress): void {
+/** Returns false if the browser refused. Storage can be full or blocked; the drill still works for this visit. */
+export function saveProgress(p: Progress): boolean {
   try {
     localStorage.setItem(KEY, JSON.stringify(p));
+    return true;
   } catch {
-    // Storage can be full or blocked; the drill still works for this visit.
+    return false;
   }
 }

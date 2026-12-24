@@ -34,8 +34,8 @@ button.primary { background: var(--accent); border-color: var(--accent); color: 
 .short { width: 100%; box-sizing: border-box; font: inherit; padding: 0.6rem; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: inherit; margin-bottom: 0.75rem; }
 .row { display: flex; gap: 0.5rem; flex-wrap: wrap; }
 :focus-visible { outline: 3px solid var(--accent-text); outline-offset: 2px; }
-/* Headings take focus only so that screen readers and Tab carry on from the right place. */
-h2:focus, h3:focus { outline: none; }
+/* Headings and messages take focus only so that screen readers and Tab carry on from the right place. */
+h2:focus, h3:focus, p:focus { outline: none; }
 .keys { opacity: 0.7; font-size: 0.85rem; }
 @media (hover: none) { .keys { display: none; } }
 .stack { display: grid; gap: 1rem; }

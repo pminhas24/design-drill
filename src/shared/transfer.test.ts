@@ -15,7 +15,7 @@ const file = (progress: unknown) => JSON.stringify({ app: "design-drill", progre
 
 describe("export and import", () => {
   it("round-trips everything", () => {
-    expect(importProgress(exportProgress(sample()))).toEqual({ ok: true, progress: JSON.parse(JSON.stringify(sample())) });
+    expect(importProgress(exportProgress(sample()), DAY)).toEqual({ ok: true, progress: JSON.parse(JSON.stringify(sample())) });
   });
 
   it.each([
@@ -28,10 +28,11 @@ describe("export and import", () => {
     ["a bad date", file({ ...sample(), history: { "2027-02-31": { correct: 1, total: 5 } } })],
     ["more right than asked", file({ ...sample(), history: { [DAY]: { correct: 6, total: 5 } } })],
     ["a bad streak", file({ ...sample(), streak: { count: "7", lastDay: DAY } })],
+    ["a streak from far in the future", file({ ...sample(), streak: { count: 7, lastDay: "2031-01-01" } })],
     ["a broken session", file({ ...sample(), session: { day: DAY, ids: "caching-1", results: {} } })],
     ["a missing section", file({ version: 1, attempts: {}, streak: { count: 0, lastDay: null }, session: null })],
   ])("refuses %s", (_, text) => {
-    expect(importProgress(text)).toMatchObject({ ok: false, error: expect.any(String) });
+    expect(importProgress(text, DAY)).toMatchObject({ ok: false, error: expect.any(String) });
   });
 });
 
