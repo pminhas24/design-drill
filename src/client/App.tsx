@@ -4,6 +4,8 @@ import type { Question } from "../content/types.js";
 import { answer, currentStreak, dayKeyOf, sessionFor, setOpen, type OpenQuestion, type Progress } from "../shared/daily.js";
 import { loadProgress, onProgressChange, saveProgress } from "./storage.js";
 import { useToday } from "./useToday.js";
+import { ProgressScreen } from "./ProgressScreen.js";
+import { useFocusOnMount } from "./useFocusOnMount.js";
 import { QuestionCard } from "./QuestionCard.js";
 
 const byId = new Map(QUESTIONS.map((q) => [q.id, q]));
@@ -16,6 +18,7 @@ export function App() {
 
   // Progress just read from storage is not written back, so two open tabs cannot undo each other.
   const loaded = useRef<Progress | null>(null);
+  const [view, setView] = useState<"drill" | "progress">("drill");
   useEffect(() => {
     if (progress !== loaded.current) saveProgress(progress);
   }, [progress]);
@@ -47,6 +50,11 @@ export function App() {
   const onAnswer = (id: string, correct: boolean, picked?: number) =>
     setProgress((p) => answer(p, id, correct, dayKeyOf(new Date()), picked));
   const onOpen = (next: OpenQuestion | undefined) => setProgress((p) => setOpen(p, next));
+  const importProgress = (imported: Progress) => {
+    const next = sessionFor(imported, QUESTIONS, today);
+    setProgress(next);
+    setStarted(Boolean(next.session!.open));
+  };
   const startToday = () => {
     setProgress((p) => sessionFor(p, QUESTIONS, today));
     setStarted(true);
@@ -56,12 +64,15 @@ export function App() {
     <main className="shell">
       <header className="top">
         <h1>Design Drill</h1>
-        <span className="streak" aria-label={`Streak: ${streak} days`}>
-          {streak} day streak
-        </span>
+        <span className="streak">{streak} day streak</span>
+        <button className="nav" onClick={() => setView(view === "drill" ? "progress" : "drill")}>
+          {view === "drill" ? "Progress" : "Back to drill"}
+        </button>
       </header>
 
-      {!started && !done && (
+      {view === "progress" && <ProgressScreen progress={progress} today={today} onImport={importProgress} />}
+
+      {view === "drill" && !started && !done && (
         <section className="card">
           <p className="tagline">Five system design questions a day, each with a short explanation.</p>
           <p className="muted">
@@ -77,7 +88,7 @@ export function App() {
         </section>
       )}
 
-      {started && current && (
+      {view === "drill" && started && current && (
         <QuestionCard
           key={current.id}
           question={current}
@@ -90,7 +101,7 @@ export function App() {
         />
       )}
 
-      {done && <Summary progress={progress} questions={questions} today={today} onStartToday={startToday} />}
+      {view === "drill" && done && <Summary progress={progress} questions={questions} today={today} onStartToday={startToday} />}
     </main>
   );
 }
@@ -100,11 +111,12 @@ type SummaryProps = { progress: Progress; questions: Question[]; today: string; 
 function Summary({ progress, questions, today, onStartToday }: SummaryProps) {
   const { results, day } = progress.session!;
   const newDay = day !== today;
+  const heading = useFocusOnMount<HTMLHeadingElement>();
   const right = questions.filter((q) => results[q.id]).length;
   const missed = questions.filter((q) => results[q.id] === false);
   return (
     <section className="card">
-      <h2>
+      <h2 ref={heading} tabIndex={-1}>
         {newDay ? "Drill finished" : "Done for today"}: {right} of {questions.length}
       </h2>
       {missed.length > 0 ? (

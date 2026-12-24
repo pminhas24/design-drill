@@ -1,0 +1,26 @@
+import { readProgress, type Progress } from "./daily.js";
+
+const APP = "design-drill";
+
+export function exportProgress(progress: Progress): string {
+  return JSON.stringify({ app: APP, progress }, null, 2);
+}
+
+export type ImportResult = { ok: true; progress: Progress } | { ok: false; error: string };
+
+/** Reads an exported file. It is refused as a whole if any part is damaged, since importing replaces everything. */
+export function importProgress(text: string): ImportResult {
+  let file: unknown;
+  try {
+    file = JSON.parse(text);
+  } catch {
+    file = null;
+  }
+  if (typeof file !== "object" || file === null || !("app" in file) || file.app !== APP || !("progress" in file)) {
+    return { ok: false, error: "This is not a Design Drill progress file." };
+  }
+  const read = readProgress(file.progress);
+  if (!read) return { ok: false, error: "This Design Drill file is from a version this app cannot read." };
+  if (read.damaged) return { ok: false, error: "This Design Drill file is damaged, so it was not imported." };
+  return { ok: true, progress: read.progress };
+}

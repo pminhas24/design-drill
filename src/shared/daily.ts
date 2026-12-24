@@ -138,13 +138,69 @@ export function setOpen(p: Progress, open: OpenQuestion | undefined): Progress {
   return p.session ? { ...p, session: { ...p.session, open } } : p;
 }
 
-/** Reads stored progress, falling back to empty progress if it is missing or damaged. */
+type Fields = Record<string, unknown>;
+const isObject = (v: unknown): v is Fields => typeof v === "object" && v !== null && !Array.isArray(v);
+const isDay = (v: unknown): v is DayKey =>
+  typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && addDays(v, 0) === v;
+const isCount = (v: unknown): v is number => Number.isInteger(v) && (v as number) >= 0;
+
+const isAttempt = (v: unknown): v is Attempt =>
+  isObject(v) && isCount(v.box) && v.box < REVIEW_GAPS.length && isDay(v.due) && typeof v.lastCorrect === "boolean";
+const isDayResult = (v: unknown): v is { correct: number; total: number } =>
+  isObject(v) && isCount(v.correct) && isCount(v.total) && v.correct <= v.total;
+const isStreak = (v: unknown): v is Progress["streak"] =>
+  isObject(v) && isCount(v.count) && (v.lastDay === null || isDay(v.lastDay));
+
+function isOpen(v: unknown, results: Fields): v is OpenQuestion {
+  if (!isObject(v) || typeof v.id !== "string") return false;
+  // A pick is saved together with its result. Typed text only exists before there is one.
+  if (v.id in results !== (v.picked !== undefined)) return false;
+  return (
+    (v.picked === undefined || isCount(v.picked)) &&
+    (v.text === undefined || typeof v.text === "string") &&
+    (v.revealed === undefined || typeof v.revealed === "boolean")
+  );
+}
+
+function isSession(v: unknown): v is Session {
+  if (!isObject(v) || !isDay(v.day) || !Array.isArray(v.ids) || !isObject(v.results)) return false;
+  const { ids, results, open } = v;
+  return (
+    ids.length > 0 &&
+    new Set(ids).size === ids.length &&
+    ids.every((id) => typeof id === "string") &&
+    Object.entries(results).every(([id, r]) => ids.includes(id) && typeof r === "boolean") &&
+    (open === undefined || (isOpen(open, results) && ids.includes(open.id)))
+  );
+}
+
+/** Keeps every valid part of saved progress. `damaged` is true if anything had to be dropped. */
+export function readProgress(value: unknown): { progress: Progress; damaged: boolean } | null {
+  if (!isObject(value) || value.version !== 1) return null;
+  const progress = emptyProgress();
+  let damaged = false;
+  const entries = <T>(v: unknown, valid: (k: string, x: unknown) => boolean): Record<string, T> => {
+    if (!isObject(v)) {
+      damaged = true;
+      return {};
+    }
+    const good = Object.entries(v).filter(([k, x]) => valid(k, x));
+    if (good.length < Object.keys(v).length) damaged = true;
+    return Object.fromEntries(good) as Record<string, T>;
+  };
+  progress.attempts = entries(value.attempts, (_, a) => isAttempt(a));
+  progress.history = entries(value.history, (day, r) => isDay(day) && isDayResult(r));
+  if (isStreak(value.streak)) progress.streak = value.streak;
+  else damaged = true;
+  if (isSession(value.session)) progress.session = value.session;
+  else if (value.session !== null) damaged = true;
+  return { progress, damaged };
+}
+
+/** Reads stored progress, keeping what it can and falling back to empty progress if nothing is usable. */
 export function parseProgress(raw: string | null): Progress {
-  if (!raw) return emptyProgress();
   try {
-    const p = JSON.parse(raw) as Partial<Progress>;
-    if (p.version !== 1 || typeof p.attempts !== "object" || !p.streak) return emptyProgress();
-    return { ...emptyProgress(), ...p } as Progress;
+    return readProgress(JSON.parse(raw ?? "null"))?.progress ?? emptyProgress();
   } catch {
     return emptyProgress();
   }

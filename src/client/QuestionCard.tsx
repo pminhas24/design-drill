@@ -1,4 +1,6 @@
 import { useMemo } from "react";
+import { useFocusOnMount } from "./useFocusOnMount.js";
+import { useKeys } from "./useKeys.js";
 import type { Question } from "../content/types.js";
 import { displayChoices, type OpenQuestion } from "../shared/daily.js";
 
@@ -14,10 +16,11 @@ type Props = {
 };
 
 export function QuestionCard({ question, day, position, total, open, onAnswer, onOpen }: Props) {
+  const heading = useFocusOnMount<HTMLHeadingElement>();
   return (
     <section className="card">
       <p className="muted">{`Question ${position} of ${total} · ${question.topic.replaceAll("-", " ")}`}</p>
-      <h2 className="prompt">{question.prompt}</h2>
+      <h2 className="prompt" ref={heading} tabIndex={-1}>{question.prompt}</h2>
       {question.kind === "choice" ? (
         <Choice question={question} day={day} open={open} onAnswer={onAnswer} onOpen={onOpen} />
       ) : (
@@ -37,6 +40,15 @@ function Choice({
   const shown = useMemo(() => displayChoices(question, day), [question, day]);
   const picked = open?.picked === undefined ? null : shown.order.indexOf(open.picked);
   const pick = (i: number) => onAnswer(question.id, i === shown.answer, shown.order[i]);
+  const next = () => onOpen(undefined);
+
+  useKeys((key) => {
+    if (picked !== null) {
+      if (key === "Enter") next();
+    } else if (/^[1-9]$/.test(key) && Number(key) <= shown.choices.length) {
+      pick(Number(key) - 1);
+    }
+  });
 
   return (
     <>
@@ -53,11 +65,12 @@ function Choice({
           );
         })}
       </ol>
+      {picked === null && <p className="keys">Keys: 1-{shown.choices.length} to pick, Enter for next</p>}
       {picked !== null && (
         <Feedback
           title={picked === shown.answer ? "Correct" : "Not quite"}
           explanation={question.explanation}
-          onNext={() => onOpen(undefined)}
+          onNext={next}
         />
       )}
     </>
@@ -72,24 +85,37 @@ function Short({
 }: Pick<Props, "open" | "onAnswer" | "onOpen"> & { question: Extract<Question, { kind: "short" }> }) {
   const text = open?.text ?? "";
   const revealed = open?.revealed ?? false;
+  const reveal = () => onOpen({ id: question.id, text, revealed: true });
+
+  useKeys((key) => {
+    if (revealed && key === "1") onAnswer(question.id, true);
+    if (revealed && key === "2") onAnswer(question.id, false);
+  });
 
   return (
     <>
       <textarea
         className="short"
+        aria-label="Your answer"
         rows={5}
         placeholder="Write your answer in a few sentences."
         value={text}
         disabled={revealed}
         onChange={(e) => onOpen({ id: question.id, text: e.target.value })}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) reveal();
+        }}
       />
       {!revealed ? (
-        <button className="primary" onClick={() => onOpen({ id: question.id, text, revealed: true })}>
-          Check my answer
-        </button>
+        <>
+          <button className="primary" onClick={reveal}>
+            Check my answer
+          </button>
+          <p className="keys">Keys: Ctrl+Enter to check</p>
+        </>
       ) : (
         <div className="feedback">
-          <h3>A strong answer covers</h3>
+          <RevealHeading />
           <ul>
             {question.keyPoints.map((k) => (
               <li key={k}>{k}</li>
@@ -105,18 +131,32 @@ function Short({
             </button>
             <button onClick={() => onAnswer(question.id, false)}>No, review it again</button>
           </div>
+          <p className="keys">Keys: 1 for yes, 2 for no</p>
         </div>
       )}
     </>
   );
 }
 
+function RevealHeading() {
+  const heading = useFocusOnMount<HTMLHeadingElement>();
+  return (
+    <h3 ref={heading} tabIndex={-1}>
+      A strong answer covers
+    </h3>
+  );
+}
+
 function Feedback({ title, explanation, onNext }: { title: string; explanation: string; onNext: () => void }) {
+  const button = useFocusOnMount<HTMLButtonElement>();
   return (
     <div className="feedback">
-      <h3>{title}</h3>
-      <p>{explanation}</p>
-      <button className="primary" onClick={onNext}>
+      {/* Focus moves to Next, so its description is what a screen reader reads out. */}
+      <div id="feedback-text">
+        <h3>{title}</h3>
+        <p>{explanation}</p>
+      </div>
+      <button ref={button} className="primary" aria-describedby="feedback-text" onClick={onNext}>
         Next
       </button>
     </div>
