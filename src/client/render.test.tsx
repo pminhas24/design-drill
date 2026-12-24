@@ -1,0 +1,16 @@
+import { it, expect } from "vitest";
+
+// Smoke test: every screen renders without throwing, with no browser storage available.
+import { renderToString } from "react-dom/server";
+import { createElement } from "react";
+import { App } from "./App.js";
+import { QuestionCard } from "./QuestionCard.js";
+import { QUESTIONS } from "../content/questions.js";
+it("renders the start screen and every question", () => {
+  const html = renderToString(createElement(App));
+  expect(html).toContain("Start today");
+  for (const q of QUESTIONS) {
+    const h = renderToString(createElement(QuestionCard, { question: q, day: "2027-01-05", position: 1, total: 5, onAnswer: () => {} }));
+    expect(h).toContain("Question 1 of 5");
+  }
+});
