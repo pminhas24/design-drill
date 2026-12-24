@@ -506,12 +506,12 @@ export const QUESTIONS: Question[] = [
     keyPoints: [
       "Add the new column and keep the old one",
       "Write to both columns",
-      "Copy existing rows over in batches",
+      "Once every running version writes both, copy existing rows over in batches",
       "Switch reads to the new column",
       "Remove the old column only once nothing uses it",
     ],
     sampleAnswer:
-      "Add the new column, then deploy code that writes both columns but still reads the old one. Copy old rows across in small batches. Deploy code that reads the new column. Once every running version does, deploy code that stops writing the old one, and drop it only after that has fully rolled out.",
+      "Add the new column, then deploy code that writes both columns but still reads the old one. Once every instance does that, copy old rows across in small batches. Deploy code that reads the new column. Once every running version does, deploy code that stops writing the old one, and drop it only after that has fully rolled out.",
     explanation:
       "A direct rename breaks whichever app version expects the other name. Expanding first and shrinking later means every step works with both the version before it and the version after it.",
   },
@@ -898,12 +898,12 @@ export const QUESTIONS: Question[] = [
     choices: [
       "Last write wins by timestamp",
       "Keeping both versions and asking the user to merge",
-      "Using a CRDT designed for that data type",
+      "Using a text CRDT that keeps the characters from both edits",
       "Routing all writes through one leader that rejects edits based on an old version",
     ],
     answer: 0,
     explanation:
-      "Last write wins quietly discards the losing edit, and clock skew can even pick the older one. The other options either keep both edits, merge them safely, or prevent the conflict.",
+      "Last write wins quietly discards the losing edit, and clock skew can even pick the older one. The other options keep both edits, merge them, or openly reject the outdated one.",
   },
   {
     id: "consistency-4",
