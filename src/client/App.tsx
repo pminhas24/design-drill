@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { QUESTIONS } from "../content/questions.js";
 import type { Question } from "../content/types.js";
 import { answer, currentStreak, dayKeyOf, sessionFor, setOpen, type OpenQuestion, type Progress } from "../shared/daily.js";
@@ -14,9 +14,17 @@ export function App() {
   // Go straight back to a question that was on screen when the page was closed.
   const [started, setStarted] = useState(() => Boolean(progress.session!.open));
 
-  useEffect(() => saveProgress(progress), [progress]);
+  // Progress just read from storage is not written back, so two open tabs cannot undo each other.
+  const loaded = useRef<Progress | null>(null);
+  useEffect(() => {
+    if (progress !== loaded.current) saveProgress(progress);
+  }, [progress]);
   useEffect(
-    () => onProgressChange(() => setProgress(sessionFor(loadProgress(), QUESTIONS, dayKeyOf(new Date())))),
+    () =>
+      onProgressChange(() => {
+        loaded.current = loadProgress();
+        setProgress(sessionFor(loaded.current, QUESTIONS, dayKeyOf(new Date())));
+      }),
     [],
   );
 

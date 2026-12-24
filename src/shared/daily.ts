@@ -88,11 +88,27 @@ export function isFinished(s: Session): boolean {
 }
 
 function isUnderway(s: Session): boolean {
-  return !isFinished(s) && (Object.keys(s.results).length > 0 || s.open !== undefined);
+  return s.open !== undefined || (!isFinished(s) && Object.keys(s.results).length > 0);
+}
+
+/** Drops questions that have left the bank, so a saved session never waits for one that cannot be shown. */
+function withoutRemoved(p: Progress, questions: Question[]): Progress {
+  const s = p.session;
+  const known = new Set(questions.map((q) => q.id));
+  if (!s || s.ids.every((id) => known.has(id))) return p;
+  const ids = s.ids.filter((id) => known.has(id));
+  if (ids.length === 0) return { ...p, session: null };
+  const results = Object.fromEntries(Object.entries(s.results).filter(([id]) => known.has(id)));
+  const open = s.open && known.has(s.open.id) ? s.open : undefined;
+  const session = { ...s, ids, results, open };
+  const next = { ...p, session };
+  if (!isFinished(session) || p.history[s.day]) return next;
+  return completeDay(next, s.day, Object.values(results).filter(Boolean).length, ids.length);
 }
 
 /** The session to show on `day`: that day's, or one left unfinished the day before, or else a new one. */
-export function sessionFor(p: Progress, questions: Question[], day: DayKey): Progress {
+export function sessionFor(saved: Progress, questions: Question[], day: DayKey): Progress {
+  const p = withoutRemoved(saved, questions);
   const s = p.session;
   if (s && (s.day === day || (isUnderway(s) && addDays(s.day, 1) === day))) return p;
   const ids = pickDaily(questions, p, day).map((q) => q.id);

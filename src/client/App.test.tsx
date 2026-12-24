@@ -171,6 +171,53 @@ describe("reloading after an answer", () => {
 });
 
 describe("saved progress", () => {
+  it("drops a question that is no longer in the bank and still finishes the day", () => {
+    seed({ "caching-1": true, "caching-4": true, "storage-1": true }, ["caching-1", "caching-4", "storage-1", "gone-1", "networking-1"]);
+    render(<App />);
+    click("Keep going");
+    choose("networking-1", true);
+    click(/next/i);
+    expect(saved().history["2027-01-05"]).toEqual({ correct: 4, total: 4 });
+  });
+
+  it("moves on to today when only a removed question was left yesterday", () => {
+    seed({ "caching-1": true, "caching-4": true }, ["caching-1", "caching-4", "gone-1"], "2027-01-04");
+    render(<App />);
+    expect(saved().session!.day).toBe("2027-01-05");
+    expect(saved().history["2027-01-04"]).toEqual({ correct: 2, total: 2 });
+  });
+
+  it("still shows the last question's feedback when the reload happens after midnight", () => {
+    seed({ "caching-1": true, "caching-4": true, "storage-1": true, "messaging-1": true });
+    render(<App />);
+    click("Keep going");
+    choose("networking-1", true);
+    vi.setSystemTime(afterMidnight);
+    reload();
+    expect(screen.getByText("Correct")).toBeTruthy();
+    click(/next/i);
+    click("Start today's drill");
+    expect(saved().session!.day).toBe("2027-01-06");
+  });
+
+  it("does not write back what another tab just saved", () => {
+    seed();
+    render(<App />);
+    seed({ "caching-1": true });
+    const write = vi.spyOn(Storage.prototype, "setItem");
+    act(() => void window.dispatchEvent(new StorageEvent("storage", { key: KEY })));
+    expect(write).not.toHaveBeenCalled();
+    write.mockRestore();
+  });
+
+  it("reloads progress when the browser brings the page back from its back/forward cache", () => {
+    seed();
+    render(<App />);
+    seed({ "caching-1": true, "caching-4": true });
+    act(() => void window.dispatchEvent(Object.assign(new Event("pageshow"), { persisted: true })));
+    expect(screen.getByText(/answered 2 of 5/)).toBeTruthy();
+  });
+
   it("continues a half-finished drill saved by the first release", () => {
     seed({ "caching-1": true, "caching-4": false });
     render(<App />);
