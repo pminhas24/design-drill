@@ -70,6 +70,110 @@ export const QUESTIONS: Question[] = [
     explanation:
       "A TTL only bounds how stale data can be. Explicit invalidation on write closes most of the gap, and checking the source of truth at the critical step protects correctness.",
   },
+  {
+    id: "caching-5",
+    topic: "caching",
+    difficulty: 1,
+    kind: "choice",
+    prompt:
+      "A cache answers 90 of every 100 lookups and the rest go to the database. What happens to database reads if the hit rate drops to 80 in 100?",
+    choices: [
+      "They double",
+      "They rise by about 10 percent",
+      "They stay the same",
+      "They fall by half",
+    ],
+    answer: 0,
+    explanation:
+      "The database only sees misses. Going from 10 misses per 100 lookups to 20 doubles its read load, even though the hit rate moved by just ten points.",
+  },
+  {
+    id: "caching-6",
+    topic: "caching",
+    difficulty: 1,
+    kind: "choice",
+    prompt:
+      "A weather widget shows the same city forecast to everyone, and the forecast is refreshed once an hour. Which cache key makes the best use of the cache?",
+    choices: [
+      "The city plus the forecast hour",
+      "The user's id plus the city",
+      "The full request, including its timestamp in milliseconds",
+      "The user's session token",
+    ],
+    answer: 0,
+    explanation:
+      "Everyone in a city can share one entry, so the key should hold only what changes the answer. Adding a user id, session or exact timestamp splits identical forecasts into many entries that rarely get reused.",
+  },
+  {
+    id: "caching-7",
+    topic: "caching",
+    difficulty: 2,
+    kind: "choice",
+    prompt:
+      "Bots keep requesting product ids that do not exist. Each request misses the cache and queries the database. What is a cheap fix?",
+    choices: [
+      "Cache the \"not found\" result for a short time",
+      "Give real products a longer expiry time",
+      "Move the cache onto larger machines",
+      "Warm the cache with every real product at startup",
+    ],
+    answer: 0,
+    explanation:
+      "A normal cache only stores things that exist, so lookups for missing ids always fall through. Storing a short-lived \"not found\" marker stops repeats of the same id. The short expiry matters, because the id might be created later.",
+  },
+  {
+    id: "caching-8",
+    topic: "caching",
+    difficulty: 3,
+    kind: "choice",
+    prompt:
+      "A counter service uses a write-back cache: it confirms each write once it is in memory and copies it to the database every few seconds. What is the main risk?",
+    choices: [
+      "A cache crash can lose writes that were already confirmed",
+      "Every write has to wait for the database",
+      "Reads through the cache always return older values than the database",
+      "The database receives more writes than it would without a cache",
+    ],
+    answer: 0,
+    explanation:
+      "Write-back is fast because the database is updated later, often with many changes combined into one. Until that copy happens, the only record is in the cache's memory. If the cache dies first, confirmed writes are gone.",
+  },
+  {
+    id: "caching-9",
+    topic: "caching",
+    difficulty: 3,
+    kind: "choice",
+    prompt:
+      "With cache-aside, a reader misses and loads value A from the database. Before it stores A in the cache, a writer updates the row to B and deletes the cache key. The reader then stores A. What is the result?",
+    choices: [
+      "The cache holds the old value A until it expires or is cleared again",
+      "The cache holds B, because the delete happened after the read",
+      "The database goes back to A",
+      "The next read misses and loads B",
+    ],
+    answer: 0,
+    explanation:
+      "The delete ran before the stale value was stored, so it removed nothing. The cache now serves A while the database holds B. An expiry time limits the damage, and versioned or conditional cache writes can prevent it.",
+  },
+  {
+    id: "caching-10",
+    topic: "caching",
+    difficulty: 2,
+    kind: "short",
+    prompt:
+      "Each of your 20 web servers keeps its own in-memory cache. Describe one benefit and two problems compared with a single shared cache.",
+    keyPoints: [
+      "Reads are very fast because there is no network hop",
+      "Servers can hold different versions of the same item, so users may see values flip",
+      "Each server has to warm up on its own, so there are more misses and database reads",
+      "The same item is stored many times, which wastes memory",
+      "Clearing an item means telling every server",
+    ],
+    sampleAnswer:
+      "Local memory is the fastest place to read from, since there is no network call. But the 20 copies can disagree after an update, and each server must miss once per item before it is warm, so the database sees up to 20 loads where a shared cache would cause one.",
+    explanation:
+      "Local caches trade agreement and memory for speed. Many systems use both: a tiny local cache with a very short expiry in front of a shared one.",
+  },
 
   // ---------- load balancing ----------
   {
@@ -115,6 +219,127 @@ export const QUESTIONS: Question[] = [
     answer: 0,
     explanation:
       "Pinning a user to one server keeps in-memory state handy, but heavy users can overload a single machine, and if it dies those sessions go with it. Storing session state in a shared store avoids both problems.",
+  },
+  {
+    id: "load-balancing-4",
+    topic: "load-balancing",
+    difficulty: 1,
+    kind: "choice",
+    prompt:
+      "You run three identical stateless web servers behind a load balancer. One needs a security patch and a restart. How do you avoid downtime?",
+    choices: [
+      "Take it out of rotation, let its open requests finish, patch it, then add it back",
+      "Restart all three together so they stay on the same version",
+      "Patch it while it is still receiving new requests",
+      "Point DNS at a maintenance page until the patch is done",
+    ],
+    answer: 0,
+    explanation:
+      "Draining a server means it gets no new requests while the ones in progress complete. The other two carry the traffic meanwhile. Repeating this one server at a time patches the whole group with no outage.",
+  },
+  {
+    id: "load-balancing-5",
+    topic: "load-balancing",
+    difficulty: 1,
+    kind: "choice",
+    prompt:
+      "You add a second web server, and users start getting logged out at random. Logins are kept in each server's memory. What is the best long-term fix?",
+    choices: [
+      "Keep session data in a store that both servers can read",
+      "Ask users to log in again when it happens",
+      "Make each server's memory larger",
+      "Send all the traffic to the first server",
+    ],
+    answer: 0,
+    explanation:
+      "The second server has never heard of a session created on the first, so it treats the user as logged out. With a shared session store, any server can handle any request, and you can add or remove servers freely.",
+  },
+  {
+    id: "load-balancing-6",
+    topic: "load-balancing",
+    difficulty: 2,
+    kind: "choice",
+    prompt:
+      "You want requests for /images to go to one group of servers and requests for /checkout to go to another. What does the load balancer need to be able to do?",
+    choices: [
+      "Read the HTTP request, which means working at layer 7",
+      "Forward TCP connections without looking inside them",
+      "Run on the same machine as the web servers",
+      "Give every client a fixed server based on its IP address",
+    ],
+    answer: 0,
+    explanation:
+      "The path is part of the HTTP request, so the balancer has to understand HTTP to route on it. A layer 4 balancer sees only addresses and ports. It is simpler and does less work per connection, but it cannot tell the two paths apart.",
+  },
+  {
+    id: "load-balancing-7",
+    topic: "load-balancing",
+    difficulty: 3,
+    kind: "choice",
+    prompt:
+      "Your health check endpoint also tests the shared database. The database has a 20-second hiccup, and every web server fails its check at once. What is the likely outcome?",
+    choices: [
+      "The balancer pulls every server, so even pages that need no database go down",
+      "The balancer sends the traffic to the database instead",
+      "Only the servers with open database connections are removed",
+      "Nothing changes, because health checks do not affect routing",
+    ],
+    answer: 0,
+    explanation:
+      "A check on a shared dependency fails everywhere at the same time, which turns a partial problem into a full outage. Checks used for routing should mostly ask whether this one server can do its own job. Some balancers also ignore health results when all servers fail.",
+  },
+  {
+    id: "load-balancing-8",
+    topic: "load-balancing",
+    difficulty: 3,
+    kind: "choice",
+    prompt:
+      "Several independent load balancers each see only their own share of traffic. Each one picks two random servers and sends the request to the less busy of the two. Why is this often better than each one picking the server it thinks is least busy overall?",
+    choices: [
+      "It avoids every balancer rushing to the same server on stale information",
+      "It guarantees that all servers have exactly equal load",
+      "It removes the need for health checks",
+      "It always sends a given user to the same server",
+    ],
+    answer: 0,
+    explanation:
+      "Load numbers are slightly out of date, so if everyone chases the single least busy server, that server gets flooded. Comparing two random servers still steers away from busy ones, while the randomness spreads the balancers' choices out.",
+  },
+  {
+    id: "load-balancing-9",
+    topic: "load-balancing",
+    difficulty: 2,
+    kind: "short",
+    prompt:
+      "All your traffic goes through a single load balancer. Explain the risk and describe how you would remove it.",
+    keyPoints: [
+      "The balancer is a single point of failure",
+      "Run at least two balancers",
+      "Move traffic over automatically, for example with a floating IP, DNS or anycast",
+      "The spare must have enough capacity for the full load",
+    ],
+    sampleAnswer:
+      "If the one balancer dies, the site is down even though every web server is healthy. I would run two balancers that watch each other and share a floating IP address, so the standby takes over the address within seconds. Each one must be able to carry all of the traffic alone.",
+    explanation:
+      "Adding servers behind a balancer does not help if the balancer itself is alone. The layer in front needs its own redundancy and its own tested failover.",
+  },
+  {
+    id: "load-balancing-10",
+    topic: "load-balancing",
+    difficulty: 3,
+    kind: "short",
+    prompt:
+      "You add a brand-new server to a busy pool that uses least connections, and it falls over within a minute. Explain why, and suggest a fix.",
+    keyPoints: [
+      "A new server has the fewest connections, so it gets a flood of new requests",
+      "It is cold: empty caches, unopened connection pools or code that is not warmed up",
+      "Use slow start, raising its share of traffic gradually",
+      "Warm it up before it is marked healthy",
+    ],
+    sampleAnswer:
+      "The new server has zero connections, so the balancer sends it nearly every new request until it catches up. It is also at its slowest then, with empty caches and no open database connections. Slow start fixes this by growing its share over a few minutes, and a warm-up step before the health check passes helps too.",
+    explanation:
+      "Least connections assumes servers with the same connection count are equally able to take more work. A cold server breaks that assumption.",
   },
 
   // ---------- databases ----------
@@ -169,6 +394,127 @@ export const QUESTIONS: Question[] = [
     explanation:
       "Relational databases shine with structured, related data and strong transactional guarantees. Document stores fit data that is read and written as one self-contained unit with a flexible shape.",
   },
+  {
+    id: "databases-4",
+    topic: "databases",
+    difficulty: 1,
+    kind: "choice",
+    prompt:
+      "Moving money between two accounts takes one update to subtract and another to add. Why put both in one transaction?",
+    choices: [
+      "So that either both changes happen or neither does",
+      "So that the two updates run on different machines",
+      "So that the updates can skip the accounts table's constraints",
+      "So that other users can see the money halfway through",
+    ],
+    answer: 0,
+    explanation:
+      "If the process dies between the two updates, money would vanish. A transaction makes them a single unit: it commits as a whole or is rolled back as a whole.",
+  },
+  {
+    id: "databases-5",
+    topic: "databases",
+    difficulty: 1,
+    kind: "choice",
+    prompt:
+      "A page lists 50 blog posts and runs one more query per post to fetch its author. What is the usual fix?",
+    choices: [
+      "Fetch all the authors in one query, with a join or a list of ids",
+      "Run the 51 queries on a faster network",
+      "Store the page in a transaction",
+      "Add an index on the post's title",
+    ],
+    answer: 0,
+    explanation:
+      "This is the N+1 query problem: one query for the list, then one for each row. Every query costs a round trip, so 50 small ones add up. One join, or one lookup with all the author ids, replaces them.",
+  },
+  {
+    id: "databases-6",
+    topic: "databases",
+    difficulty: 2,
+    kind: "choice",
+    prompt:
+      "A table has one index on (country, signup_date), in that order. Which query benefits from it the least?",
+    choices: [
+      "Users who signed up on a given date, in any country",
+      "Users in Norway who signed up on a given date",
+      "All users in Norway",
+      "Users in Norway, sorted by signup date",
+    ],
+    answer: 0,
+    explanation:
+      "The index is sorted by country first, and by date only within each country. Without a country, matching dates are scattered through the whole index. The other three all start by narrowing to one country.",
+  },
+  {
+    id: "databases-7",
+    topic: "databases",
+    difficulty: 2,
+    kind: "choice",
+    prompt:
+      "Two support agents open the same ticket. Both save, and the second save silently wipes out the first agent's change. Which approach catches this without holding a lock while they type?",
+    choices: [
+      "Store a version number and reject a save if the version has changed",
+      "Read the ticket from a replica",
+      "Wrap each agent's save in its own transaction with no other checks",
+      "Add an index on the ticket id",
+    ],
+    answer: 0,
+    explanation:
+      "This is optimistic concurrency control. Each save says which version it was based on, and the update only applies if that is still current. The second agent gets a conflict to resolve instead of overwriting work without knowing.",
+  },
+  {
+    id: "databases-8",
+    topic: "databases",
+    difficulty: 3,
+    kind: "choice",
+    prompt:
+      "Two transactions each read that two doctors are on call. Each then takes a different doctor off call, because one would remain. Both commit under snapshot isolation, and nobody is on call. What is this called?",
+    choices: [
+      "Write skew",
+      "A dirty read",
+      "A deadlock",
+      "A lost update to a single row",
+    ],
+    answer: 0,
+    explanation:
+      "Each transaction made a decision from a snapshot that the other one was about to make untrue. They wrote different rows, so snapshot isolation saw no conflict. Serializable isolation or locking the rows you based the decision on prevents it.",
+  },
+  {
+    id: "databases-9",
+    topic: "databases",
+    difficulty: 3,
+    kind: "choice",
+    prompt:
+      "Your app runs on 200 small instances, and each keeps a pool of 20 database connections. The database starts to struggle even though few queries are running. What should you try first?",
+    choices: [
+      "A shared connection pooler between the app and the database",
+      "A larger pool in each app instance",
+      "An index on every column",
+      "A longer query timeout",
+    ],
+    answer: 0,
+    explanation:
+      "200 instances with 20 connections each can hold 4,000 connections, and in many databases each one costs memory and scheduling work even when idle. A pooler lets many app connections share a much smaller number of real ones. Smaller per-instance pools help too.",
+  },
+  {
+    id: "databases-10",
+    topic: "databases",
+    difficulty: 2,
+    kind: "short",
+    prompt:
+      "You need to rename a column on a live table without downtime, while old and new versions of your app run side by side. Outline the steps.",
+    keyPoints: [
+      "Add the new column and keep the old one",
+      "Write to both columns",
+      "Copy existing rows over in batches",
+      "Switch reads to the new column",
+      "Remove the old column only once nothing uses it",
+    ],
+    sampleAnswer:
+      "Add the new column, then deploy code that writes both columns but still reads the old one. Copy old rows across in small batches. Deploy code that reads the new column, and once no running version touches the old one, stop writing it and drop it.",
+    explanation:
+      "A direct rename breaks whichever app version expects the other name. Expanding first and shrinking later means every step works with both the version before it and the version after it.",
+  },
 
   // ---------- replication ----------
   {
@@ -215,6 +561,127 @@ export const QUESTIONS: Question[] = [
     answer: 0,
     explanation:
       "When W + R is greater than N, every read set shares at least one node with every write set. With N = 5, W = 3 and R = 3 gives 6, which is enough; the others do not overlap for certain.",
+  },
+  {
+    id: "replication-4",
+    topic: "replication",
+    difficulty: 1,
+    kind: "choice",
+    prompt:
+      "Why can read replicas not fix a database that is overloaded by writes?",
+    choices: [
+      "Every replica has to apply every write as well",
+      "Replicas cannot store the same tables as the primary",
+      "Replicas refuse connections while the primary is busy",
+      "Reads and writes always use the same network cable",
+    ],
+    answer: 0,
+    explanation:
+      "Replication copies the full stream of changes to each replica, so adding one spreads out reads but not writes. To split the write load you need something like sharding, batching or fewer writes.",
+  },
+  {
+    id: "replication-5",
+    topic: "replication",
+    difficulty: 1,
+    kind: "choice",
+    prompt:
+      "A teammate runs DELETE without a WHERE clause on the primary database. Why do the replicas not save you?",
+    choices: [
+      "They copy the delete too, usually within moments",
+      "They only store indexes",
+      "They stop working when the primary changes",
+      "They keep every old version of each row forever",
+    ],
+    answer: 0,
+    explanation:
+      "Replication faithfully copies mistakes along with everything else. Undoing a bad change needs backups, ideally with point-in-time recovery. Replication protects against losing a machine, not against a bad command.",
+  },
+  {
+    id: "replication-6",
+    topic: "replication",
+    difficulty: 2,
+    kind: "choice",
+    prompt:
+      "Your primary fails and you promote an asynchronous replica that was 4 seconds behind. What should you expect?",
+    choices: [
+      "Up to about 4 seconds of confirmed writes may be missing",
+      "No loss, because replicas are exact copies",
+      "All writes from the past day are lost",
+      "Reads fail until the old primary comes back",
+    ],
+    answer: 0,
+    explanation:
+      "An asynchronous primary confirms writes before the replica has them. Whatever had not been copied when the primary died is not on the new primary. That gap is the data loss you accept in return for faster writes.",
+  },
+  {
+    id: "replication-7",
+    topic: "replication",
+    difficulty: 3,
+    kind: "choice",
+    prompt:
+      "A network fault separates the primary from its replicas. The replicas elect a new primary, but the old one is still running and taking writes. What best prevents the two histories from diverging?",
+    choices: [
+      "A primary that cannot reach a majority must stop accepting writes",
+      "Let both take writes and keep whichever has more rows",
+      "Give the old primary a faster disk",
+      "Send reads to both and compare the answers",
+    ],
+    answer: 0,
+    explanation:
+      "This is split brain. If a leader needs a majority to stay leader, at most one side of the split can have one. Systems often add fencing as well, so that storage rejects requests from an outdated leader.",
+  },
+  {
+    id: "replication-8",
+    topic: "replication",
+    difficulty: 2,
+    kind: "choice",
+    prompt:
+      "A user refreshes a comment thread twice. The first load shows a new comment and the second does not. Reads are spread at random over replicas. What is the simplest fix?",
+    choices: [
+      "Send each user's reads to the same replica",
+      "Add more replicas to the random pool",
+      "Hide comments that are newer than a day",
+      "Have the browser refresh a third time",
+    ],
+    answer: 0,
+    explanation:
+      "The second read hit a replica that was further behind, so time seemed to run backwards. Keeping a user on one replica means they only see it move forward. If that replica fails they may still see one jump when they are moved.",
+  },
+  {
+    id: "replication-9",
+    topic: "replication",
+    difficulty: 2,
+    kind: "short",
+    prompt:
+      "Users complain that right after they save settings, the page sometimes shows the old values. Reads go to replicas. Give two ways to fix this and a drawback of one.",
+    keyPoints: [
+      "Read from the primary for a short time after a user writes",
+      "Remember the write's log position and use a replica that has caught up to it",
+      "Show the saved values from the write response instead of reading again",
+      "Drawback: extra load on the primary, or waiting for a replica, or more tracking",
+    ],
+    sampleAnswer:
+      "After a save, send that user's reads to the primary for a few seconds. This is simple but adds read load to the primary. Or keep the log position of the user's last write and only read from a replica that has reached it, which spreads the load but needs tracking.",
+    explanation:
+      "The user needs to see their own writes, and other people can lag behind. Solving it for just the person who wrote is far cheaper than making every replica synchronous.",
+  },
+  {
+    id: "replication-10",
+    topic: "replication",
+    difficulty: 3,
+    kind: "short",
+    prompt:
+      "You are asked to accept writes in both Europe and the US, with each region copying to the other. What do you gain, and what new problem must you solve? Give one way to handle it.",
+    keyPoints: [
+      "Lower write latency for users near each region",
+      "Writes can continue in one region if the other is unreachable",
+      "The same record can be changed in both places at once, causing conflicts",
+      "Handle conflicts by giving each record a home region, merging, or a clear rule for which write wins",
+    ],
+    sampleAnswer:
+      "Users write to a nearby region, so saves are quick, and one region can keep working if the other is cut off. The cost is conflicts, since both sides can edit the same record before they sync. I would give each user a home region that takes all writes to their data, so most conflicts cannot happen.",
+    explanation:
+      "Multi-leader replication swaps a latency problem for a conflict problem. Avoiding conflicts by assigning ownership is usually easier than merging them afterwards.",
   },
 
   // ---------- partitioning ----------
@@ -266,6 +733,128 @@ export const QUESTIONS: Question[] = [
     answer: 0,
     explanation:
       "With plain hash mod N, changing N remaps almost every key. Consistent hashing places nodes and keys on a ring, so adding a node only takes over the keys between it and its neighbor.",
+  },
+  {
+    id: "partitioning-4",
+    topic: "partitioning",
+    difficulty: 1,
+    kind: "choice",
+    prompt:
+      "Orders are sharded by customer id. Which request can be answered by a single shard?",
+    choices: [
+      "All orders for one customer",
+      "The ten largest orders across all customers",
+      "The number of orders placed today",
+      "All orders that include a certain product",
+    ],
+    answer: 0,
+    explanation:
+      "The shard key decides which shard holds a row, so a query that names the customer goes to one place. The others say nothing about the customer, so every shard has to be asked and the answers combined.",
+  },
+  {
+    id: "partitioning-5",
+    topic: "partitioning",
+    difficulty: 1,
+    kind: "choice",
+    prompt:
+      "What is the difference between a replica and a shard?",
+    choices: [
+      "A replica is a copy of the data, and a shard is a different slice of it",
+      "A replica holds only indexes, and a shard holds only rows",
+      "A replica is always in another country, and a shard is always local",
+      "There is none, since both are names for a backup",
+    ],
+    answer: 0,
+    explanation:
+      "Replicas hold the same data to survive failures and serve more reads. Shards each hold different data to fit more of it and share the writes. Large systems often do both, so each shard has its own replicas.",
+  },
+  {
+    id: "partitioning-6",
+    topic: "partitioning",
+    difficulty: 2,
+    kind: "choice",
+    prompt:
+      "Sensor readings are range-partitioned by timestamp, with one partition per day. Which problem shows up first under heavy load?",
+    choices: [
+      "All new writes land on today's partition",
+      "Reading a single day needs every partition",
+      "Old data cannot be deleted",
+      "Readings from two sensors cannot share a partition",
+    ],
+    answer: 0,
+    explanation:
+      "Readings arrive in time order, so the newest partition takes all of the writes while the others sit idle. Putting the sensor id first in the key spreads writes, at the cost of reading several partitions for one time range.",
+  },
+  {
+    id: "partitioning-7",
+    topic: "partitioning",
+    difficulty: 3,
+    kind: "choice",
+    prompt:
+      "Posts are sharded by post id. One celebrity's post gets a huge number of like updates, and its shard is overloaded. Adding shards does not help. What does?",
+    choices: [
+      "Split that post's counter into several sub-counters and add them up on read",
+      "Hash the post id with a stronger hash function",
+      "Move to range partitioning on the post id",
+      "Give the shard a second index on post id",
+    ],
+    answer: 0,
+    explanation:
+      "One key always lives on one shard, so no re-sharding or hashing can spread it. Splitting the counter turns one hot key into many keys that land on different shards. Reads then do a little more work to total them.",
+  },
+  {
+    id: "partitioning-8",
+    topic: "partitioning",
+    difficulty: 2,
+    kind: "choice",
+    prompt:
+      "You start with hash(key) mod 4 on four shards and expect to grow. Which setup makes growth easiest?",
+    choices: [
+      "Create many more logical partitions than servers, and move whole partitions as you add servers",
+      "Keep mod 4 and give each server a bigger disk forever",
+      "Change to mod 5 when the fifth server arrives",
+      "Pick a random shard for each write",
+    ],
+    answer: 0,
+    explanation:
+      "With, say, 1,000 fixed partitions, a key's partition never changes and only the map from partition to server does. A new server takes over a share of whole partitions. Changing the mod would move most keys, and random placement makes keys impossible to find directly.",
+  },
+  {
+    id: "partitioning-9",
+    topic: "partitioning",
+    difficulty: 2,
+    kind: "short",
+    prompt:
+      "You are picking a shard key for a team chat product where companies vary from 3 to 100,000 people. Compare sharding by company id with sharding by channel id.",
+    keyPoints: [
+      "Company id keeps a company's data together, so most queries hit one shard",
+      "Company id can create hot shards for very large companies",
+      "Channel id spreads large companies out more evenly",
+      "Channel id makes company-wide queries, such as search, touch many shards",
+    ],
+    sampleAnswer:
+      "Company id is simple, and almost every query stays on one shard, but a 100,000-person company could swamp its shard. Channel id spreads that load, but listing or searching across a company now has to ask many shards. I might use company id by default and split only the biggest companies further.",
+    explanation:
+      "A good shard key spreads load and matches the most common queries. These goals often pull against each other, so say which queries matter most before choosing.",
+  },
+  {
+    id: "partitioning-10",
+    topic: "partitioning",
+    difficulty: 3,
+    kind: "short",
+    prompt:
+      "Explain how you would move one busy shard to a new server while the app keeps reading and writing.",
+    keyPoints: [
+      "Copy a snapshot of the shard to the new server",
+      "Stream the changes made since the snapshot until it catches up",
+      "Check that the two copies match",
+      "Switch routing to the new server, with a brief write pause or fencing",
+      "Keep the old copy for a while in case you need to go back",
+    ],
+    sampleAnswer:
+      "Take a snapshot and load it on the new server, then stream the changes that happened since so it catches up. Compare the two copies. Pause writes for a moment, let the last changes drain, switch the routing entry, and resume. Keep the old copy until you trust the new one.",
+    explanation:
+      "The copy takes a long time but can run in the background. Only the switch needs care, because two servers must never both accept writes for the same shard.",
   },
 
   // ---------- consistency ----------
