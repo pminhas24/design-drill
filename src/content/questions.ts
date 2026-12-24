@@ -1415,6 +1415,127 @@ export const QUESTIONS: Question[] = [
     explanation:
       "Redundancy only helps if traffic and data can actually move. Interviewers look for replication, automated failover, clear recovery targets, and regular testing.",
   },
+  {
+    id: "reliability-4",
+    topic: "reliability",
+    difficulty: 1,
+    kind: "choice",
+    prompt:
+      "A service must have no single point of failure. Which setup still has one?",
+    choices: [
+      "Four app servers that all use one database server",
+      "Two app servers in different zones, each able to carry the full load",
+      "A primary database with a standby that takes over automatically",
+      "Two load balancers that share a floating IP address",
+    ],
+    answer: 0,
+    explanation:
+      "If the one database stops, all four app servers are useless. When you look for single points of failure, follow a request the whole way through and ask at each step what happens if this part disappears.",
+  },
+  {
+    id: "reliability-5",
+    topic: "reliability",
+    difficulty: 1,
+    kind: "choice",
+    prompt:
+      "You are about to release a risky change to 10 million users. Which rollout limits the damage if it is broken?",
+    choices: [
+      "Release it to 1 percent of users, watch the error rates, then expand",
+      "Release it to everyone late at night",
+      "Release it to everyone and read the support tickets the next day",
+      "Release it to everyone, with a longer list of changes to save time",
+    ],
+    answer: 0,
+    explanation:
+      "A canary release exposes a small group first, so a bad change hurts few people and is quick to roll back. Releasing at night reduces the audience a little but still hits every active user at once.",
+  },
+  {
+    id: "reliability-6",
+    topic: "reliability",
+    difficulty: 2,
+    kind: "choice",
+    prompt:
+      "A request passes through three services in a row, and each is up 99.9 percent of the time. Failures are independent. About how available is the whole path?",
+    choices: [
+      "99.7 percent",
+      "99.9 percent",
+      "99.99 percent",
+      "97 percent",
+    ],
+    answer: 0,
+    explanation:
+      "Every service has to be up, so you multiply: 0.999 three times is about 0.997. Each dependency you must call takes a little off your own availability, which is why fallbacks and fewer hard dependencies help.",
+  },
+  {
+    id: "reliability-7",
+    topic: "reliability",
+    difficulty: 2,
+    kind: "choice",
+    prompt:
+      "The recommendations service behind your product page is down. What should the product page do?",
+    choices: [
+      "Show the page without recommendations, or with a generic list",
+      "Show an error page until recommendations are back",
+      "Keep retrying until recommendations load",
+      "Send shoppers to the home page",
+    ],
+    answer: 0,
+    explanation:
+      "Recommendations are nice to have, but the product and the buy button are not. Degrading gracefully means a failure in an optional part costs you only that part.",
+  },
+  {
+    id: "reliability-8",
+    topic: "reliability",
+    difficulty: 3,
+    kind: "choice",
+    prompt:
+      "Service A calls B, and B calls C. Each layer makes up to 3 attempts per request it receives. C goes down completely. How many calls can one user request cause at C?",
+    choices: [
+      "9",
+      "3",
+      "6",
+      "27",
+    ],
+    answer: 0,
+    explanation:
+      "A tries B up to 3 times, and for each of those B tries C up to 3 times, so 3 times 3 is 9. Retries multiply through the layers just when the bottom one is weakest. Retrying at only one layer, or setting a retry budget, keeps this in check.",
+  },
+  {
+    id: "reliability-9",
+    topic: "reliability",
+    difficulty: 3,
+    kind: "choice",
+    prompt:
+      "Your target is 99.9 percent of requests succeeding over 30 days. Ten days in, you have used 90 percent of the allowed failures. What does the error budget idea suggest?",
+    choices: [
+      "Slow down risky releases and put reliability work first until the budget recovers",
+      "Lower the target to 99 percent for the rest of the month",
+      "Release faster, before the budget runs out",
+      "Stop measuring until the 30 days are over",
+    ],
+    answer: 0,
+    explanation:
+      "The error budget is the amount of failure you have agreed to accept. While there is plenty left you can take risks, and when it is nearly gone you spend effort on stability. Moving the target when you miss it defeats the point.",
+  },
+  {
+    id: "reliability-10",
+    topic: "reliability",
+    difficulty: 2,
+    kind: "short",
+    prompt:
+      "What would you monitor on a checkout service, and which of those would you wake someone up for?",
+    keyPoints: [
+      "Request rate, error rate and latency, including slow percentiles such as p99",
+      "How full key resources are, such as connections, queues or disks",
+      "A business signal, such as completed orders per minute",
+      "Page on things that hurt users, not on every internal cause",
+      "Send less urgent signals to a dashboard or ticket",
+    ],
+    sampleAnswer:
+      "I would track traffic, errors, p99 latency, resource use such as database connections, and completed orders per minute. I would page someone when the error rate or latency hurts shoppers, or when orders drop sharply. High CPU on one machine goes on a dashboard, because users may not notice it at all.",
+    explanation:
+      "Alerts on symptoms catch problems you did not predict and avoid waking people for nothing. The internal metrics then help to find the cause.",
+  },
 
   // ---------- estimation ----------
   {
@@ -1452,6 +1573,129 @@ export const QUESTIONS: Question[] = [
     explanation:
       "2 million times 500 KB is 1 billion KB, which is about 1 TB. Remember to multiply by your replication factor and any resized copies you store.",
   },
+  {
+    id: "estimation-4",
+    topic: "estimation",
+    difficulty: 1,
+    kind: "choice",
+    prompt:
+      "One server handles 400 requests per second. You expect a peak of 3,000 per second. What is the smallest number of servers that covers the peak, with no spare capacity?",
+    choices: [
+      "8",
+      "4",
+      "7",
+      "12",
+    ],
+    answer: 0,
+    explanation:
+      "3,000 divided by 400 is 7.5, and you cannot run half a server, so round up to 8. In practice you would add more so the service survives losing a machine at peak.",
+  },
+  {
+    id: "estimation-5",
+    topic: "estimation",
+    difficulty: 1,
+    kind: "choice",
+    prompt:
+      "Which of these usually takes the longest?",
+    choices: [
+      "A round trip between Europe and Australia",
+      "Reading a value from main memory",
+      "A random read from a local SSD",
+      "A round trip within one data center",
+    ],
+    answer: 0,
+    explanation:
+      "Memory takes around a tenth of a microsecond, an SSD read around a tenth of a millisecond, and a trip within a data center is often under a millisecond. Crossing the world takes a few hundred milliseconds, because light in fiber can only go so fast.",
+  },
+  {
+    id: "estimation-6",
+    topic: "estimation",
+    difficulty: 2,
+    kind: "choice",
+    prompt:
+      "A messaging app has 20 million daily users who each send 40 messages of about 200 bytes. How much raw message text is that per day?",
+    choices: [
+      "About 160 GB",
+      "About 16 GB",
+      "About 1.6 TB",
+      "About 800 MB",
+    ],
+    answer: 0,
+    explanation:
+      "20 million times 40 is 800 million messages. At 200 bytes each that is 160 billion bytes, or about 160 GB, before indexes, metadata and replicas.",
+  },
+  {
+    id: "estimation-7",
+    topic: "estimation",
+    difficulty: 2,
+    kind: "choice",
+    prompt:
+      "A video stream needs 5 megabits per second. About how many viewers can a 10 gigabit per second link serve at most?",
+    choices: [
+      "2,000",
+      "200",
+      "20,000",
+      "250",
+    ],
+    answer: 0,
+    explanation:
+      "10 gigabits is 10,000 megabits, and 10,000 divided by 5 is 2,000. Both numbers are in bits, so there is no factor of 8 here. Mixing up bits and bytes is the most common slip in bandwidth estimates.",
+  },
+  {
+    id: "estimation-8",
+    topic: "estimation",
+    difficulty: 3,
+    kind: "choice",
+    prompt:
+      "A service receives 200 requests per second, and each takes 250 milliseconds on average. How many requests are in progress at any moment, on average?",
+    choices: [
+      "50",
+      "800",
+      "200",
+      "5",
+    ],
+    answer: 0,
+    explanation:
+      "Little's law says that work in progress equals arrival rate times time in the system: 200 times 0.25 is 50. It gives a quick floor for the number of threads or connections you need. If the latency doubles, so does this number.",
+  },
+  {
+    id: "estimation-9",
+    topic: "estimation",
+    difficulty: 2,
+    kind: "short",
+    prompt:
+      "Estimate the storage needed for a link shortener that creates 10 million new links a day and keeps them for five years. State your assumptions.",
+    keyPoints: [
+      "Assumes a size per record, such as 500 bytes",
+      "Days: 5 times 365 is about 1,800",
+      "Total links: about 18 billion",
+      "Storage: about 9 TB at 500 bytes each",
+      "Mentions replicas and indexes on top",
+    ],
+    sampleAnswer:
+      "Assume each record takes 500 bytes for the short code, the long URL and some metadata. Five years is about 1,800 days, so 10 million a day is about 18 billion links. That times 500 bytes is 9 TB, or roughly 27 TB with three copies, plus indexes.",
+    explanation:
+      "The exact answer matters less than clear assumptions and steps that others can check. A different record size is fine as long as the arithmetic follows from it.",
+  },
+  {
+    id: "estimation-10",
+    topic: "estimation",
+    difficulty: 3,
+    kind: "short",
+    prompt:
+      "A photo app has 5 million daily users who each view 100 photos of 200 KB. Estimate the average outgoing bandwidth, then say how a CDN changes what your own servers send.",
+    keyPoints: [
+      "500 million photo views a day",
+      "About 100 TB a day",
+      "About 1 GB per second, or roughly 8 to 10 gigabits per second, on average",
+      "Peak is a few times higher than the average",
+      "With a CDN, your servers send only the cache misses",
+    ],
+    sampleAnswer:
+      "5 million times 100 is 500 million views, and at 200 KB each that is 100 TB a day. Over about 100,000 seconds that is 1 GB per second, or around 8 gigabits, with peaks of perhaps three times that. If a CDN serves 95 percent of it, my servers send about 0.4 gigabits per second on average.",
+    explanation:
+      "Going from users to views to bytes to a rate per second keeps the estimate easy to follow. The CDN hit rate then matters more than any small error along the way.",
+  },
 
   // ---------- networking ----------
   {
@@ -1480,6 +1724,145 @@ export const QUESTIONS: Question[] = [
     answer: 0,
     explanation:
       "WebSockets keep a two-way connection open, so the server can send a message the moment it arrives. Server-sent events are an option for one-way pushes.",
+  },
+  {
+    id: "networking-3",
+    topic: "networking",
+    difficulty: 1,
+    kind: "choice",
+    prompt:
+      "What does DNS do when someone opens your site?",
+    choices: [
+      "Turns the site's name into an IP address the browser can connect to",
+      "Encrypts the page while it travels",
+      "Picks the fastest cable to your server",
+      "Stores the site's cookies",
+    ],
+    answer: 0,
+    explanation:
+      "Computers connect to addresses, not names, so the browser looks the name up first. The answer is cached for a set time, which is why DNS changes take a while to reach everyone.",
+  },
+  {
+    id: "networking-4",
+    topic: "networking",
+    difficulty: 1,
+    kind: "choice",
+    prompt:
+      "A live voice call can tolerate a lost packet, but not a long delay. Why is UDP often used for it?",
+    choices: [
+      "UDP does not hold back newer data while a lost packet is sent again",
+      "UDP guarantees that packets arrive in order",
+      "UDP encrypts the audio by default",
+      "UDP packets always travel faster through cables than TCP packets",
+    ],
+    answer: 0,
+    explanation:
+      "TCP delivers everything in order, so one lost packet makes the later ones wait. For live audio, a tiny gap is better than a pause. The app handles loss itself, for example by hiding the gap.",
+  },
+  {
+    id: "networking-5",
+    topic: "networking",
+    difficulty: 2,
+    kind: "choice",
+    prompt:
+      "Your API's clients open a new HTTPS connection for every request. Users far from your servers see slow responses even though the server work is quick. What helps most?",
+    choices: [
+      "Reuse connections, so the setup round trips happen only once",
+      "Add more CPU to the API servers",
+      "Return the errors in a shorter format",
+      "Turn off the server's request logs",
+    ],
+    answer: 0,
+    explanation:
+      "A new HTTPS connection needs extra round trips for TCP and TLS before the request is even sent. Over a long distance each trip might take 200 milliseconds, so setup dominates. Keep-alive or HTTP/2 spreads that cost over many requests.",
+  },
+  {
+    id: "networking-6",
+    topic: "networking",
+    difficulty: 2,
+    kind: "choice",
+    prompt:
+      "You deploy a new app.js, but some visitors still get the old one from the CDN. Which approach avoids this on every future deploy?",
+    choices: [
+      "Put a content hash in the file name, and point the page at the new name",
+      "Ask visitors to clear their browser cache",
+      "Turn off the CDN on days you deploy",
+      "Give the file the longest cache time you can and keep its name",
+    ],
+    answer: 0,
+    explanation:
+      "If the name changes when the content does, an old cached copy can never be mistaken for the new file. Hashed files can then be cached for a very long time. The HTML page that names them should have a short cache time.",
+  },
+  {
+    id: "networking-7",
+    topic: "networking",
+    difficulty: 2,
+    kind: "choice",
+    prompt:
+      "You plan to move your site to a new IP address next week. What should you do to its DNS record beforehand?",
+    choices: [
+      "Lower its TTL, so resolvers pick up the change sooner",
+      "Raise its TTL, so resolvers remember the old address",
+      "Delete it, so nobody caches it",
+      "Nothing, because DNS changes reach everyone at once",
+    ],
+    answer: 0,
+    explanation:
+      "Resolvers keep an answer until its TTL runs out. Lowering it at least one old TTL ahead of the move means that most of them check again soon after you switch. Keep the old address working for a while, since some resolvers hold on longer.",
+  },
+  {
+    id: "networking-8",
+    topic: "networking",
+    difficulty: 3,
+    kind: "choice",
+    prompt:
+      "Your service holds 500,000 WebSocket connections on 10 servers. You restart all 10 to deploy, and the site goes down when they come back. What is the most likely cause?",
+    choices: [
+      "All the clients reconnected at the same moment",
+      "WebSockets cannot be opened again after they close",
+      "The servers ran out of disk space for the connections",
+      "The clients switched to a different protocol for good",
+    ],
+    answer: 0,
+    explanation:
+      "Every dropped client tries to come back at once, and each reconnect costs a handshake, a login check and often a state reload. Restart servers a few at a time, and have clients wait a random, growing delay before they reconnect.",
+  },
+  {
+    id: "networking-9",
+    topic: "networking",
+    difficulty: 2,
+    kind: "short",
+    prompt:
+      "Compare short polling, server-sent events and WebSockets for showing live sports scores on a web page. Which would you choose, and why?",
+    keyPoints: [
+      "Polling is simple but wastes requests or adds delay",
+      "Server-sent events push one way over HTTP and reconnect on their own",
+      "WebSockets work in both directions but need more care to run",
+      "Scores flow only from server to client, so one-way push is enough",
+    ],
+    sampleAnswer:
+      "Polling is the easiest, but most requests would find nothing new, and updates arrive late. WebSockets work, but viewers never need to send anything, so the two-way channel is wasted effort. I would choose server-sent events, because they push updates over plain HTTP and the browser reconnects by itself.",
+    explanation:
+      "Match the tool to the direction and frequency of the data. If scores change once a minute, polling through a CDN is a reasonable choice too, so a well-argued answer matters more than the name you pick.",
+  },
+  {
+    id: "networking-10",
+    topic: "networking",
+    difficulty: 3,
+    kind: "short",
+    prompt:
+      "Users in Brazil say your site is slow. It is hosted only in Germany. How would you find the cause, and what might you do about it?",
+    keyPoints: [
+      "Measure from Brazil or from real users, and split the time into network and server parts",
+      "Look at the number of round trips and the page size",
+      "Serve static files from a CDN near the users",
+      "Finish connections at a nearby edge, or reuse them",
+      "Consider a copy of the app or data in the region if that is not enough",
+    ],
+    sampleAnswer:
+      "I would start with timings from real users in Brazil, split into connection setup, server time and download. If it is mostly distance, I would put static files on a CDN and let it handle connections near the users, then cut the number of requests per page. If dynamic pages are still slow, I would think about a read replica and app servers in the region.",
+    explanation:
+      "Each round trip between Brazil and Germany takes around 200 milliseconds, so the number of trips often matters more than server speed. Measure first, because a second region is the costly option.",
   },
 
   // ---------- storage ----------
@@ -1514,5 +1897,144 @@ export const QUESTIONS: Question[] = [
     answer: 0,
     explanation:
       "Appending to the end of a file is one of the fastest disk operations. If the process crashes mid-update, replaying the log restores the changes that were confirmed.",
+  },
+  {
+    id: "storage-3",
+    topic: "storage",
+    difficulty: 1,
+    kind: "choice",
+    prompt:
+      "You need to keep seven years of invoices that are almost never opened. Which storage fits best?",
+    choices: [
+      "A low-cost archive tier of object storage",
+      "An in-memory cache",
+      "The fastest SSD volume available",
+      "The local disk of one web server",
+    ],
+    answer: 0,
+    explanation:
+      "Archive tiers are cheap to store in, and in exchange reading costs more and can be slow. That suits data you must keep but rarely touch. A single server's disk is one failure away from losing everything.",
+  },
+  {
+    id: "storage-4",
+    topic: "storage",
+    difficulty: 1,
+    kind: "choice",
+    prompt:
+      "Your database is backed up every night. What else do you need before you can trust those backups?",
+    choices: [
+      "Regular test restores",
+      "A bigger backup file",
+      "A second database user",
+      "A faster nightly schedule for the web servers",
+    ],
+    answer: 0,
+    explanation:
+      "A backup is only useful if it can be restored. Files can be incomplete, corrupt or missing a key, and you do not want to learn that during an outage. Practice also tells you how long a restore takes.",
+  },
+  {
+    id: "storage-5",
+    topic: "storage",
+    difficulty: 2,
+    kind: "choice",
+    prompt:
+      "Users upload large videos through your app servers, which then copy them to object storage. The app servers are running out of bandwidth. What is the best fix?",
+    choices: [
+      "Give the client a short-lived signed URL to upload straight to object storage",
+      "Compress the videos on the app servers after they arrive",
+      "Make the storage bucket writable by anyone",
+      "Save the videos in the database instead",
+    ],
+    answer: 0,
+    explanation:
+      "The app servers add nothing by relaying the bytes. With a signed URL, they only check who is asking and approve one specific upload, and the data goes straight to storage. A public bucket would remove the relay too, but anyone could write to it.",
+  },
+  {
+    id: "storage-6",
+    topic: "storage",
+    difficulty: 2,
+    kind: "choice",
+    prompt:
+      "A database takes a full backup every Sunday and also saves its change log all the time. On Wednesday at 14:05 someone deletes a table by mistake. How do you get back to 14:04?",
+    choices: [
+      "Restore Sunday's backup, then replay the log up to 14:04",
+      "Restore Sunday's backup and accept losing three days",
+      "Replay the log backwards from Sunday",
+      "Restore Sunday's backup, then replay the whole log",
+    ],
+    answer: 0,
+    explanation:
+      "The backup is a starting point and the log holds every change since. Stopping the replay just before the mistake brings back everything up to that moment. Replaying the whole log would run the delete again.",
+  },
+  {
+    id: "storage-7",
+    topic: "storage",
+    difficulty: 2,
+    kind: "choice",
+    prompt:
+      "A dashboard sums one column over a billion rows, in a table with 80 columns. Why is a column-based format much faster here than a row-based one?",
+    choices: [
+      "It reads only the column it needs, and similar values compress well",
+      "It keeps every column of a row next to each other",
+      "It holds the whole table in memory",
+      "It makes updates to single rows faster",
+    ],
+    answer: 0,
+    explanation:
+      "A row store has to pull in all 80 columns just to use one. A column store keeps each column together, so it skips the other 79. The price is that reading or changing whole single rows is slower.",
+  },
+  {
+    id: "storage-8",
+    topic: "storage",
+    difficulty: 3,
+    kind: "choice",
+    prompt:
+      "An LSM-tree storage engine writes to memory first and then flushes sorted files to disk. Why does it need compaction in the background?",
+    choices: [
+      "To merge files, so reads check fewer of them and old versions are removed",
+      "To turn the files into a single B-tree in memory",
+      "To copy the files to other servers",
+      "To encrypt the files once they are full",
+    ],
+    answer: 0,
+    explanation:
+      "Files are never changed in place, so updates and deletes pile up as newer entries in newer files. Without merging, a read might have to check many files, and dead data would fill the disk. Compaction fixes both, at the cost of extra disk work.",
+  },
+  {
+    id: "storage-9",
+    topic: "storage",
+    difficulty: 2,
+    kind: "short",
+    prompt:
+      "Two million users upload the same popular image. How could you store it only once, and what must you be careful about when a user deletes it?",
+    keyPoints: [
+      "Hash the content and use the hash as the storage key",
+      "Keep a separate record per user that points to the shared file",
+      "Delete the file only when no records point to it any more",
+      "Be careful about an upload arriving while the file is being deleted",
+    ],
+    sampleAnswer:
+      "I would hash each upload and use the hash as the file's key, so identical images share one stored file. Each user has a small record that points to it. Deleting removes only that user's record, and a cleanup job removes the file after no records have pointed to it for a while, in case someone uploads it again at that moment.",
+    explanation:
+      "Storing by content hash makes duplicates easy to spot. The hard part is deletion, because one user's delete must not remove a file that others still use.",
+  },
+  {
+    id: "storage-10",
+    topic: "storage",
+    difficulty: 3,
+    kind: "short",
+    prompt:
+      "You store data either as three full copies, or with erasure coding (6 data pieces plus 3 parity pieces). Compare them on space, failures survived and reads.",
+    keyPoints: [
+      "Three copies use 3 times the space, and 6 plus 3 uses 1.5 times",
+      "Three copies survive losing any 2, and 6 plus 3 survives losing any 3",
+      "With copies, a read or repair needs just one copy",
+      "Erasure coding has to gather several pieces to rebuild lost data",
+      "Copies suit hot or small data, and erasure coding suits large, cold data",
+    ],
+    sampleAnswer:
+      "Three copies cost 3 times the space and survive two losses. The 6 plus 3 scheme costs 1.5 times and survives three. But rebuilding a lost piece means reading six others, so repairs and reads during a failure are slower. I would keep hot data as copies and move large, cold data to erasure coding.",
+    explanation:
+      "Erasure coding buys cheaper durability with extra network and CPU work. How often the data is read, and how big the objects are, decides which one wins.",
   },
 ];
