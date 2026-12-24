@@ -58,7 +58,7 @@ export const QUESTIONS: Question[] = [
     difficulty: 3,
     kind: "short",
     prompt:
-      "You cache product prices with a 10-minute TTL. A price drops for a flash sale, but some users still see the old price. Name two ways to shrink that window.",
+      "You cache product prices with a 10-minute TTL. A price drops for a flash sale, but some users still see the old price. Name two ways to shrink that window or limit the harm it does.",
     keyPoints: [
       "Invalidate or update the cache entry when the price is written",
       "Use a shorter TTL for data that changes often",
@@ -110,7 +110,7 @@ export const QUESTIONS: Question[] = [
     difficulty: 2,
     kind: "choice",
     prompt:
-      "Bots keep requesting product ids that do not exist. Each request misses the cache and queries the database. What is a cheap fix?",
+      "Bots keep requesting the same few thousand product ids, none of which exist. Each request misses the cache and queries the database. What is a cheap fix?",
     choices: [
       "Cache the \"not found\" result for a short time",
       "Give real products a longer expiry time",
@@ -199,7 +199,7 @@ export const QUESTIONS: Question[] = [
     kind: "choice",
     prompt:
       "Requests vary a lot in how long they take. Which balancing strategy usually spreads load more evenly than round robin?",
-    choices: ["Least connections", "Round robin", "Sticky sessions", "DNS caching"],
+    choices: ["Least connections", "Picking a server by hashing the client's IP address", "Sticky sessions", "DNS caching"],
     answer: 0,
     explanation:
       "Round robin ignores how busy each server is. Least connections sends the next request to the server with the fewest requests in flight, so slow requests do not pile up on one machine.",
@@ -277,7 +277,7 @@ export const QUESTIONS: Question[] = [
     difficulty: 3,
     kind: "choice",
     prompt:
-      "Your health check endpoint also tests the shared database. The database has a 20-second hiccup, and every web server fails its check at once. What is the likely outcome?",
+      "Your health check endpoint also tests the shared database. The database has a 20-second hiccup, and every web server fails its check at once. This balancer never sends traffic to a server that is failing. What is the likely outcome?",
     choices: [
       "The balancer pulls every server, so even pages that need no database go down",
       "The balancer sends the traffic to the database instead",
@@ -417,16 +417,16 @@ export const QUESTIONS: Question[] = [
     difficulty: 1,
     kind: "choice",
     prompt:
-      "A page lists 50 blog posts and runs one more query per post to fetch its author. What is the usual fix?",
+      "A page lists 50 support tickets and runs one more query per ticket to fetch its customer. What is the usual fix?",
     choices: [
-      "Fetch all the authors in one query, with a join or a list of ids",
+      "Fetch all the customers in one query, with a join or a list of ids",
       "Run the 51 queries at the same time from a larger group of app servers",
       "Store the page in a transaction",
-      "Add an index on the post's title",
+      "Add an index on the ticket's title",
     ],
     answer: 0,
     explanation:
-      "This is the N+1 query problem: one query for the list, then one for each row. Every query costs a round trip, so 50 small ones add up. One join, or one lookup with all the author ids, replaces them.",
+      "This is the N+1 query problem: one query for the list, then one for each row. Every query costs a round trip, so 50 small ones add up. One join, or one lookup with all the customer ids, replaces them.",
   },
   {
     id: "databases-6",
@@ -468,7 +468,7 @@ export const QUESTIONS: Question[] = [
     difficulty: 3,
     kind: "choice",
     prompt:
-      "Two transactions each read that two doctors are on call. Each then takes a different doctor off call, because one would remain. Both commit under snapshot isolation, and nobody is on call. What is this called?",
+      "A project may spend at most $1,000 in total. Its travel and equipment budgets are separate rows, each at $400. Two transactions each read both rows, see $800, and add $150 to a different row. Both commit under snapshot isolation, and the total is now $1,100. What is this called?",
     choices: [
       "Write skew",
       "A dirty read",
@@ -477,7 +477,7 @@ export const QUESTIONS: Question[] = [
     ],
     answer: 0,
     explanation:
-      "Each transaction made a decision from a snapshot that the other one was about to make untrue. They wrote different rows, so snapshot isolation saw no conflict. Serializable isolation or locking the rows you based the decision on prevents it.",
+      "Each transaction made a decision from a snapshot that the other one was about to make untrue. They wrote different rows, so snapshot isolation saw no conflict. Serializable isolation, or locking both rows before deciding, prevents it.",
   },
   {
     id: "databases-9",
@@ -511,7 +511,7 @@ export const QUESTIONS: Question[] = [
       "Remove the old column only once nothing uses it",
     ],
     sampleAnswer:
-      "Add the new column, then deploy code that writes both columns but still reads the old one. Copy old rows across in small batches. Deploy code that reads the new column, and once no running version touches the old one, stop writing it and drop it.",
+      "Add the new column, then deploy code that writes both columns but still reads the old one. Copy old rows across in small batches. Deploy code that reads the new column. Once every running version does, deploy code that stops writing the old one, and drop it only after that has fully rolled out.",
     explanation:
       "A direct rename breaks whichever app version expects the other name. Expanding first and shrinking later means every step works with both the version before it and the version after it.",
   },
@@ -636,16 +636,16 @@ export const QUESTIONS: Question[] = [
     difficulty: 2,
     kind: "choice",
     prompt:
-      "A user refreshes a comment thread twice. The first load shows a new comment and the second does not. Reads are spread at random over replicas. What is the simplest fix?",
+      "A customer reloads a parcel tracking page. The first load says \"delivered\" and the next says \"out for delivery\". Each read goes to a randomly chosen replica. What is the simplest fix?",
     choices: [
-      "Send each user's reads to the same replica",
+      "Send each customer's reads to the same replica",
       "Add more replicas to the random pool",
-      "Hide comments that are newer than a day",
-      "Have the browser refresh a third time",
+      "Hide any status that is less than a day old",
+      "Have the browser reload the page a third time",
     ],
     answer: 0,
     explanation:
-      "The second read hit a replica that was further behind, so time seemed to run backwards. Keeping a user on one replica means they only see it move forward. If that replica fails they may still see one jump when they are moved.",
+      "The second read landed on a replica that had not received the latest status yet. One replica applies changes in order, so a customer who stays on it will not see a status undone. If that replica fails, the customer may still see one step back when they are moved to another.",
   },
   {
     id: "replication-9",
@@ -653,17 +653,18 @@ export const QUESTIONS: Question[] = [
     difficulty: 2,
     kind: "short",
     prompt:
-      "Users complain that right after they save settings, the page sometimes shows the old values. Reads go to replicas. Give two ways to fix this and a drawback of one.",
+      "One read replica is normally under a second behind the primary, but it is now ten minutes behind. Give two likely causes, and say what the app should do with that replica in the meantime.",
     keyPoints: [
-      "Read from the primary for a short time after a user writes",
-      "Remember the write's log position and use a replica that has caught up to it",
-      "Show the saved values from the write response instead of reading again",
-      "Drawback: extra load on the primary, or waiting for a replica, or more tracking",
+      "Long or heavy queries on the replica are slowing down or blocking the changes it has to apply",
+      "A burst of writes or one very large transaction on the primary",
+      "The replica has weaker hardware or a slow network link",
+      "Stop sending it reads that need fresh data until it catches up",
+      "Measure lag and alert on it",
     ],
     sampleAnswer:
-      "After a save, send that user's reads to the primary for a few seconds. This is simple but adds read load to the primary. Or keep the log position of the user's last write and only read from a replica that has reached it, which spreads the load but needs tracking.",
+      "A long report running on the replica could be holding back the changes it needs to apply, or a bulk update on the primary could have produced more changes than it can keep up with. I would take it out of the read pool until the lag is small again, after checking that the other replicas can carry its reads. I would also alert on lag so we hear about it sooner.",
     explanation:
-      "The user needs to see their own writes, and other people can lag behind. Solving it for just the person who wrote is far cheaper than making every replica synchronous.",
+      "A replica has to apply changes at least as fast as the primary makes them, while also serving its own queries. Growing lag means it is losing that race, so removing work from it helps it recover.",
   },
   {
     id: "replication-10",
@@ -774,16 +775,16 @@ export const QUESTIONS: Question[] = [
     difficulty: 2,
     kind: "choice",
     prompt:
-      "Sensor readings are range-partitioned by timestamp, with one partition per day. Which problem shows up first under heavy load?",
+      "An orders table is range-partitioned by order number, and each new order gets the next number up. Which problem shows up first under heavy load?",
     choices: [
-      "All new writes land on today's partition",
-      "Reading a single day needs every partition",
-      "Old data cannot be deleted",
-      "Readings from two sensors cannot share a partition",
+      "All new orders land on the last partition",
+      "Looking up one order by its number needs every partition",
+      "Order numbers can no longer be unique",
+      "Two orders from one customer cannot share a partition",
     ],
     answer: 0,
     explanation:
-      "Readings arrive in time order, so the newest partition takes all of the writes while the others sit idle. Putting the sensor id first in the key spreads writes, at the cost of reading several partitions for one time range.",
+      "New numbers are always the highest, so the partition at the end of the range handles every insert. Hashing the order number spreads inserts evenly. The cost is that reading a run of consecutive orders then means asking many partitions.",
   },
   {
     id: "partitioning-7",
@@ -791,12 +792,12 @@ export const QUESTIONS: Question[] = [
     difficulty: 3,
     kind: "choice",
     prompt:
-      "Posts are sharded by post id. One celebrity's post gets a huge number of like updates, and its shard is overloaded. Adding shards does not help. What does?",
+      "Votes in a live TV final are counted in one row per contestant, sharded by contestant id. One favorite gets a huge number of votes, and that shard is overloaded. Adding shards does not help. What does?",
     choices: [
-      "Split that post's counter into several sub-counters and add them up on read",
-      "Hash the post id with a stronger hash function",
-      "Move to range partitioning on the post id",
-      "Give the shard a second index on post id, so that each like finds its row faster",
+      "Split that contestant's counter into several sub-counters and add them up on read",
+      "Hash the contestant id with a stronger hash function",
+      "Move to range partitioning on the contestant id",
+      "Give the shard a second index on contestant id, so that each vote finds its row faster",
     ],
     answer: 0,
     explanation:
@@ -817,7 +818,7 @@ export const QUESTIONS: Question[] = [
     ],
     answer: 0,
     explanation:
-      "With, say, 1,000 fixed partitions, a key's partition never changes and only the map from partition to server does. A new server takes over a share of whole partitions. Changing the mod would move most keys, and random placement makes keys impossible to find directly.",
+      "With, say, 4,096 fixed partitions, a key's partition never changes and only the map from partition to server does. A new server takes over a share of whole partitions. Changing the mod would move most keys, and random placement makes keys impossible to find directly.",
   },
   {
     id: "partitioning-9",
@@ -898,7 +899,7 @@ export const QUESTIONS: Question[] = [
       "Last write wins by timestamp",
       "Keeping both versions and asking the user to merge",
       "Using a CRDT designed for that data type",
-      "Routing all writes for the document to one leader",
+      "Routing all writes through one leader that rejects edits based on an old version",
     ],
     answer: 0,
     explanation:
@@ -927,7 +928,7 @@ export const QUESTIONS: Question[] = [
     difficulty: 1,
     kind: "choice",
     prompt:
-      "Two people try to book the last seat on a flight at the same moment, through different servers. What must the system guarantee?",
+      "Two people try to book the last seat on a flight at the same moment, through different servers. The airline must never sell a seat twice. What does the system need to guarantee?",
     choices: [
       "The check for a free seat and the booking happen as one atomic step",
       "Both people see a success page, and one is refunded later",
@@ -965,7 +966,7 @@ export const QUESTIONS: Question[] = [
     choices: [
       "Server clocks drift, so a later event can carry an earlier time",
       "Timestamps take up too much space in a log",
-      "Servers in one data center always have identical clocks",
+      "Wall-clock time only has a precision of one second",
       "Timestamps cannot be compared once they are stored",
     ],
     answer: 0,
@@ -1012,17 +1013,17 @@ export const QUESTIONS: Question[] = [
     difficulty: 3,
     kind: "short",
     prompt:
-      "A service holds a distributed lock with a 10-second expiry while it writes a file. It pauses for 15 seconds, then wakes and finishes the write. What can go wrong, and how do you guard against it?",
+      "Workers take a lock with a 30-second expiry before they recount a shop's stock and save the totals to a database. One worker's virtual machine freezes for a minute in the middle, then carries on and saves. What can go wrong, and how do you guard against it?",
     keyPoints: [
-      "The lock expires during the pause and another worker takes it",
-      "Both workers then believe they may write, so one can overwrite the other",
+      "The lock expires during the freeze and another worker takes it",
+      "Both workers then believe they may write, so old totals can replace newer ones",
       "Use a fencing token, a number that goes up each time the lock is granted",
-      "The storage rejects writes that carry an older token",
+      "The database rejects writes that carry an older token",
     ],
     sampleAnswer:
-      "While the first worker is paused, the lock expires and a second worker gets it and writes. Then the first wakes up, unaware of any of this, and overwrites the file. A fencing token fixes it: each lock grant includes a higher number, and the storage refuses any write whose number is lower than the highest it has seen.",
+      "During the freeze the lock expires, so a second worker takes it and saves newer totals. The first worker then carries on and replaces them with old ones. I would give out a higher number with each lock grant and save it next to the totals. The database then refuses a save whose number is lower than the one already stored.",
     explanation:
-      "A worker cannot know that it was paused, so checking the lock from inside the worker is never enough. The resource being protected has to do the final check.",
+      "Checking the lock just before saving is not enough, because the freeze can happen between the check and the save. The database sees every save, so it is the right place for the final check.",
   },
 
   // ---------- messaging ----------
@@ -1186,17 +1187,17 @@ export const QUESTIONS: Question[] = [
     difficulty: 3,
     kind: "short",
     prompt:
-      "A trip booking has to reserve a flight, a hotel and a car through three separate services. How do you handle the hotel failing after the flight is booked?",
+      "Selling a sofa takes three separate services: one reserves the stock, one charges a deposit, and one books a delivery slot. How do you handle a sale where the deposit is charged but no delivery slot can be booked?",
     keyPoints: [
       "Run it as a saga, a series of local steps",
-      "Give each step an undo action, such as cancelling the flight",
+      "Give each step an undo action, such as refunding the deposit",
       "Save the progress so the process can resume after a crash",
       "Make steps and undo actions idempotent so they are safe to retry",
     ],
     sampleAnswer:
-      "I would use a saga: book the flight, then the hotel, then the car, saving the state after each step. If the hotel fails, run the undo actions for the finished steps, which here means cancelling the flight. Each step and undo must be safe to retry, since a crash could happen at any point.",
+      "I would use a saga: reserve the sofa, charge the deposit, then book the delivery, saving the state after each step. If the booking fails for good, run the undo actions for the finished steps, which here means refunding the deposit and releasing the sofa. Each step and undo must be safe to retry, since a crash could happen at any point.",
     explanation:
-      "One transaction across three separate companies' services is not realistic. A saga accepts that the booking is briefly half done, and makes sure it ends either complete or cleanly undone.",
+      "Each service has its own database, so one ordinary transaction cannot cover all three steps. A saga accepts that the sale is briefly half done, and makes sure it ends either complete or cleanly undone.",
   },
 
   // ---------- api design ----------
@@ -1489,7 +1490,7 @@ export const QUESTIONS: Question[] = [
     difficulty: 3,
     kind: "choice",
     prompt:
-      "Service A calls B, and B calls C. Each layer makes up to 3 attempts per request it receives. C goes down completely. How many calls can one user request cause at C?",
+      "Service A calls B, and B calls C. A and B each make up to 3 attempts at every call. C goes down completely. How many calls can one user request cause at C?",
     choices: [
       "9",
       "3",
@@ -1613,16 +1614,16 @@ export const QUESTIONS: Question[] = [
     difficulty: 2,
     kind: "choice",
     prompt:
-      "A messaging app has 20 million daily users who each send 40 messages of about 200 bytes. How much raw message text is that per day?",
+      "A store has 400 million product records of about 1.5 KB each. You want to keep the most-read 5 percent in memory. About how much memory does that data need?",
     choices: [
-      "About 160 GB",
-      "About 16 GB",
-      "About 1.6 TB",
-      "About 800 MB",
+      "About 30 GB",
+      "About 3 GB",
+      "About 300 GB",
+      "About 600 GB",
     ],
     answer: 0,
     explanation:
-      "20 million times 40 is 800 million messages. At 200 bytes each that is 160 billion bytes, or about 160 GB, before indexes, metadata and replicas.",
+      "5 percent of 400 million is 20 million records, and at 1.5 KB each that is 30 GB. Keeping everything would take 600 GB. Plan for more than the raw figure, because keys and bookkeeping take memory too.",
   },
   {
     id: "estimation-7",
@@ -1656,7 +1657,7 @@ export const QUESTIONS: Question[] = [
     ],
     answer: 0,
     explanation:
-      "Little's law says that work in progress equals arrival rate times time in the system: 200 times 0.25 is 50. It gives a quick floor for the number of threads or connections you need. If the latency doubles, so does this number.",
+      "Little's law says that work in progress equals arrival rate times time in the system: 200 times 0.25 is 50. If each request holds a thread or connection, this is a quick floor for how many you need. If the latency doubles, so does this number.",
   },
   {
     id: "estimation-9",
@@ -1664,16 +1665,16 @@ export const QUESTIONS: Question[] = [
     difficulty: 2,
     kind: "short",
     prompt:
-      "Estimate the storage needed for a link shortener that creates 10 million new links a day and keeps them for five years. State your assumptions.",
+      "A city has 50,000 rental bikes, and each reports its location every 10 seconds. Estimate the storage needed to keep two years of reports. State your assumptions.",
     keyPoints: [
-      "Assumes a size per record, such as 500 bytes",
-      "Days: 5 times 365 is about 1,800",
-      "Total links: about 18 billion",
-      "Storage: about 9 TB at 500 bytes each",
-      "Mentions replicas and indexes on top",
+      "Assumes a size per report, such as 50 bytes",
+      "Reports per bike per day: about 8,600",
+      "Total: about 430 million a day, or roughly 315 billion in two years",
+      "Storage: about 16 TB at 50 bytes each",
+      "Mentions replicas, indexes or compression",
     ],
     sampleAnswer:
-      "Assume each record takes 500 bytes for the short code, the long URL and some metadata. Five years is about 1,800 days, so 10 million a day is about 18 billion links. That times 500 bytes is 9 TB, or roughly 27 TB with three copies, plus indexes.",
+      "Assume 50 bytes for the bike id, time and position. One report every 10 seconds is about 8,600 a day per bike, so 50,000 bikes send about 430 million a day. Over 730 days that is about 315 billion reports. At 50 bytes each that is about 16 TB, or roughly 48 TB with three copies, plus indexes.",
     explanation:
       "The exact answer matters less than clear assumptions and steps that others can check. A different record size is fine as long as the arithmetic follows from it.",
   },
@@ -1926,7 +1927,7 @@ export const QUESTIONS: Question[] = [
       "Regular test restores",
       "A bigger backup file",
       "A second database user",
-      "A faster nightly schedule for the web servers",
+      "A shorter gap between the backups",
     ],
     answer: 0,
     explanation:
@@ -1981,7 +1982,7 @@ export const QUESTIONS: Question[] = [
     ],
     answer: 0,
     explanation:
-      "A row store has to pull in all 80 columns just to use one. A column store keeps each column together, so it skips the other 79. The price is that reading or changing whole single rows is slower.",
+      "A row store normally has to read whole rows, all 80 columns, just to use one. A column store keeps each column together, so it skips the other 79. The price is that reading or changing whole single rows is slower.",
   },
   {
     id: "storage-8",
