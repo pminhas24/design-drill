@@ -904,6 +904,126 @@ export const QUESTIONS: Question[] = [
     explanation:
       "Last write wins quietly discards the losing edit, and clock skew can even pick the older one. The other options either keep both edits, merge them safely, or prevent the conflict.",
   },
+  {
+    id: "consistency-4",
+    topic: "consistency",
+    difficulty: 1,
+    kind: "choice",
+    prompt:
+      "What does eventual consistency promise?",
+    choices: [
+      "If writes stop, all copies will come to hold the same value",
+      "Every read returns the newest value",
+      "All copies are updated at the same instant",
+      "Writes are never lost, whatever fails",
+    ],
+    answer: 0,
+    explanation:
+      "It promises that copies converge, but not when, and not what you will read in the meantime. Any stronger need, such as seeing your own writes, has to be provided separately.",
+  },
+  {
+    id: "consistency-5",
+    topic: "consistency",
+    difficulty: 1,
+    kind: "choice",
+    prompt:
+      "Two people try to book the last seat on a flight at the same moment, through different servers. What must the system guarantee?",
+    choices: [
+      "The check for a free seat and the booking happen as one atomic step",
+      "Both people see a success page, and one is refunded later",
+      "Both servers have the same amount of memory",
+      "The seat count is cached on each server",
+    ],
+    answer: 0,
+    explanation:
+      "If the check and the booking are separate, both servers can see one free seat and both can sell it. A transaction, a conditional update or a unique constraint on the seat makes the second attempt fail cleanly.",
+  },
+  {
+    id: "consistency-6",
+    topic: "consistency",
+    difficulty: 2,
+    kind: "choice",
+    prompt:
+      "In a comment thread, some users see a reply before the comment it answers. Which guarantee rules this out at the lowest cost?",
+    choices: [
+      "Causal consistency",
+      "Eventual consistency",
+      "Full serializability of all comments",
+      "Last write wins",
+    ],
+    answer: 0,
+    explanation:
+      "The reply depends on the comment, and causal consistency makes sure effects are never seen before their causes. Unrelated comments can still arrive in any order. Serializability would also work, but it coordinates far more than this needs.",
+  },
+  {
+    id: "consistency-7",
+    topic: "consistency",
+    difficulty: 2,
+    kind: "choice",
+    prompt:
+      "Why is it risky to order events from different servers by their wall-clock timestamps?",
+    choices: [
+      "Server clocks drift, so a later event can carry an earlier time",
+      "Timestamps take up too much space in a log",
+      "Servers in one data center always have identical clocks",
+      "Timestamps cannot be compared once they are stored",
+    ],
+    answer: 0,
+    explanation:
+      "Even synchronized clocks differ by some milliseconds, and they can jump when corrected. Two events that are close together can sort the wrong way round. Sequence numbers from one place, or logical clocks, give an order you can rely on.",
+  },
+  {
+    id: "consistency-8",
+    topic: "consistency",
+    difficulty: 3,
+    kind: "choice",
+    prompt:
+      "Logical (Lamport) timestamps give event X the value 5 and event Y the value 9. The events are on different machines. What can you conclude?",
+    choices: [
+      "Y did not cause X, but X may or may not have led to Y",
+      "X definitely caused Y",
+      "X happened exactly 4 milliseconds before Y",
+      "Both events happened at the same time",
+    ],
+    answer: 0,
+    explanation:
+      "If one event leads to another, its Lamport timestamp is always smaller. The reverse does not hold: a smaller number does not prove a link. Vector clocks carry enough information to tell related events from concurrent ones.",
+  },
+  {
+    id: "consistency-9",
+    topic: "consistency",
+    difficulty: 3,
+    kind: "choice",
+    prompt:
+      "A five-node cluster uses majority voting to agree on each write. How many nodes can fail while it still accepts writes?",
+    choices: [
+      "Two",
+      "One",
+      "Three",
+      "Four",
+    ],
+    answer: 0,
+    explanation:
+      "A majority of five is three, so the cluster keeps working with three nodes alive. With only two left it must stop, because the missing three might be running as a majority of their own.",
+  },
+  {
+    id: "consistency-10",
+    topic: "consistency",
+    difficulty: 3,
+    kind: "short",
+    prompt:
+      "A service holds a distributed lock with a 10-second expiry while it writes a file. It pauses for 15 seconds, then wakes and finishes the write. What can go wrong, and how do you guard against it?",
+    keyPoints: [
+      "The lock expires during the pause and another worker takes it",
+      "Both workers then believe they may write, so one can overwrite the other",
+      "Use a fencing token, a number that goes up each time the lock is granted",
+      "The storage rejects writes that carry an older token",
+    ],
+    sampleAnswer:
+      "While the first worker is paused, the lock expires and a second worker gets it and writes. Then the first wakes up, unaware of any of this, and overwrites the file. A fencing token fixes it: each lock grant includes a higher number, and the storage refuses any write whose number is lower than the highest it has seen.",
+    explanation:
+      "A worker cannot know that it was paused, so checking the lock from inside the worker is never enough. The resource being protected has to do the final check.",
+  },
 
   // ---------- messaging ----------
   {
@@ -956,6 +1076,128 @@ export const QUESTIONS: Question[] = [
     explanation:
       "After a message fails a set number of times, it moves to a separate queue where someone can inspect it. The main queue keeps flowing instead of retrying a broken message forever.",
   },
+  {
+    id: "messaging-4",
+    topic: "messaging",
+    difficulty: 1,
+    kind: "choice",
+    prompt:
+      "Orders arrive at 500 per second for ten minutes at lunch, and your workers handle 300 per second. What does putting a queue in front of the workers give you?",
+    choices: [
+      "The extra orders wait in the queue and are worked off after the rush",
+      "The workers become fast enough for 500 per second",
+      "Orders above 300 per second are rejected",
+      "Every order finishes within a second",
+    ],
+    answer: 0,
+    explanation:
+      "A queue absorbs a burst that is larger than you can process right now. It adds waiting time rather than capacity, so it only works if the average rate stays below what the workers can handle.",
+  },
+  {
+    id: "messaging-5",
+    topic: "messaging",
+    difficulty: 1,
+    kind: "choice",
+    prompt:
+      "When an order is placed, the billing, shipping and analytics teams each need to know. Which design makes it easiest to add a fourth team later?",
+    choices: [
+      "Publish an \"order placed\" event to a topic that each team subscribes to",
+      "Have the order service call each team's API in turn",
+      "Put one message on a queue that all three teams share",
+      "Have each team read the order service's database every night",
+    ],
+    answer: 0,
+    explanation:
+      "With publish and subscribe, the order service sends one event and does not need to know who listens. On a shared work queue, each message goes to just one consumer, so the teams would take orders away from each other.",
+  },
+  {
+    id: "messaging-6",
+    topic: "messaging",
+    difficulty: 2,
+    kind: "choice",
+    prompt:
+      "A worker takes a message, and the queue hides it from others for 30 seconds. Some jobs take 45 seconds. What happens to those jobs?",
+    choices: [
+      "The message reappears and a second worker starts the same job",
+      "The queue stops the first worker after 30 seconds",
+      "The message is deleted after 30 seconds",
+      "The job is moved to a faster worker, which resumes it halfway",
+    ],
+    answer: 0,
+    explanation:
+      "The queue assumes that a worker which has not confirmed in time has died, so it hands the message out again. Set the hidden period longer than the slowest job or extend it while working. Keep the job idempotent anyway.",
+  },
+  {
+    id: "messaging-7",
+    topic: "messaging",
+    difficulty: 2,
+    kind: "choice",
+    prompt:
+      "Events for each bank account must be processed in order, but you also want many consumers working in parallel. How do you set up a partitioned log?",
+    choices: [
+      "Use the account id as the partition key",
+      "Send each event to a random partition",
+      "Use a single partition with many consumers",
+      "Use the event type as the partition key",
+    ],
+    answer: 0,
+    explanation:
+      "Order is kept within a partition, not across partitions. Keying by account puts all of one account's events in one partition, while different accounts spread over many. A single partition would keep order but allow only one active consumer in a group.",
+  },
+  {
+    id: "messaging-8",
+    topic: "messaging",
+    difficulty: 3,
+    kind: "choice",
+    prompt:
+      "Your service saves an order to its database and then publishes an event. Sometimes it crashes in between, so the event is never sent. Which pattern fixes this?",
+    choices: [
+      "Write the event to an outbox table in the same transaction, and publish from there",
+      "Publish the event first and then save the order",
+      "Wait one second between the two steps",
+      "Publish the event twice each time",
+    ],
+    answer: 0,
+    explanation:
+      "The database and the message broker cannot share an ordinary transaction, so one can succeed without the other. With an outbox, the order and the event are saved together, and a separate process publishes and retries. Consumers may see duplicates, so they should be idempotent.",
+  },
+  {
+    id: "messaging-9",
+    topic: "messaging",
+    difficulty: 2,
+    kind: "short",
+    prompt:
+      "Your queue's backlog has been growing for an hour. What would you look at, and what could you do about it?",
+    keyPoints: [
+      "Compare the arrival rate with the processing rate",
+      "Check for failing or slow consumers, including messages that are retried over and over",
+      "Check whether something downstream, such as a database, is the bottleneck",
+      "Add consumers if the downstream can take it",
+      "Drop, delay or shed low-priority work",
+    ],
+    sampleAnswer:
+      "First I would compare how fast messages arrive with how fast they are finished, to see whether it is a traffic spike or a slowdown. If consumers are slow, I would check for errors, retry loops and a slow database behind them. Adding consumers helps only if the database can take more; otherwise I would fix that first and delay low-priority messages.",
+    explanation:
+      "A growing backlog means work arrives faster than it is finished. Adding consumers without finding the bottleneck can push even more load on the part that is already failing.",
+  },
+  {
+    id: "messaging-10",
+    topic: "messaging",
+    difficulty: 3,
+    kind: "short",
+    prompt:
+      "A trip booking has to reserve a flight, a hotel and a car through three separate services. How do you handle the hotel failing after the flight is booked?",
+    keyPoints: [
+      "Run it as a saga, a series of local steps",
+      "Give each step an undo action, such as cancelling the flight",
+      "Save the progress so the process can resume after a crash",
+      "Make steps and undo actions idempotent so they are safe to retry",
+    ],
+    sampleAnswer:
+      "I would use a saga: book the flight, then the hotel, then the car, saving the state after each step. If the hotel fails, run the undo actions for the finished steps, which here means cancelling the flight. Each step and undo must be safe to retry, since a crash could happen at any point.",
+    explanation:
+      "One transaction across three separate companies' services is not realistic. A saga accepts that the booking is briefly half done, and makes sure it ends either complete or cleanly undone.",
+  },
 
   // ---------- api design ----------
   {
@@ -996,6 +1238,129 @@ export const QUESTIONS: Question[] = [
     answer: 0,
     explanation:
       "A token bucket refills at a steady rate and can hold a limited number of tokens. A client can spend saved tokens in a burst, but over time cannot exceed the refill rate.",
+  },
+  {
+    id: "api-design-4",
+    topic: "api-design",
+    difficulty: 1,
+    kind: "choice",
+    prompt:
+      "A client asks for an order that does not exist. Which response is most useful?",
+    choices: [
+      "404 with a short error body",
+      "200 with an empty body",
+      "500 with a stack trace",
+      "301 to the home page",
+    ],
+    answer: 0,
+    explanation:
+      "A 404 tells the client, and any tools in between, that the item was not found. A 200 makes it look like a success, and a 500 says the server broke, which can trigger pointless retries.",
+  },
+  {
+    id: "api-design-5",
+    topic: "api-design",
+    difficulty: 1,
+    kind: "choice",
+    prompt:
+      "Which of these requests is safe to repeat without changing the final state any further?",
+    choices: [
+      "PUT /users/7/email with the new address",
+      "POST /orders with a cart",
+      "POST /accounts/7/withdraw with an amount",
+      "POST /messages with some text",
+    ],
+    answer: 0,
+    explanation:
+      "Setting an email to a certain value gives the same result whether it runs once or five times. That is what idempotent means. Without extra protection, each repeat of the others creates another order, withdrawal or message.",
+  },
+  {
+    id: "api-design-6",
+    topic: "api-design",
+    difficulty: 2,
+    kind: "choice",
+    prompt:
+      "A feed uses page numbers (page 2 means skip 20 and take 20). While a user scrolls, new posts keep appearing at the top. What does the user notice?",
+    choices: [
+      "Some posts from the previous page show up again",
+      "The newest posts are deleted",
+      "The pages load in a random order",
+      "Every page after the first is empty",
+    ],
+    answer: 0,
+    explanation:
+      "New posts push the older ones down, so the items at the end of page 1 slide onto page 2. A cursor such as \"posts older than this one\" marks a fixed place in the list, so new posts do not move it.",
+  },
+  {
+    id: "api-design-7",
+    topic: "api-design",
+    difficulty: 2,
+    kind: "choice",
+    prompt:
+      "You run a public API with many outside clients. Which change is safe to make without a new version?",
+    choices: [
+      "Adding a new optional field to a response",
+      "Renaming a response field to something clearer",
+      "Changing an id from a number to a string",
+      "Making an optional request field required",
+    ],
+    answer: 0,
+    explanation:
+      "Clients are normally expected to ignore fields they do not know, and it helps to say so in your docs. Renaming, changing a type or adding a requirement breaks code that already works.",
+  },
+  {
+    id: "api-design-8",
+    topic: "api-design",
+    difficulty: 3,
+    kind: "choice",
+    prompt:
+      "An endpoint starts a video export that takes several minutes. What is a good shape for the API?",
+    choices: [
+      "Return 202 with a job id at once, and let the client check the job or get a callback",
+      "Hold the connection open until the export is done",
+      "Return 200 at once and email an engineer if it fails",
+      "Ask the client to send the request again every second until it works",
+    ],
+    answer: 0,
+    explanation:
+      "Long-held requests hit timeouts in browsers, proxies and load balancers, and a dropped connection loses the result. Returning a job id separates starting the work from collecting the result. The client can then show progress and survive a reconnect.",
+  },
+  {
+    id: "api-design-9",
+    topic: "api-design",
+    difficulty: 2,
+    kind: "short",
+    prompt:
+      "You are adding rate limits to a public API. What would you limit by, and what should a client see when it goes over?",
+    keyPoints: [
+      "Limit by API key or account, with IP address as a fallback for anonymous calls",
+      "Set tighter limits on expensive endpoints",
+      "Return status 429",
+      "Say when to retry, for example with a Retry-After header",
+      "Document the limits or show what is left in the headers",
+    ],
+    sampleAnswer:
+      "I would limit per API key, since many users can share one IP address, and use IP only for calls with no key. Expensive endpoints would have their own lower limit. A client over the limit gets a 429 with a Retry-After header, so it knows how long to wait.",
+    explanation:
+      "A limit should be fair and predictable. If the response does not say when to come back, clients tend to retry at once, which makes the overload worse.",
+  },
+  {
+    id: "api-design-10",
+    topic: "api-design",
+    difficulty: 3,
+    kind: "short",
+    prompt:
+      "A mobile home screen makes 12 API calls and is slow on poor networks. Suggest two ways to improve it and one tradeoff.",
+    keyPoints: [
+      "Add one endpoint that gathers everything the screen needs",
+      "Let the client ask for exactly the fields it wants, as with GraphQL",
+      "Load the important parts first and the rest later",
+      "Cache responses on the device",
+      "Tradeoff: tighter coupling to one screen, harder caching, or the slowest part delays everything",
+    ],
+    sampleAnswer:
+      "I would add a home screen endpoint that collects the data on the server, where calls between services are fast, so the phone makes one round trip. I would also show cached content while fresh data loads. The tradeoff is that this endpoint is tied to one screen, and it needs to return partial results so one slow service does not hold up the page.",
+    explanation:
+      "On mobile networks the number of round trips often matters more than the amount of data. Moving the fan-out to the server swaps many slow trips for many fast ones.",
   },
 
   // ---------- reliability ----------
