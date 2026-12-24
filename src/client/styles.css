@@ -1,0 +1,9 @@
+:root {
+  color-scheme: light dark;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.5;
+}
+body { margin: 0; }
+.shell { max-width: 640px; margin: 0 auto; padding: 2rem 1.25rem; }
+.tagline { font-size: 1.1rem; }
+.muted { opacity: 0.65; font-size: 0.9rem; }
