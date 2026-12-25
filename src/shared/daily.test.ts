@@ -71,6 +71,22 @@ describe("streaks", () => {
   });
 });
 
+describe("currentStreak", () => {
+  it("still counts after moving to an earlier time zone", () => {
+    const p = completeDay(emptyProgress(), DAY, 5, 5);
+    expect(currentStreak(p, addDays(DAY, -1))).toBe(1);
+  });
+});
+
+describe("completeDay", () => {
+  it("does not break the streak when an earlier day is finished late", () => {
+    const p = completeDay(completeDay(emptyProgress(), "2027-01-04", 5, 5), "2027-01-05", 5, 5);
+    const late = completeDay(p, "2027-01-03", 4, 5);
+    expect(late.streak).toEqual({ count: 2, lastDay: "2027-01-05" });
+    expect(late.history["2027-01-03"]).toEqual({ correct: 4, total: 5 });
+  });
+});
+
 describe("sessions", () => {
   it("freezes the day's set and finishes the day after the last answer", () => {
     let p = sessionFor(emptyProgress(), QUESTIONS, DAY);
@@ -93,6 +109,18 @@ describe("sessions", () => {
   it("starts a new set on a new day", () => {
     const p = sessionFor(emptyProgress(), QUESTIONS, DAY);
     expect(sessionFor(p, QUESTIONS, addDays(DAY, 1)).session!.day).toBe(addDays(DAY, 1));
+  });
+});
+
+describe("sessionFor with a saved open question that does not fit the bank", () => {
+  it.each([
+    ["a pick on a short answer", "caching-4", 0],
+    ["a pick that is not one of the choices", "caching-1", 9],
+  ])("closes %s, so the drill can go on", (_, id, picked) => {
+    const session = { day: DAY, ids: [id, "storage-1"], results: { [id]: true }, open: { id, picked } };
+    const p = sessionFor({ ...emptyProgress(), session }, QUESTIONS, DAY);
+    expect(p.session!.open).toBeUndefined();
+    expect(p.session!.results).toEqual({ [id]: true });
   });
 });
 

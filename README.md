@@ -17,6 +17,12 @@ Early MVP, built in small pull requests:
 5. AI explanations and short-answer feedback through the publik API
 6. publik listing manifest and deploy notes
 
+## Using it
+
+- Answer with the mouse, by touch or from the keyboard: 1-4 to pick, Enter for next, Ctrl+Enter to check a short answer.
+- **Progress** shows results by topic, past days and what is due for review.
+- Progress is saved only in your browser. Export it to a file to keep a copy or move it to another device.
+
 ## Run it locally
 
 Requires Node 20 or newer.

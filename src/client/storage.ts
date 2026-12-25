@@ -10,10 +10,28 @@ export function loadProgress(): Progress {
   }
 }
 
-export function saveProgress(p: Progress): void {
+/** Calls back when saved progress may have changed elsewhere: in another tab, or while this page was cached. */
+export function onProgressChange(callback: () => void): () => void {
+  const listener = (e: StorageEvent) => {
+    if (e.key === KEY || e.key === null) callback();
+  };
+  const onShow = (e: PageTransitionEvent) => {
+    if (e.persisted) callback();
+  };
+  window.addEventListener("storage", listener);
+  window.addEventListener("pageshow", onShow);
+  return () => {
+    window.removeEventListener("storage", listener);
+    window.removeEventListener("pageshow", onShow);
+  };
+}
+
+/** Returns false if the browser refused. Storage can be full or blocked; the drill still works for this visit. */
+export function saveProgress(p: Progress): boolean {
   try {
     localStorage.setItem(KEY, JSON.stringify(p));
+    return true;
   } catch {
-    // Storage can be full or blocked; the drill still works for this visit.
+    return false;
   }
 }
