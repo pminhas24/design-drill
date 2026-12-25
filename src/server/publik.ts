@@ -1,6 +1,7 @@
 // Sign in with publik and usage counting, on the server. The browser never gets the app token or a publik key.
 // Adapted from https://publikhq.com/sdk/publik.server.ts.md. It differs in three ways: sign-in can be optional,
-// publik is contacted only after someone presses the button, and only a rejected key ends a session.
+// publik is contacted only after someone presses the button, and only a clear answer from publik ends a session:
+// it rejected the key, or it says the person is no longer linked.
 import { createHmac, randomBytes } from "node:crypto";
 import type { AccountStatus, SignInStart } from "../shared/account.js";
 import { fileStore, type Session, type SessionStore } from "./store.js";
@@ -60,7 +61,9 @@ export function createPublik(config: Config) {
     if (!session) return { state: "signed_out" };
     if (session.claimed && now() - session.checkedAt < RECHECK_MS) return { state: "signed_in", session };
     const answer = await readWallet(session.key);
-    if (answer.kind === "rejected") {
+    // publik documents two link states, "anonymous" and "claimed". Any other value is not a clear answer.
+    const unlinked = answer.kind === "ok" && session.claimed && answer.wallet.claim_state === "anonymous";
+    if (answer.kind === "rejected" || unlinked) {
       await store.delete(id);
       return { state: session.claimed ? "expired" : "signed_out" };
     }

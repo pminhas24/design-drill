@@ -178,6 +178,18 @@ describe("a session that ends at publik", () => {
     expect((await post(app, "sign-in")).body.state).toBe("sign_in");
   });
 
+  it("ends when publik accepts the key but says the person is no longer linked, and offers sign-in again", async () => {
+    const app = server();
+    const cookie = await signedIn(app);
+    fake.installs[0]!.claimed = false;
+    now += 11 * MINUTE;
+    const res = await status(app, cookie);
+    expect(res.body).toMatchObject({ state: "expired", handle: null });
+    expect(cookieOf(res)).toContain("Expires=Thu, 01 Jan 1970");
+    expect(readFileSync(file, "utf8")).not.toContain(fake.installs[0]!.key);
+    expect((await post(app, "sign-in")).body.state).toBe("sign_in");
+  });
+
   it.each([
     [401, "invalid_api_key"],
     [401, "key_revoked"],
@@ -200,6 +212,9 @@ describe("a session that ends at publik", () => {
     ["403 app_blocked", { status: 403, body: { error: { type: "app_blocked" } } }],
     ["a 503 naming a key error", { status: 503, body: { error: { type: "key_revoked" } } }],
     ["200 with a page instead of JSON", { status: 200, body: "<html>maintenance</html>" }],
+    ["200 that does not say whether the person is linked", { status: 200, body: { account: null } }],
+    ["200 with a link state publik does not document", { status: 200, body: { claim_state: "unknown", account: null } }],
+    ["a 503 saying the person is not linked", { status: 503, body: { claim_state: "anonymous" } }],
   ])("does not end on %s", async (_name, outage) => {
     const app = server();
     const cookie = await signedIn(app);
