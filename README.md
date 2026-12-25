@@ -13,15 +13,25 @@ Early MVP, built in small pull requests:
 1. Project skeleton: Express server, React client, tests, CI
 2. Original question bank and a validator
 3. Daily quiz flow with streaks and spaced review of missed questions
-4. Sign in with publik
-5. AI explanations and short-answer feedback through the publik API
-6. publik listing manifest and deploy notes
+4. Sign in with publik (**built, switched off**: tested only against a fake publik until the app is listed)
+5. Deploy notes and the publik listing (next: publik gives the app token only to a listed app)
+6. AI explanations and short-answer feedback through the publik API
 
 ## Using it
 
 - Answer with the mouse, by touch or from the keyboard: 1-4 to pick, Enter for next, Ctrl+Enter to check a short answer.
 - **Progress** shows results by topic, past days and what is due for review.
 - Progress is saved only in your browser. Export it to a file to keep a copy or move it to another device.
+
+- Sign-in is optional and does not move your progress. Without it, the drill works the same.
+
+### What publik is told
+
+Nothing while you are signed out. While you are signed in, the server sends publik two usage events: that you opened
+the app, and every 30 minutes that it is still open. Each has the app's name and version, "web", a random install ID
+and your publik key, so publik counts you once. Questions, answers and results are never sent. Turn it off with
+**Share usage counts with publik** beside the sign-in button. publik's own words are in its
+[privacy policy](https://publikhq.com/privacy#app-usage).
 
 ## Run it locally
 
@@ -33,3 +43,26 @@ npm run dev      # server on :3000, client on :5173
 npm test
 npm run build && NODE_ENV=production npm start
 ```
+
+## Set up Sign in with publik
+
+The button stays hidden until all three of these are set:
+
+| What | Where |
+|---|---|
+| The slug of the publik listing | `APP_SLUG` in `src/server/publik.ts` |
+| `PUBLIK_APP_TOKEN` | Environment, or a git-ignored `.env`. publik gives it for a [listed app](https://publikhq.com/skills/api.md). |
+| `PUBLIK_INSTALL_SECRET` | The same. 32 or more random characters, the same across deploys. |
+
+Other settings, all in [.env.example](.env.example):
+
+- `PUBLIK_SIGN_IN`: `optional` (the default) or `required`, which keeps the drill closed until the person signs in.
+- `PUBLIK_STORE_FILE`: the file with the publik keys of signed-in people. Default: `data/publik-sessions.json`, which is
+  git-ignored. Put it on a disk that outlives restarts, and not in a synced folder. It is for one server process; for
+  more, write another `SessionStore` (`src/server/store.ts`).
+- `PUBLIK_TELEMETRY=0` or `DO_NOT_TRACK=1`: no usage counts for anyone.
+
+The site must be on https (or localhost), because the cookie is Secure.
+
+To try it without publik, run `npm run dev:fake` and open http://localhost:5173. It uses a local stand-in, and
+`PUBLIK_SIGN_IN=required` works there too.

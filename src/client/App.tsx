@@ -3,6 +3,8 @@ import { QUESTIONS } from "../content/questions.js";
 import type { Question } from "../content/types.js";
 import { answer, currentStreak, dayKeyOf, sessionFor, setOpen, type OpenQuestion, type Progress } from "../shared/daily.js";
 import { loadProgress, onProgressChange, saveProgress } from "./storage.js";
+import { AccountPanel } from "./AccountPanel.js";
+import { useAccount } from "./useAccount.js";
 import { useToday } from "./useToday.js";
 import { ProgressScreen } from "./ProgressScreen.js";
 import { useFocusOnMount } from "./useFocusOnMount.js";
@@ -61,6 +63,18 @@ export function App() {
     setStarted(true);
   };
 
+  const account = useAccount();
+  if (account.locked) {
+    return (
+      <main className="shell">
+        <header className="top">
+          <h1>Design Drill</h1>
+        </header>
+        <AccountPanel account={account} />
+      </main>
+    );
+  }
+
   return (
     <main className="shell">
       <header className="top">
@@ -103,6 +117,7 @@ export function App() {
       )}
 
       {view === "drill" && done && <Summary progress={progress} questions={questions} today={today} onStartToday={startToday} />}
+      <AccountPanel account={account} />
     </main>
   );
 }

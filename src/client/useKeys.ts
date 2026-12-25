@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 
 /**
- * Page-wide shortcuts. Typing in a field and shortcuts with a modifier are left alone, and Enter on a
+ * Page-wide shortcuts. Typing in a field, a dialog over the page and shortcuts with a modifier are left alone, and Enter on a
  * focused control does what the browser already does.
  */
 export function useKeys(onKey: (key: string) => void): void {
@@ -12,7 +12,7 @@ export function useKeys(onKey: (key: string) => void): void {
   useEffect(() => {
     const listener = (e: KeyboardEvent) => {
       const target = e.target instanceof HTMLElement ? e.target : null;
-      if (target?.closest("textarea:enabled, input, select")) return;
+      if (target?.closest("textarea:enabled, input, select, [role=dialog]")) return;
       if (e.repeat) {
         // Holding Enter would otherwise click Next before the feedback can be read.
         if (e.key === "Enter") e.preventDefault();
