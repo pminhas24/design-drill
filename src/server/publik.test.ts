@@ -5,7 +5,7 @@ import request from "supertest";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createApp } from "./app.js";
 import { createPublik, publikFromEnv } from "./publik.js";
-import { fileStore } from "./store.js";
+import { fileStore, type SessionStore } from "./store.js";
 import { FAKE, startFakePublik } from "./testing/fakePublik.js";
 
 const MINUTE = 60_000;
@@ -14,6 +14,7 @@ let dir: string;
 let file: string;
 let now: number;
 let log: string[];
+let stores: SessionStore[];
 
 beforeEach(async () => {
   fake = await startFakePublik();
@@ -21,16 +22,24 @@ beforeEach(async () => {
   file = path.join(dir, "sessions.json");
   now = Date.UTC(2027, 0, 5, 12);
   log = [];
+  stores = [];
   vi.spyOn(console, "error").mockImplementation((...a: unknown[]) => void log.push(a.join(" ")));
 });
 afterEach(async () => {
   vi.restoreAllMocks();
   await fake.close();
+  // Usage counts are saved after the answer is sent. Changes queue, so this waits for the last one.
+  await Promise.all(stores.map((s) => s.delete("nobody")));
   rmSync(dir, { recursive: true, force: true });
 });
 
+const newStore = () => {
+  const store = fileStore(file);
+  stores.push(store);
+  return store;
+};
 const server = (over: Partial<Parameters<typeof createPublik>[0]> = {}, clientDir?: string) =>
-  createApp(clientDir, createPublik({ ...FAKE, store: fileStore(file), required: false, counting: true, origin: fake.origin, now: () => now, timeoutMs: 300, ...over }));
+  createApp(clientDir, createPublik({ ...FAKE, store: newStore(), required: false, counting: true, origin: fake.origin, now: () => now, timeoutMs: 300, ...over }));
 type App = ReturnType<typeof server>;
 
 const cookieOf = (res: request.Response) => (res.headers["set-cookie"] as unknown as string[] | undefined)?.[0] ?? "";
