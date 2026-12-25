@@ -5,3 +5,6 @@ dist/
 !.env.example
 *.log
 .DS_Store
+
+# publik keys of signed-in people (PUBLIK_STORE_FILE)
+data/
