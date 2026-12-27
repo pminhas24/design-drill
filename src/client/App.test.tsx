@@ -76,7 +76,7 @@ describe("a page left open past midnight", () => {
     seed();
     render(<App />);
     click("Start today's drill");
-    const order = () => [...document.querySelectorAll(".choice")].map((b) => b.textContent);
+    const order = () => [...document.querySelectorAll(".choice .text")].map((b) => b.textContent);
     const before = order();
     goTo(afterMidnight, "focus");
     expect(order()).toEqual(before);
