@@ -1,4 +1,5 @@
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
+import { Mark } from "./Mark.js";
 import { useFocusOnMount } from "./useFocusOnMount.js";
 import { useKeys } from "./useKeys.js";
 import { topicLabel, type Question } from "../content/types.js";
@@ -13,19 +14,28 @@ type Props = {
   open?: OpenQuestion;
   onAnswer: (id: string, correct: boolean, picked?: number) => void;
   onOpen: (open: OpenQuestion | undefined) => void;
+  /** Shown above the question, on the topic's color. */
+  children?: ReactNode;
 };
 
-export function QuestionCard({ question, day, position, total, open, onAnswer, onOpen }: Props) {
+export function QuestionCard({ question, day, position, total, open, onAnswer, onOpen, children }: Props) {
   const heading = useFocusOnMount<HTMLHeadingElement>();
   return (
-    <section className="card">
-      <p className="muted">{`Question ${position} of ${total} · ${topicLabel(question.topic)}`}</p>
-      <h2 className="prompt" ref={heading} tabIndex={-1}>{question.prompt}</h2>
-      {question.kind === "choice" ? (
-        <Choice question={question} day={day} open={open} onAnswer={onAnswer} onOpen={onOpen} />
-      ) : (
-        <Short question={question} open={open} onAnswer={onAnswer} onOpen={onOpen} />
-      )}
+    <section>
+      <div className="band">
+        <div className="column">
+          {children}
+          <p className="where">{`Question ${position} of ${total}, ${topicLabel(question.topic)}`}</p>
+          <h2 className="prompt" ref={heading} tabIndex={-1}>{question.prompt}</h2>
+        </div>
+      </div>
+      <div className="column body">
+        {question.kind === "choice" ? (
+          <Choice question={question} day={day} open={open} onAnswer={onAnswer} onOpen={onOpen} />
+        ) : (
+          <Short question={question} open={open} onAnswer={onAnswer} onOpen={onOpen} />
+        )}
+      </div>
     </section>
   );
 }
@@ -59,7 +69,10 @@ function Choice({
           return (
             <li key={c}>
               <button className={`choice ${state}`} disabled={picked !== null} onClick={() => pick(i)}>
-                {c}
+                <span className="tile">{state === "right" || state === "wrong" ? <Mark right={state === "right"} /> : i + 1}</span>
+                <span className="text">{c}</span>
+                {state === "right" && <span className="verdict">Right answer</span>}
+                {state === "wrong" && <span className="verdict">Your pick</span>}
               </button>
             </li>
           );
@@ -158,6 +171,7 @@ function Feedback({ title, explanation, onNext }: { title: string; explanation: 
       </div>
       <button ref={button} className="primary" aria-describedby="feedback-text" onClick={onNext}>
         Next
+        <span className="hint" aria-hidden="true">Enter</span>
       </button>
     </div>
   );

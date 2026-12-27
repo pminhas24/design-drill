@@ -4,6 +4,7 @@ import { topicLabel } from "../content/types.js";
 import type { DayKey, Progress } from "../shared/daily.js";
 import { pastDays, reviews, topicResults } from "../shared/stats.js";
 import { exportProgress, importProgress, type ImportResult } from "../shared/transfer.js";
+import { topicStyle } from "./topicColors.js";
 import { useFocusOnMount } from "./useFocusOnMount.js";
 
 const DAYS_SHOWN = 30;
@@ -21,8 +22,8 @@ export function ProgressScreen({ progress, today, onImport }: Props) {
   const { due, upcoming } = reviews(QUESTIONS, progress, today);
 
   return (
-    <div className="stack">
-      <section className="card" aria-labelledby="due-heading">
+    <div className="column body">
+      <section aria-labelledby="due-heading">
         <h2 id="due-heading" ref={heading} tabIndex={-1}>
           Due for review
         </h2>
@@ -45,7 +46,7 @@ export function ProgressScreen({ progress, today, onImport }: Props) {
         )}
       </section>
 
-      <section className="card" aria-labelledby="topics-heading">
+      <section aria-labelledby="topics-heading">
         <h2 id="topics-heading">Results by topic</h2>
         <table className="results">
           <thead>
@@ -57,8 +58,11 @@ export function ProgressScreen({ progress, today, onImport }: Props) {
           </thead>
           <tbody>
             {topicResults(QUESTIONS, progress).map((t) => (
-              <tr key={t.topic}>
-                <th scope="row">{topicLabel(t.topic)}</th>
+              <tr key={t.topic} style={topicStyle(t.topic)}>
+                <th scope="row">
+                  <span className="swatch" />
+                  {topicLabel(t.topic)}
+                </th>
                 <td>{`${t.answered} of ${t.total}`}</td>
                 <td>{t.answered === 0 ? "-" : `${t.right} of ${t.answered}`}</td>
               </tr>
@@ -67,7 +71,7 @@ export function ProgressScreen({ progress, today, onImport }: Props) {
         </table>
       </section>
 
-      <section className="card" aria-labelledby="days-heading">
+      <section aria-labelledby="days-heading">
         <h2 id="days-heading">Past days</h2>
         {days.length === 0 ? (
           <p>No finished days yet.</p>
@@ -123,7 +127,7 @@ function Transfer({ progress, today, onImport }: Props) {
   };
 
   return (
-    <section className="card" aria-labelledby="transfer-heading">
+    <section aria-labelledby="transfer-heading">
       <h2 id="transfer-heading" ref={heading} tabIndex={-1}>Move your progress</h2>
       <p>Progress is saved only in this browser. Export a file to keep a copy or to move it to another device.</p>
       <div className="row">
@@ -139,7 +143,7 @@ function Transfer({ progress, today, onImport }: Props) {
         </p>
       )}
       {result?.ok && (
-        <div className="feedback" role="group" aria-label="Confirm import">
+        <div className="confirm" role="group" aria-label="Confirm import">
           <FocusedText>
             {`This file has ${count(Object.keys(result.progress.attempts).length, "answered question")} and ${count(pastDays(result.progress).length, "finished day")}. `}
             It will replace all the progress in this browser. Export first if you want to keep a copy.

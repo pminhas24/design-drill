@@ -6,7 +6,7 @@ export function AccountPanel({ account }: { account: Account }) {
   if (!status) {
     if (!required) return null;
     return (
-      <section className="card account">
+      <section className="account">
         {account.failed ? (
           <>
             <p role="alert">Design Drill could not check your sign-in. Check your connection.</p>
@@ -19,7 +19,7 @@ export function AccountPanel({ account }: { account: Account }) {
     );
   }
   return (
-    <section className="card account" aria-label="Account">
+    <section className="account" aria-label="Account">
       {notice && <Message key={notice.text} notice={notice} />}
       {signedIn ? (
         <p>{status.handle ? `Signed in with publik as @${status.handle}.` : "Signed in with publik."}</p>
