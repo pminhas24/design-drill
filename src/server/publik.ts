@@ -2,8 +2,9 @@
 // Adapted from https://publikhq.com/sdk/publik.server.ts.md. It differs in three ways: sign-in can be optional,
 // publik is contacted only after someone presses the button, and only a clear answer from publik ends a session:
 // it rejected the key, or it says the person is no longer linked.
-import { createHmac, randomBytes } from "node:crypto";
+import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import type { AccountStatus, SignInStart } from "../shared/account.js";
+import { connectDatabase, databaseUrl, postgresStore } from "./postgresStore.js";
 import { fileStore, type Session, type SessionStore } from "./store.js";
 
 /** The slug of the publik listing. Sign-in stays off while this is empty. publik's scan looks for this exact line. */
@@ -81,7 +82,7 @@ export function createPublik(config: Config) {
 
   /** Makes one publik install for a new browser. Null when publik cannot do it now. */
   async function mint(usage: boolean): Promise<string | null> {
-    const id = randomBytes(32).toString("base64url");
+    const id = newSessionId(installSecret);
     const installId = installIdFor(installSecret, slug, id);
     try {
       const res = await fetch(`${origin}/api/v1/installs`, {
@@ -140,15 +141,22 @@ export function createPublik(config: Config) {
   return {
     required,
 
-    async status(id: string | null): Promise<Extract<AccountStatus, { enabled: true }>> {
+    /** Whether this server made the session ID in a cookie. Others are turned away before the store is asked. */
+    isOurs: (id: string) => isSessionId(installSecret, id),
+
+    /** `gone`: the session does not exist any more, so the cookie is of no use. */
+    async status(id: string | null): Promise<{ status: Extract<AccountStatus, { enabled: true }>; gone: boolean }> {
       const { state, session } = id ? await check(id) : { state: "signed_out" as const, session: undefined };
       if (id && state === "signed_in") void count(id);
       return {
-        enabled: true,
-        required,
-        state: state === "started" ? "signed_out" : state,
-        handle: session?.handle ?? null,
-        usage: counting ? (session?.usage ?? true) : null,
+        status: {
+          enabled: true,
+          required,
+          state: state === "started" ? "signed_out" : state,
+          handle: session?.handle ?? null,
+          usage: counting ? (session?.usage ?? true) : null,
+        },
+        gone: id !== null && !session,
       };
     },
 
@@ -177,6 +185,20 @@ export function createPublik(config: Config) {
   };
 }
 
+/** 128 random bits, then a signature, so that a made-up ID is recognised without looking it up. */
+function newSessionId(secret: string): string {
+  const random = randomBytes(16).toString("base64url");
+  return random + signatureOf(secret, random);
+}
+
+function isSessionId(secret: string, id: string): boolean {
+  const given = Buffer.from(id.slice(22));
+  const right = Buffer.from(signatureOf(secret, id.slice(0, 22)));
+  return given.length === right.length && timingSafeEqual(given, right);
+}
+
+const signatureOf = (secret: string, random: string) => createHmac("sha256", secret).update(`session\n${random}`).digest("base64url").slice(0, 21);
+
 /** A version 4 UUID that nobody can guess without the secret, made the way publik's module makes it. */
 function installIdFor(secret: string, slug: string, id: string): string {
   const h = createHmac("sha256", secret).update(`${slug}\n${id}\n0`).digest("hex");
@@ -194,10 +216,13 @@ export function publikFromEnv(env: Record<string, string | undefined>, slug: str
   if (mode !== "optional" && mode !== "required") throw new Error('PUBLIK_SIGN_IN must be "optional" or "required".');
   const appToken = env.PUBLIK_APP_TOKEN?.trim() ?? "";
   const installSecret = env.PUBLIK_INSTALL_SECRET?.trim() ?? "";
+  const database = env.DATABASE_URL?.trim() ?? "";
+  const address = databaseUrl(database);
   const missing = [
     !slug && "APP_SLUG in src/server/publik.ts",
     !appToken.startsWith("pat_") && "PUBLIK_APP_TOKEN (starts with pat_)",
     installSecret.length < 32 && "PUBLIK_INSTALL_SECRET (32 or more characters)",
+    database && !address && "a DATABASE_URL that starts with postgresql://",
   ].filter(Boolean);
   if (missing.length > 0) {
     const message = `Sign in with publik is not set up. Missing: ${missing.join(", ")}.`;
@@ -210,7 +235,7 @@ export function publikFromEnv(env: Record<string, string | undefined>, slug: str
     slug,
     appToken,
     installSecret,
-    store: fileStore(env.PUBLIK_STORE_FILE?.trim() || "data/publik-sessions.json"),
+    store: address ? postgresStore(connectDatabase(address)) : fileStore(env.PUBLIK_STORE_FILE?.trim() || "data/publik-sessions.json"),
     required: mode === "required",
     counting: !isOff(env.PUBLIK_TELEMETRY) && (doNotTrack === "" || doNotTrack === "0" || doNotTrack.toLowerCase() === "false"),
   });

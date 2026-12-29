@@ -15,4 +15,6 @@ export type AccountStatus =
 export type SignInStart =
   | { state: "sign_in"; embedUrl: string; claimUrl: string; scriptUrl: string }
   | { state: "signed_in" }
-  | { state: "unreachable" };
+  | { state: "unreachable" }
+  /** Sent with status 429: too many attempts from one address. */
+  | { state: "too_many" };
