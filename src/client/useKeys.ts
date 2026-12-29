@@ -19,7 +19,7 @@ export function useKeys(onKey: (key: string) => void): void {
         return;
       }
       if (e.ctrlKey || e.metaKey || e.altKey) return;
-      if (e.key === "Enter" && target?.closest("button, a")) return;
+      if (e.key === "Enter" && target?.closest("button, a, publik-report")) return;
       latest.current(e.key);
     };
     document.addEventListener("keydown", listener);

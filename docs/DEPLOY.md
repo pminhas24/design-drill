@@ -65,7 +65,8 @@ publik gives the app token only to a listed app. See [LISTING.md](LISTING.md), w
 
 ## 4. Switch sign-in on
 
-1. Put the listing's slug in `APP_SLUG` in `src/server/publik.ts`, in a pull request. The slug is not a secret.
+1. Put the listing's slug in `APP_SLUG` in both `src/server/publik.ts` and `src/client/publik-report.js`, in a pull request. A test
+   checks that they match. The slug is not a secret.
 2. Get the app token with [publik's guide](https://publikhq.com/skills/api.md), step 2. Its commands save the token to your local `.env`
    without showing it.
 3. In Render, open **Environment** and add these with **Add variable**:
