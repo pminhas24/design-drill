@@ -3,12 +3,10 @@
 From publik's guides for [listing](https://publikhq.com/skills/publish.md), [setup](https://publikhq.com/skills/setup.md) and the
 [bug button](https://publikhq.com/skills/bug-button.md), read on December 28, 2026. Nothing here has been sent to publik.
 
-## Sign-in stays optional for now
+## Sign-in is required
 
-publik's rule is that every app opens with Sign in with publik, and it holds a listing without that. Design Drill's sign-in is
-optional, so publik may hold it. Ask publik whether optional is allowed before you submit: publik's
-[support page](https://publikhq.com/support) gives mann@publikhq.com. `PUBLIK_SIGN_IN=required` follows the rule, but closes
-the drill to anyone without a publik account.
+Every app on publik opens with Sign in with publik, and publik confirmed that it must come before the daily drill. Once the app is
+listed, the live site runs with `PUBLIK_SIGN_IN=required`: the first screen is the sign-in, and the drill opens only after it.
 
 ## The bug button
 
@@ -47,7 +45,7 @@ Design Drill helps you prepare for system design interviews a few minutes at a t
 
 ## How to set it up
 1. Press the button on this page to open Design Drill in your browser. There is nothing to install.
-2. Press Sign in with publik and sign in.
+2. Press Sign in with publik and sign in. You need a publik account, and the drill opens after you sign in.
 3. Press Start today's drill.
 
 The first visit after a quiet time can take about a minute to load. Your answers and progress stay in your browser. A bug report sends only what its page shows you.
@@ -61,7 +59,7 @@ The first visit after a quiet time can take about a minute to load. Your answers
 - [x] Usage counting and the strings publik's scan looks for (`/api/v1/installs`, `/api/v1/telemetry`, `app_opened`)
 - [ ] The app online at an https address (DEPLOY.md, part 1)
 - [x] The bug button, with the strings `/api/report` and `Report a Bug`. Its slug is still empty, see below.
-- [ ] publik's answer on optional sign-in
+- [x] publik's answer on sign-in: it must come before the daily drill
 - [ ] A publik account, and your approval in the browser during the listing
 - [ ] Your yes to the final checklist. publik fills in a draft from the repository, so compare it with this file.
 - [ ] After listing: the slug in `APP_SLUG` in both `src/server/publik.ts` and `src/client/publik-report.js`, the app token, and

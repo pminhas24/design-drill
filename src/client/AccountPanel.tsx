@@ -20,7 +20,7 @@ export function AccountPanel({ account }: { account: Account }) {
   }
   return (
     <section className="account" aria-label="Account">
-      {notice && <Message key={notice.text} notice={notice} />}
+      {notice && <Message key={notice.text} notice={notice} still={required} />}
       {signedIn ? (
         <p>{status.handle ? `Signed in with publik as @${status.handle}.` : "Signed in with publik."}</p>
       ) : (
@@ -55,11 +55,12 @@ export function AccountPanel({ account }: { account: Account }) {
   );
 }
 
-function Message({ notice }: { notice: Notice }) {
+/** `still`: do not scroll. After a required sign-in the drill opens at its top, and this message is at the bottom. */
+function Message({ notice, still }: { notice: Notice; still: boolean }) {
   const ref = useRef<HTMLParagraphElement>(null);
   useEffect(() => {
-    if (notice.focus) ref.current?.focus();
-  }, [notice]);
+    if (notice.focus) ref.current?.focus({ preventScroll: still });
+  }, [notice, still]);
   return (
     <p ref={ref} tabIndex={-1} role="status">
       {notice.text}
