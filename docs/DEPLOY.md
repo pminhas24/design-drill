@@ -61,9 +61,12 @@ Do this when you are ready to switch sign-in on.
 
 ## 3. List the app on publik
 
-publik gives the app token only to a listed app. See [LISTING.md](LISTING.md), which also has two decisions to make first.
+publik gives the app token only to a listed app. See [LISTING.md](LISTING.md).
 
 ## 4. Switch sign-in on
+
+Do the steps in this order. With `PUBLIK_SIGN_IN` set to `required`, the app does not start until the slug and both secrets are there.
+Render then keeps the last working version online.
 
 1. Put the listing's slug in `APP_SLUG` in both `src/server/publik.ts` and `src/client/publik-report.js`, in a pull request. A test
    checks that they match. The slug is not a secret.
@@ -76,7 +79,7 @@ publik gives the app token only to a listed app. See [LISTING.md](LISTING.md), w
    | `PUBLIK_APP_TOKEN` | Copy it from your `.env`. It starts with `pat_`. |
    | `PUBLIK_INSTALL_SECRET` | A new random value. The command below copies one to the clipboard without showing it. |
    | `DATABASE_URL` | Already there from part 2 |
-   | `PUBLIK_SIGN_IN` | Only if you decide that everyone must sign in: `required` |
+   | `PUBLIK_SIGN_IN` | `required`. publik asks this of every listed app. |
 
    In PowerShell on Windows:
 
@@ -86,7 +89,7 @@ publik gives the app token only to a listed app. See [LISTING.md](LISTING.md), w
 
    Keep `PUBLIK_INSTALL_SECRET` the same from then on. Changing it signs everyone out.
 4. Choose **Save, rebuild, and deploy**. The log must not say "Sign in with publik is not set up". If it does, it names what is missing.
-5. Sign in on the site. Then click **Manual Deploy** > **Restart service**, wait until it is live, and reload the site. You should still be signed in.
+5. Open the site in a private window: the first screen must be **Sign in with publik**, with no way to the drill. Sign in. Then click **Manual Deploy** > **Restart service**, wait until it is live, and reload the site. You should still be signed in.
 
 Do not set `NODE_ENV`, `PORT` or `RENDER`: Render sets them.
 
@@ -107,7 +110,7 @@ Health checks, signed-out visitors and open pages never reach it. **Do not** use
 
 | What you see | What to check |
 |---|---|
-| The drill works, but the account box at the bottom is missing | Neon may be down or out of hours. Render's log says `publik: request failed`. The box comes back by itself. |
+| "Design Drill could not check your sign-in", with **Retry** | Neon may be down or out of hours. Render's log says `publik: request failed`. **Retry** works again when Neon does. |
 | "Could not check your sign-in" after signing in | The database could not save it. Check `DATABASE_URL`, then press the button again. |
 | Everyone gets "Too many sign-in attempts" | Render may have stopped sending `CF-Connecting-IP`, so all visitors share one limit. See `addressOf` in `src/server/publikRoutes.ts`. |
 | A secret got out | Neon: reset the role's password and update `DATABASE_URL`. App token: get a new one. |

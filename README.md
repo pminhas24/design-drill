@@ -13,7 +13,7 @@ Early MVP, built in small pull requests:
 1. Project skeleton: Express server, React client, tests, CI
 2. Original question bank and a validator
 3. Daily quiz flow with streaks and spaced review of missed questions
-4. Sign in with publik (**built, switched off**: tested only against a fake publik until the app is listed)
+4. Sign in with publik (**built, switched off** until the app is listed, then **required**; tested only against a fake publik so far)
 5. Free deploy on Render and Neon ([steps](docs/DEPLOY.md)) and the publik listing ([draft](docs/LISTING.md), not submitted)
 6. AI explanations and short-answer feedback through the publik API
 
@@ -24,7 +24,8 @@ Early MVP, built in small pull requests:
 - Progress is saved only in your browser. Export it to a file to keep a copy or move it to another device.
 - **Report a Bug**, at the top right, sends publik what its page shows, and only when you press **Send Report**.
 
-- Sign-in is optional and does not move your progress. Without it, the drill works the same.
+- Once Design Drill is listed on publik, its site opens with **Sign in with publik**, and the drill opens after you sign in.
+  publik asks this of every listed app. Until then there is no sign-in. Signing in or out does not move your progress.
 
 ### What publik is told
 
@@ -59,11 +60,13 @@ The button stays hidden until all three of these are set:
 
 Other settings, all in [.env.example](.env.example):
 
-- `PUBLIK_SIGN_IN`: `optional` (the default) or `required`, which keeps the drill closed until the person signs in.
+- `PUBLIK_SIGN_IN`: `required` keeps the drill closed until the person signs in. A site listed on publik must use it.
+  `optional`, the default, is for running your own copy. With `required`, the server does not start until all three are set.
+  It closes the screens, not the questions themselves: those are public in this repository and in the page's code.
 - `PUBLIK_STORE_FILE`: the file with the publik keys of signed-in people. Default: `data/publik-sessions.json`, which is
   git-ignored. Put it on a disk that outlives restarts, and not in a synced folder.
-- `DATABASE_URL`: a Postgres address. When it is set, sign-ins are kept there instead of in the file. While sign-in is
-  optional, the drill works even when the database is down. Both stores are for one server process.
+- `DATABASE_URL`: a Postgres address. When it is set, sign-ins are kept there instead of in the file. When the
+  database is down, the drill still works if sign-in is optional. If it is required, people get a **Retry** button. Both stores are for one server process.
 - `PUBLIK_TELEMETRY=0` or `DO_NOT_TRACK=1`: no usage counts for anyone.
 
 One address can start 20 sign-ins in 15 minutes. Behind Render's proxy the address comes from `CF-Connecting-IP`; on another

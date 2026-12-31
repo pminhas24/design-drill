@@ -227,8 +227,25 @@ describe("required sign-in", () => {
     expect(button("Start today's drill")).toBeNull();
     expect(button("Progress")).toBeNull();
     frame.mockImplementation(async () => ((answers.status = { ...signedIn, required: true }), { signedIn: true }));
+    const focus = vi.spyOn(HTMLElement.prototype, "focus");
     fireEvent.click(button(NAME)!);
     await waitFor(() => expect(button("Start today's drill")).not.toBeNull());
+    // The message is at the bottom of the drill. Focusing it must not scroll the person past the start.
+    await waitFor(() => expect(document.activeElement!.textContent).toBe("You are signed in."));
+    expect(focus).toHaveBeenLastCalledWith({ preventScroll: true });
+    focus.mockRestore();
+  });
+
+  it("closes the drill again on sign-out, also halfway through a question", async () => {
+    mark();
+    answers.status = { ...signedIn, required: true };
+    await open();
+    await waitFor(() => expect(button("Start today's drill")).not.toBeNull());
+    fireEvent.click(button("Start today's drill")!);
+    fireEvent.click(button("Sign out")!);
+    await waitFor(() => expect(button(NAME)).not.toBeNull());
+    expect(document.querySelector("main")!.className).toBe("shell locked");
+    expect(button("Progress")).toBeNull();
   });
 
   it("does not open when the server cannot be reached, and offers Retry", async () => {
