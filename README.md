@@ -22,6 +22,7 @@ Early MVP, built in small pull requests:
 - Answer with the mouse, by touch or from the keyboard: 1-4 to pick, Enter for next, Ctrl+Enter to check a short answer.
 - **Progress** shows results by topic, past days and what is due for review.
 - Progress is saved only in your browser. Export it to a file to keep a copy or move it to another device.
+- **Report a Bug**, at the top right, sends publik what its page shows, and only when you press **Send Report**.
 
 - Sign-in is optional and does not move your progress. Without it, the drill works the same.
 
@@ -52,7 +53,7 @@ The button stays hidden until all three of these are set:
 
 | What | Where |
 |---|---|
-| The slug of the publik listing | `APP_SLUG` in `src/server/publik.ts` |
+| The slug of the publik listing | `APP_SLUG` in `src/server/publik.ts` and `src/client/publik-report.js` |
 | `PUBLIK_APP_TOKEN` | Environment, or a git-ignored `.env`. publik gives it for a [listed app](https://publikhq.com/skills/api.md). |
 | `PUBLIK_INSTALL_SECRET` | The same. 32 or more random characters, the same across deploys. |
 

@@ -3,6 +3,7 @@ import { QUESTIONS } from "../content/questions.js";
 import { topicLabel, type Question } from "../content/types.js";
 import { answer, currentStreak, dayKeyOf, sessionFor, setOpen, type OpenQuestion, type Progress } from "../shared/daily.js";
 import { loadProgress, onProgressChange, saveProgress } from "./storage.js";
+import { BugButton } from "./BugButton.js";
 import { AccountPanel } from "./AccountPanel.js";
 import { useAccount } from "./useAccount.js";
 import { useToday } from "./useToday.js";
@@ -71,6 +72,7 @@ export function App() {
       <main className="shell locked">
         <header className="top">
           <h1>Design Drill</h1>
+          <BugButton screen="sign-in" />
         </header>
         <AccountPanel account={account} />
       </main>
@@ -84,6 +86,7 @@ export function App() {
       <header className="top">
         <h1>Design Drill</h1>
         <span className="streak">{streak} day streak</span>
+        <BugButton screen={screen} />
         <button className="nav" onClick={() => setView(view === "drill" ? "progress" : "drill")}>
           {view === "drill" ? "Progress" : "Back to drill"}
         </button>
