@@ -6,6 +6,8 @@ const CHECK_EVERY_MS = 10 * 60_000;
 const USAGE_KEY = "design-drill:usage";
 const UNREACHABLE = "publik is not reachable. Check your connection.";
 
+const TOO_MANY = "Too many sign-in attempts from your network. Wait 15 minutes, then try again.";
+
 /** `focus` is set when the message answers something the person just did. Others must not pull them away from a question. */
 export type Notice = { text: string; focus: boolean };
 export type Account = ReturnType<typeof useAccount>;
@@ -69,6 +71,7 @@ export function useAccount() {
     run(async () => {
       const start = await call<SignInStart>("sign-in", { usage: wanted });
       if (start.state === "unreachable") return UNREACHABLE;
+      if (start.state === "too_many") return TOO_MANY;
       if (start.state === "sign_in") {
         let publik;
         try {
@@ -141,7 +144,8 @@ async function call<T>(action: string, body?: object): Promise<T> {
     `/api/publik/${action}`,
     body && { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) },
   );
-  if (!res.ok) throw new Error(`${action}: ${res.status}`);
+  // 429 comes with an answer of its own.
+  if (!res.ok && res.status !== 429) throw new Error(`${action}: ${res.status}`);
   return (await res.json()) as T;
 }
 

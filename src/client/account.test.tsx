@@ -38,7 +38,7 @@ beforeEach(() => {
       : path === "usage" ? { ...(answers.status as On), usage: body!.on! }
       : answers.signOut === "ok" ? { ok: true } : "fail";
     if (answer === "fail") throw new TypeError("offline");
-    return Response.json(answer);
+    return Response.json(answer, { status: "state" in answer && answer.state === "too_many" ? 429 : 200 });
   });
 });
 afterEach(() => {
@@ -89,6 +89,14 @@ describe("optional sign-in", () => {
     await waitFor(() => expect(screen.getByText(/You are not signed in/)).toBeTruthy());
     expect((button(NAME) as HTMLButtonElement).disabled).toBe(false);
     expect(button("Start today's drill")).not.toBeNull();
+  });
+
+  it("says how long to wait after too many attempts", async () => {
+    answers.start = { state: "too_many" };
+    await open();
+    fireEvent.click(button(NAME)!);
+    await waitFor(() => expect(screen.getByText(/Wait 15 minutes, then try again/)).toBeTruthy());
+    expect(frame).not.toHaveBeenCalled();
   });
 
   it("says so when publik is not reachable", async () => {

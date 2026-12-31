@@ -1,10 +1,14 @@
 import { Router, type CookieOptions, type NextFunction, type Request, type Response } from "express";
+import { ipKeyGenerator, rateLimit } from "express-rate-limit";
+import type { SignInStart } from "../shared/account.js";
 import type { Publik } from "./publik.js";
 
 // The __Host- prefix makes browsers refuse this cookie unless it is Secure and set by this exact host.
 const COOKIE = "__Host-design-drill";
 const OPTIONS: CookieOptions = { httpOnly: true, secure: true, sameSite: "strict", path: "/" };
 const YEAR_MS = 365 * 24 * 60 * 60_000;
+/** Attempts for one address in 15 minutes. People in one office or school can share an address. */
+const SIGN_IN_LIMIT = 20;
 
 export function publikRoutes(publik: Publik | null): Router {
   const routes = Router();
@@ -20,13 +24,28 @@ export function publikRoutes(publik: Publik | null): Router {
     return routes;
   }
 
+  const sessionId = (req: Request) => {
+    const id = cookieOf(req);
+    return id && publik.isOurs(id) ? id : null;
+  };
+
   routes.get("/status", async (req, res) => {
-    const status = await publik.status(sessionId(req));
-    if (status.state === "expired") res.clearCookie(COOKIE, OPTIONS);
+    const { status, gone } = await publik.status(sessionId(req));
+    if (gone) res.clearCookie(COOKIE, OPTIONS);
     res.json(status);
   });
 
-  routes.post("/sign-in", async (req, res) => {
+  const limit = rateLimit({
+    windowMs: 15 * 60_000,
+    limit: SIGN_IN_LIMIT,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    keyGenerator: (req) => ipKeyGenerator(addressOf(req)),
+    message: { state: "too_many" } satisfies SignInStart,
+    // X-Forwarded-For is left alone on purpose, so its warning does not apply.
+    validate: { xForwardedForHeader: false },
+  });
+  routes.post("/sign-in", limit, async (req, res) => {
     const old = sessionId(req);
     const { id, start } = await publik.signIn(old, req.body?.usage !== false);
     if (id && id !== old) res.cookie(COOKIE, id, { ...OPTIONS, maxAge: YEAR_MS });
@@ -43,7 +62,7 @@ export function publikRoutes(publik: Publik | null): Router {
   routes.post("/usage", async (req, res) => {
     const id = sessionId(req);
     if (id) await publik.setUsage(id, req.body?.on === true);
-    res.json(await publik.status(id));
+    res.json((await publik.status(id)).status);
   });
 
   routes.use((e: unknown, _req: Request, res: Response, _next: NextFunction) => {
@@ -53,7 +72,16 @@ export function publikRoutes(publik: Publik | null): Router {
   return routes;
 }
 
-function sessionId(req: Request): string | null {
+/**
+ * The visitor's address. On Render every request comes from its proxy, and Cloudflare in front of it sets CF-Connecting-IP
+ * itself. The start of X-Forwarded-For is whatever the visitor sent. Anywhere else the header proves nothing.
+ */
+function addressOf(req: Request): string {
+  const visitor = process.env.RENDER === "true" ? req.get("cf-connecting-ip") : undefined;
+  return visitor || req.ip || "unknown";
+}
+
+function cookieOf(req: Request): string | null {
   for (const part of (req.headers.cookie ?? "").split(";")) {
     const [name, value] = part.trim().split("=");
     if (name === COOKIE && value) return value;

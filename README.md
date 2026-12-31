@@ -14,7 +14,7 @@ Early MVP, built in small pull requests:
 2. Original question bank and a validator
 3. Daily quiz flow with streaks and spaced review of missed questions
 4. Sign in with publik (**built, switched off**: tested only against a fake publik until the app is listed)
-5. Deploy notes and the publik listing (next: publik gives the app token only to a listed app)
+5. Free deploy on Render and Neon ([steps](docs/DEPLOY.md)) and the publik listing ([draft](docs/LISTING.md), not submitted)
 6. AI explanations and short-answer feedback through the publik API
 
 ## Using it
@@ -32,6 +32,8 @@ the app, and every 30 minutes that it is still open. Each has the app's name and
 and your publik key, so publik counts you once. Questions, answers and results are never sent. Turn it off with
 **Share usage counts with publik** beside the sign-in button. publik's own words are in its
 [privacy policy](https://publikhq.com/privacy#app-usage).
+
+For each signed-in person the server stores a publik key, their handle, the usage choice and a few times. Signing out deletes them.
 
 ## Run it locally
 
@@ -58,9 +60,13 @@ Other settings, all in [.env.example](.env.example):
 
 - `PUBLIK_SIGN_IN`: `optional` (the default) or `required`, which keeps the drill closed until the person signs in.
 - `PUBLIK_STORE_FILE`: the file with the publik keys of signed-in people. Default: `data/publik-sessions.json`, which is
-  git-ignored. Put it on a disk that outlives restarts, and not in a synced folder. It is for one server process; for
-  more, write another `SessionStore` (`src/server/store.ts`).
+  git-ignored. Put it on a disk that outlives restarts, and not in a synced folder.
+- `DATABASE_URL`: a Postgres address. When it is set, sign-ins are kept there instead of in the file. While sign-in is
+  optional, the drill works even when the database is down. Both stores are for one server process.
 - `PUBLIK_TELEMETRY=0` or `DO_NOT_TRACK=1`: no usage counts for anyone.
+
+One address can start 20 sign-ins in 15 minutes. Behind Render's proxy the address comes from `CF-Connecting-IP`; on another
+host with a proxy, change `addressOf` in `src/server/publikRoutes.ts`.
 
 The site must be on https (or localhost), because the cookie is Secure.
 
