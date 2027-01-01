@@ -2,7 +2,7 @@ import { useLayoutEffect, useMemo, useState, type CSSProperties, type ReactNode 
 import { itemsOf, type Course, type Lesson, type Test } from "../content/courses/types.js";
 import type { QuestionBody } from "../content/types.js";
 import { answerRun, courseProgress, nextItem, openInRun, REVIEW, REVIEW_SIZE, reviewIds, runOf, startRun } from "../shared/course.js";
-import { dayKeyOf, isFinished, rightIn, type DayKey, type Progress, type Session } from "../shared/daily.js";
+import { dayKeyOf, isFinished, isOver, rightIn, type DayKey, type Progress, type Session } from "../shared/daily.js";
 import { Blocks, Inline } from "./Blocks.js";
 import { useLook } from "./look.js";
 import { QuestionCard } from "./QuestionCard.js";
@@ -30,6 +30,8 @@ export function ItemScreen({ course, itemId, progress, today, onChange, go }: Pr
   const run = runOf(c, itemId, questions);
   // Goes straight back to a question that was on screen when the page was closed.
   const [asking, setAsking] = useState(() => Boolean(run?.open));
+  // Counts the questions gone through. A missed one can follow itself, and is then a new question on the screen.
+  const [turn, setTurn] = useState(0);
 
   const unitIndex = course.units.findIndex((u) => [...u.lessons, u.quiz].some((i) => i.id === itemId));
   const color = unitStyle(unitIndex === -1 ? course.units.length : unitIndex);
@@ -44,8 +46,9 @@ export function ItemScreen({ course, itemId, progress, today, onChange, go }: Pr
   };
 
   const open = run?.open;
-  const currentId = run?.ids.find((id) => (open ? id === open.id : !(id in run.results)));
+  const currentId = open?.id ?? run?.ids.find((id) => !(id in run.results)) ?? run?.again?.[0];
   const current = currentId === undefined ? undefined : questions.get(currentId)!;
+  const returned = open?.picked === undefined ? currentId !== undefined && currentId in run!.results : open.retry === true;
   const title = review ? "Review" : (item?.title ?? "");
 
   if (!review && !item) {
@@ -61,13 +64,20 @@ export function ItemScreen({ course, itemId, progress, today, onChange, go }: Pr
     return (
       <Colored color={color} name={name}>
         <QuestionCard
-          key={current.id}
+          key={`${turn}:${current.id}`}
           question={current}
           day={run.day}
-          where={`${title}, question ${run.ids.indexOf(current.id) + 1} of ${run.ids.length}`}
+          last={progress.attempts[current.id]}
+          where={returned ? `${title}, a question you missed` : `${title}, question ${run.ids.indexOf(current.id) + 1} of ${run.ids.length}`}
           open={open}
-          onAnswer={(id, correct, picked) => onChange((p) => answerRun(p, course, itemId, id, correct, dayKeyOf(new Date()), picked))}
-          onOpen={(next) => onChange((p) => openInRun(p, course.id, itemId, next))}
+          onAnswer={(id, correct, pick) => {
+            onChange((p) => answerRun(p, course, itemId, id, correct, dayKeyOf(new Date()), pick));
+            if (!pick) setTurn(turn + 1);
+          }}
+          onOpen={(next) => {
+            onChange((p) => openInRun(p, course.id, itemId, next));
+            if (!next) setTurn(turn + 1);
+          }}
           aside={
             text && (
               <details className="again">
@@ -83,11 +93,11 @@ export function ItemScreen({ course, itemId, progress, today, onChange, go }: Pr
     );
   }
 
-  if (asking && run && isFinished(run)) {
+  if (asking && run && isOver(run)) {
     const next = nextItem(course, c, itemId);
     const more = review ? ids.length : 0;
     return (
-      <Result run={run} questions={questions} review={review} title={title}>
+      <Result run={run} questions={questions} review={review} lesson={isLesson} title={title}>
         {next && !review && (
           <button className="primary" onClick={() => go({ screen: "item", course: course.id, item: next.id })}>
             {`Next: ${next.title}`}
@@ -104,7 +114,8 @@ export function ItemScreen({ course, itemId, progress, today, onChange, go }: Pr
     );
   }
 
-  const underway = run !== null && !isFinished(run);
+  const underway = run !== null && !isOver(run);
+  const toRetry = run && isFinished(run) ? (run.again?.length ?? 0) : 0;
   const answered = underway ? Object.keys(run.results).length : 0;
   const count = underway ? run.ids.length : ids.length;
   const unit = course.units[unitIndex];
@@ -130,7 +141,7 @@ export function ItemScreen({ course, itemId, progress, today, onChange, go }: Pr
           <div className="row">
             {count > 0 && (
               <button className="primary" onClick={underway ? () => setAsking(true) : start}>
-                {answered > 0 ? `Keep going: ${answered} of ${count} answered` : count === 1 ? "Answer 1 question" : `Answer ${count} questions`}
+                {toRetry > 0 ? `Try ${toRetry === 1 ? "the missed question" : `${toRetry} missed questions`} again` : answered > 0 ? `Keep going: ${answered} of ${count} answered` : count === 1 ? "Answer 1 question" : `Answer ${count} questions`}
               </button>
             )}
             <button onClick={back}>Back to {course.title}</button>
@@ -187,9 +198,9 @@ function Plain({ title, color, children }: { title: string; color: CSSProperties
   );
 }
 
-type ResultProps = { run: Session; questions: Map<string, QuestionBody>; review: boolean; title: string; children: ReactNode };
+type ResultProps = { run: Session; questions: Map<string, QuestionBody>; review: boolean; lesson: boolean; title: string; children: ReactNode };
 
-function Result({ run, questions, review, title, children }: ResultProps) {
+function Result({ run, questions, review, lesson, title, children }: ResultProps) {
   useLook("finished", "test");
   const heading = useFocusOnMount<HTMLHeadingElement>(true);
   // Newer browsers return a promise from scrollTo, which React would take for a cleanup function.
@@ -209,7 +220,7 @@ function Result({ run, questions, review, title, children }: ResultProps) {
       <div className="column body">
         {missed.length > 0 ? (
           <>
-            <p>{review ? "Still to learn:" : "These are in this course's review until you get them right:"}</p>
+            <p>{review ? "Still to learn:" : lesson ? "You missed these at first. They come back in this course's review:" : "These are in this course's review until you get them right:"}</p>
             <ul className="missed">
               {missed.map((id) => (
                 <li key={id}>

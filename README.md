@@ -23,7 +23,9 @@ Early MVP, live at https://design-drill.onrender.com and built in small pull req
 - **Drill** is five system design questions a day. It keeps your streak. When it is done, **Keep practicing** gives you as many more
   as you like, from all topics or one you pick. Extra practice counts toward your results and reviews, not your streak.
 - **Courses** has whole subjects. A course has units, a unit has short lessons and a quiz. Everything is open from the start, and
-  **Continue** takes you to what is next. Questions you miss come back in the course's review.
+  **Continue** takes you to what is next. In a lesson, questions you miss come back at the end until you get them right, and the score
+  counts your first try. They also come back in the course's review.
+- When a question comes back, its answers are in a new order, and the right one is never where it was last time.
 - The **Cyber Security** course goes from the basics to an advanced level in 10 units and 51 lessons. It ends with a final test and a
   capstone, where you find the weaknesses in a realistic system and choose the fixes. Each lesson links its sources.
 - The **System Design** course starts from zero, with what happens when someone opens a website, and goes to an advanced level in 10

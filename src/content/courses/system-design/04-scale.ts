@@ -75,7 +75,7 @@ export const scale: Unit = {
         "> Keep the web servers stateless, and growing becomes a matter of numbers. The state you moved out is the hard part, and the next units are about it.",
       ],
       questions: [
-        drill("scale-3/1", "load-balancing-5", "More memory does not help, because the login is on the *other* server, and sending everyone to the first one gives up the second."),
+        drill("scale-3/1", "load-balancing-5", "More memory does not help, because the login is on the *other* server, and sending everyone to the first server gives up the second server."),
         pick("scale-3/2", 2, "At peak, the web servers use 20 percent of their processors, and the database uses 100 percent. Pages are slow. What would doubling the web servers do?", ["Nothing good, as the database stays the bottleneck", "Halve the time per page, as there is twice the power", "Halve the load on the database, as it is shared by more", "Help only at night, when fewer people open the pages"], "The web servers are mostly waiting. More of them can send even more queries to a database that is already full. The power was added in the wrong place, and the number of queries does not fall because more servers ask them. At night there is no problem to solve."),
         drill("scale-3/3", "estimation-8", "800 comes from dividing where you should multiply."),
       ],

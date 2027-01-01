@@ -1,6 +1,6 @@
 import { itemsOf, type Course, type Lesson, type Test } from "../content/courses/types.js";
 import type { QuestionBody } from "../content/types.js";
-import { answerIn, isFinished, recordPractice, rightIn, type CourseProgress, type DayKey, type OpenQuestion, type Progress, type Session } from "./daily.js";
+import { answerIn, answerInLesson, isOver, recordPractice, rightIn, type CourseProgress, type DayKey, type OpenQuestion, type Picked, type Progress, type Session } from "./daily.js";
 
 /** The id under which a review run is kept, next to those of lessons and tests. */
 export const REVIEW = "review";
@@ -41,22 +41,26 @@ export function startRun(p: Progress, course: string, item: string, ids: string[
   return change(p, course, (c) => ({
     ...c,
     runs: {
-      ...Object.fromEntries(Object.entries(c.runs).filter(([, run]) => !isFinished(run) || run.open)),
+      ...Object.fromEntries(Object.entries(c.runs).filter(([, run]) => !isOver(run) || run.open)),
       [item]: { day, ids, results: {} },
     },
     last: item === REVIEW ? c.last : item,
   }));
 }
 
-/** Records one answer in a run and in the review schedule. The last one finishes the lesson or test. */
-export function answerRun(p: Progress, course: Course, item: string, id: string, correct: boolean, day: DayKey, picked?: number, at = Date.now()): Progress {
+/**
+ * Records one answer in a run and in the review schedule. The last one finishes the test. A lesson is finished once every missed
+ * question has been answered right.
+ */
+export function answerRun(p: Progress, course: Course, item: string, id: string, correct: boolean, day: DayKey, pick?: Picked, at = Date.now()): Progress {
   const old = courseProgress(p, course.id).runs[item];
-  const run = old && answerIn(old, id, correct, picked);
+  const isLesson = course.units.some((u) => u.lessons.some((l) => l.id === item));
+  const run = old && (isLesson ? answerInLesson : answerIn)(old, id, correct, pick);
   if (!run) return p;
-  return change(recordPractice(p, id, correct, day, at), course.id, (c) => {
+  return change(recordPractice(p, id, correct, day, at, pick?.spot), course.id, (c) => {
     const next = { ...c, runs: { ...c.runs, [item]: run }, last: item === REVIEW ? c.last : item };
-    if (!isFinished(run) || item === REVIEW) return next;
-    if (course.units.some((u) => u.lessons.some((l) => l.id === item))) return { ...next, lessons: { ...c.lessons, [item]: at } };
+    if (!isOver(run) || item === REVIEW) return next;
+    if (isLesson) return { ...next, lessons: { ...c.lessons, [item]: at } };
     const result = { correct: rightIn(run), total: run.ids.length, at };
     const best = c.tests[item];
     return { ...next, tests: { ...c.tests, [item]: best && best.correct / best.total > result.correct / result.total ? best : result } };
@@ -71,7 +75,7 @@ export function continueItem(course: Course, c: CourseProgress): Lesson | Test |
   const items = itemsOf(course);
   const at = items.findIndex((i) => i.id === c.last);
   const run = c.last === null ? undefined : c.runs[c.last];
-  if (at !== -1 && run && (!isFinished(run) || run.open)) return items[at]!;
+  if (at !== -1 && run && (!isOver(run) || run.open)) return items[at]!;
   return nextItem(course, c, c.last);
 }
 

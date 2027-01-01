@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { QUESTIONS } from "../content/questions.js";
 import { topicLabel, type Question, type Topic } from "../content/types.js";
-import { dayKeyOf, pickPractice, recordPractice, type DayKey, type OpenQuestion, type Progress } from "../shared/daily.js";
+import { dayKeyOf, pickPractice, recordPractice, type DayKey, type OpenQuestion, type Picked, type Progress } from "../shared/daily.js";
 import { topicResults } from "../shared/stats.js";
 import { useLook } from "./look.js";
 import { QuestionCard } from "./QuestionCard.js";
@@ -28,15 +28,15 @@ export function PracticeScreen({ progress, onChange, onLeave }: Props) {
   }
 
   const { question, topic, open } = round;
-  const onAnswer = (id: string, correct: boolean, picked?: number) => {
-    onChange((p) => recordPractice(p, id, correct, dayKeyOf(new Date())));
+  const onAnswer = (id: string, correct: boolean, pick?: Picked) => {
+    onChange((p) => recordPractice(p, id, correct, dayKeyOf(new Date()), undefined, pick?.spot));
     const next = {
       asked: [...round.asked.filter((x) => x !== id), id],
       answered: round.answered + 1,
       right: round.right + (correct ? 1 : 0),
     };
-    if (picked === undefined) ask(topic, next);
-    else setRound({ ...round, ...next, open: { id, picked } });
+    if (!pick) ask(topic, next);
+    else setRound({ ...round, ...next, open: { id, picked: pick.picked, order: pick.order } });
   };
   // Clearing a question that has been answered means the person pressed Next.
   const onOpen = (next: OpenQuestion | undefined) => (next ? setRound({ ...round, open: next }) : ask(topic, round));
@@ -47,7 +47,8 @@ export function PracticeScreen({ progress, onChange, onLeave }: Props) {
       <QuestionCard
         key={number}
         question={question}
-        day={`${round.day}:${number}`}
+        day={round.day}
+        last={progress.attempts[question.id]}
         where={`Extra question ${number}, ${topicLabel(question.topic)}`}
         open={open}
         onAnswer={onAnswer}

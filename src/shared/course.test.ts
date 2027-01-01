@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { Course } from "../content/courses/types.js";
-import { answerRun, continueItem, courseProgress, doneCount, reviewIds, runOf, startRun } from "./course.js";
-import { addDays, emptyProgress, type Progress } from "./daily.js";
+import { answerRun, continueItem, courseProgress, doneCount, openInRun, reviewIds, runOf, startRun } from "./course.js";
+import { addDays, emptyProgress, readProgress, type Progress } from "./daily.js";
+import { forAccount, mergeProgress } from "./merge.js";
 
 const DAY = "2027-01-05";
 const question = (id: string) => ({ id: `c/${id}`, difficulty: 1 as const, kind: "choice" as const, prompt: id, choices: ["a", "b"], answer: 0, explanation: "" });
@@ -19,12 +20,57 @@ function take(p: Progress, item: string, results: boolean[], day = DAY): Progres
 const next = (p: Progress) => continueItem(course, courseProgress(p, "c"))?.id;
 
 describe("course progress", () => {
-  it("finishes a lesson with its last answer, right or wrong", () => {
-    let p = startRun(emptyProgress(), "c", "x-1", ["c/x-1/1", "c/x-1/2"], DAY);
-    p = answerRun(p, course, "x-1", "c/x-1/1", true, DAY);
+  const started = () => startRun(emptyProgress(), "c", "x-1", ["c/x-1/1", "c/x-1/2"], DAY);
+  const run = (p: Progress) => courseProgress(p, "c").runs["x-1"]!;
+
+  it("finishes a lesson with its last answer when all were right", () => {
+    let p = answerRun(started(), course, "x-1", "c/x-1/1", true, DAY);
     expect(doneCount(courseProgress(p, "c"))).toBe(0);
-    p = answerRun(p, course, "x-1", "c/x-1/2", false, DAY);
+    p = answerRun(p, course, "x-1", "c/x-1/2", true, DAY);
     expect(courseProgress(p, "c").lessons).toHaveProperty("x-1");
+  });
+
+  it("brings missed questions of a lesson back until they are right, and scores the first try", () => {
+    let p = answerRun(started(), course, "x-1", "c/x-1/1", false, DAY);
+    p = answerRun(p, course, "x-1", "c/x-1/2", false, DAY);
+    expect(courseProgress(p, "c").lessons).toEqual({});
+    expect(next(p)).toBe("x-1");
+    p = answerRun(p, course, "x-1", "c/x-1/1", false, DAY);
+    expect(run(p).again).toEqual(["c/x-1/2", "c/x-1/1"]);
+    for (const id of run(p).again!) p = answerRun(p, course, "x-1", id, true, DAY);
+    expect(courseProgress(p, "c").lessons).toHaveProperty("x-1");
+    expect(run(p).results).toEqual({ "c/x-1/1": false, "c/x-1/2": false });
+    expect(reviewIds(p, "c", DAY)).toEqual([]);
+    expect(reviewIds(p, "c", addDays(DAY, 1))).toHaveLength(2);
+  });
+
+  it("also brings back what was missed in a lesson begun before this was possible", () => {
+    const p = started();
+    const c = p.courses.c!;
+    const before = { ...p, courses: { c: { ...c, runs: { "x-1": { day: DAY, ids: ["c/x-1/1", "c/x-1/2"], results: { "c/x-1/1": false } } } } } };
+    expect(run(answerRun(before, course, "x-1", "c/x-1/2", true, DAY)).again).toEqual(["c/x-1/1"]);
+  });
+
+  it("does not bring questions back in a quiz", () => {
+    const p = take(emptyProgress(), "x-quiz", [false, true]);
+    expect(courseProgress(p, "c").tests["x-quiz"]).toMatchObject({ correct: 1, total: 2 });
+    expect(courseProgress(p, "c").runs["x-quiz"]!.again).toBeUndefined();
+  });
+
+  it("keeps missed questions waiting through saving, and through an account", () => {
+    const p = answerRun(started(), course, "x-1", "c/x-1/1", false, DAY, { picked: 1, order: [1, 0], spot: 1 });
+    expect(readProgress(JSON.parse(JSON.stringify(p)))).toEqual({ progress: p, damaged: false });
+    const half = answerRun(openInRun(p, "c", "x-1", undefined), course, "x-1", "c/x-1/2", true, DAY);
+    const account = forAccount(half, Date.UTC(2027, 0, 6));
+    expect(run(account).again).toEqual(["c/x-1/1"]);
+    // Finished here, and the account still has the question waiting.
+    const done = answerRun(half, course, "x-1", "c/x-1/1", true, DAY);
+    expect(run(mergeProgress(account, done)).again).toEqual([]);
+    expect(run(mergeProgress(done, account)).again).toEqual([]);
+    // Typing an answer to a question that came back is not damage.
+    const typing = openInRun(half, "c", "x-1", { id: "c/x-1/1", text: "a" });
+    expect(readProgress(JSON.parse(JSON.stringify(typing)))!.damaged).toBe(false);
+    expect(run(mergeProgress(account, typing)).open).toEqual({ id: "c/x-1/1", text: "a" });
   });
 
   it("keeps the best result of a quiz", () => {
@@ -45,13 +91,13 @@ describe("course progress", () => {
   });
 
   it("offers missed questions for review until they are answered right, and brings all of them back later", () => {
-    let p = take(emptyProgress(), "x-1", [true, false]);
-    expect(reviewIds(p, "c", DAY)).toEqual(["c/x-1/2"]);
-    p = startRun(p, "c", "review", ["c/x-1/2"], DAY);
-    p = answerRun(p, course, "review", "c/x-1/2", true, DAY);
+    let p = take(emptyProgress(), "x-quiz", [true, false]);
+    expect(reviewIds(p, "c", DAY)).toEqual(["c/x-quiz/2"]);
+    p = startRun(p, "c", "review", ["c/x-quiz/2"], DAY);
+    p = answerRun(p, course, "review", "c/x-quiz/2", true, DAY);
     expect(reviewIds(p, "c", DAY)).toEqual([]);
-    expect(reviewIds(p, "c", addDays(DAY, 1)).sort()).toEqual(["c/x-1/1", "c/x-1/2"]);
-    expect(courseProgress(p, "c").last).toBe("x-1");
+    expect(reviewIds(p, "c", addDays(DAY, 1)).sort()).toEqual(["c/x-quiz/1", "c/x-quiz/2"]);
+    expect(courseProgress(p, "c").last).toBe("x-quiz");
   });
 
   it("does not touch the daily drill", () => {

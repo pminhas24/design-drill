@@ -1,5 +1,5 @@
 import {
-  addDays, completeDay, dayKeyOf, emptyProgress, isFinished, REVIEW_GAPS, rightIn,
+  addDays, completeDay, dayKeyOf, emptyProgress, isFinished, isOver, REVIEW_GAPS, rightIn,
   type Attempt, type CourseProgress, type DayKey, type Progress, type Session, type TestResult,
 } from "./daily.js";
 
@@ -65,11 +65,18 @@ const answers = (s: Session) => Object.keys(s.results).length;
 const sameSet = (x: Session, y: Session) => x.day === y.day && x.ids.length === y.ids.length && x.ids.every((id) => y.ids.includes(id));
 
 /** Both devices' answers to the same questions. The question on screen stays as it is on `y`. */
-const join = (x: Session, y: Session): Session => ({ ...y, results: { ...x.results, ...y.results } });
+function join(x: Session, y: Session): Session {
+  const results = { ...x.results, ...y.results };
+  if (!x.again && !y.again) return { ...y, results };
+  // A missed question stops coming back once either device has had it answered right.
+  const waits = (s: Session, id: string) => !(s.again && s.results[id] === false && !s.again.includes(id));
+  const line = [...new Set([...(y.again ?? []), ...(x.again ?? []), ...y.ids])];
+  return { ...y, results, again: line.filter((id) => results[id] === false && waits(x, id) && waits(y, id)) };
+}
 
 /** An open question without a pick is one not yet answered, so it must go once the other device has answered it. */
 function closeAnswered(s: Session): Session {
-  return s.open && s.open.picked === undefined && s.open.id in s.results ? { ...s, open: undefined } : s;
+  return s.open && s.open.picked === undefined && s.open.id in s.results && !s.again?.includes(s.open.id) ? { ...s, open: undefined } : s;
 }
 
 function mergeSessions(x: Session | null, y: Session | null): Session | null {
@@ -98,7 +105,7 @@ function mergeCourses(x: CourseProgress, y: CourseProgress, xIsNewer: boolean, a
     // Left half done on one device and finished on the other since.
     const done = lessons[item] ?? tests[item]?.at;
     const latest = Math.max(0, ...Object.keys(run.results).map((id) => attempts[id]?.at ?? 0));
-    if (done !== undefined && !run.open && !isFinished(run) && done >= latest) delete runs[item];
+    if (done !== undefined && !run.open && !isOver(run) && done >= latest) delete runs[item];
   }
   return { lessons, tests, runs, last: xIsNewer ? (x.last ?? y.last) : (y.last ?? x.last) };
 }
@@ -126,19 +133,20 @@ export function forAccount(p: Progress, now: number): Progress {
   // A day is the person's own, which can be a day ahead of the server's.
   const tomorrow = addDays(dayKeyOf(new Date(now)), 1);
   const time = (at: number) => Math.min(at, now);
-  const session = ({ day, ids, results }: Session): Session | null => (day <= tomorrow && ids.every(isId) ? { day, ids, results } : null);
+  const session = ({ day, ids, results, again }: Session): Session | null =>
+    day <= tomorrow && ids.every(isId) ? { day, ids, results, ...(again ? { again } : {}) } : null;
   const latest: DayKey = addDays(tomorrow, REVIEW_GAPS.at(-1)!);
   const ahead = p.streak.lastDay !== null && p.streak.lastDay > tomorrow;
   return {
     version: 1,
-    attempts: keep(p.attempts, ({ box, due, lastCorrect, at }) => ({ box, due: due > latest ? latest : due, lastCorrect, ...(at === undefined ? {} : { at: time(at) }) })),
+    attempts: keep(p.attempts, ({ box, due, lastCorrect, at, spot }) => ({ box, due: due > latest ? latest : due, lastCorrect, ...(at === undefined ? {} : { at: time(at) }), ...(spot === undefined ? {} : { spot }) })),
     streak: ahead ? emptyProgress().streak : { count: p.streak.count, lastDay: p.streak.lastDay },
     history: keep(p.history, ({ correct, total }, day) => (day <= tomorrow ? { correct, total } : null)),
     session: p.session && session(p.session),
     courses: keep(p.courses, (c) => ({
       lessons: keep(c.lessons, time),
       tests: keep(c.tests, ({ correct, total, at }) => ({ correct, total, at: time(at) })),
-      runs: keep(c.runs, (run) => (isFinished(run) ? null : session(run))),
+      runs: keep(c.runs, (run) => (isOver(run) ? null : session(run))),
       last: c.last !== null && isId(c.last) ? c.last : null,
     })),
   };
