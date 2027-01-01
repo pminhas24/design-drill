@@ -7,9 +7,9 @@ export const COURSES: CourseInfo[] = [
     title: "Cyber Security",
     summary: "How attacks work, how to spot them and how to build systems that hold up. It starts from the basics and needs only a little coding.",
     levels: "Beginner to advanced",
-    units: 1,
-    items: 5,
-    questions: 20,
+    units: 4,
+    items: 21,
+    questions: 80,
     load: () => import("./cyber-security/index.js").then((m) => m.cyberSecurity),
   },
 ];
