@@ -2,18 +2,18 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 
 /** The screen in the address, after "#/". The browser's Back button works, and a reload stays on the same screen. */
 export type Route =
-  | { screen: "drill" | "subjects" | "practice" | "courses" | "glossary" | "progress" }
+  | { screen: "home" | "drill" | "subjects" | "practice" | "courses" | "glossary" | "progress" }
   | { screen: "course"; course: string }
   | { screen: "item"; course: string; item: string };
 
 export function parseRoute(hash: string): Route {
   const [first, course, item] = hash.replace(/^#\/?/, "").split("/");
   if (first === "courses") return course ? (item ? { screen: "item", course, item } : { screen: "course", course }) : { screen: "courses" };
-  return { screen: first === "subjects" || first === "practice" || first === "glossary" || first === "progress" ? first : "drill" };
+  return { screen: first === "drill" || first === "subjects" || first === "practice" || first === "glossary" || first === "progress" ? first : "home" };
 }
 
 export function hrefOf(route: Route): string {
-  if (route.screen === "drill") return "#/";
+  if (route.screen === "home") return "#/";
   if (route.screen === "course") return `#/courses/${route.course}`;
   if (route.screen === "item") return `#/courses/${route.course}/${route.item}`;
   return `#/${route.screen}`;
