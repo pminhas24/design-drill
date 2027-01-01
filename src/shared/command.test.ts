@@ -47,6 +47,7 @@ describe("commands that are the same", () => {
     ["find . -name \\*.log -print", "find . -name '*.log'"],
     ["tar xzf a.tgz", "tar -xzf a.tgz"],
     ["tar -x -z -f a.tgz", "tar --extract --gzip --file=a.tgz"],
+    ["tar -xf a.tgz -C out/", "tar -xf a.tgz --directory=out"],
     ["xargs -n1 rm -f", "xargs -n 1 rm -f"],
     ["echo hello   world", 'echo "hello world"'],
     ["today=$( date   +%F )", "today=$(date +%F)"],

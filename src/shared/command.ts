@@ -295,6 +295,8 @@ function simple(words: string[]): Simple {
     clean = clean.map((w) => w.replace(/\.service$/, ""));
     for (const [i, o] of options.entries()) options[i] = o.replace(/^(u=.*)\.service$/, "$1");
   }
+  // The folder after "tar -C" is a path as well.
+  if (name === "tar") for (const [i, o] of options.entries()) if (o.startsWith("C=")) options[i] = `C=${path(o.slice(2))}`;
   if (name === "chmod") clean = clean.map((w, i) => (i === 0 ? w.replace(/^0(?=[0-7]{3}$)/, "") : w));
   // A single "sed -e program" is the same as "sed program", and spaces around the signs of an awk program change nothing.
   if (name === "sed" && options.filter((o) => o.startsWith("e=")).length === 1) clean.unshift(options.splice(options.findIndex((o) => o.startsWith("e=")), 1)[0]!.slice(2));
