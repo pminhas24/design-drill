@@ -8,8 +8,10 @@ import {
   displayChoices,
   emptyProgress,
   parseProgress,
+  pickPractice,
   pickDaily,
   recordAnswer,
+  recordPractice,
   sessionFor,
 } from "./daily.js";
 
@@ -147,5 +149,53 @@ describe("parseProgress", () => {
     expect(parseProgress(null)).toEqual(emptyProgress());
     expect(parseProgress("not json")).toEqual(emptyProgress());
     expect(parseProgress(JSON.stringify({ version: 9 }))).toEqual(emptyProgress());
+  });
+});
+
+describe("extra practice", () => {
+  const caching = QUESTIONS.filter((q) => q.topic === "caching");
+
+  it("counts a miss at once, and leaves the streak, the past days and the drill alone", () => {
+    const before = completeDay(sessionFor(emptyProgress(), QUESTIONS, DAY), DAY, 5, 5);
+    const after = recordPractice(before, "caching-1", false, DAY);
+    expect(after.attempts["caching-1"]).toMatchObject({ box: 0, due: addDays(DAY, 1), lastCorrect: false });
+    expect({ ...after, attempts: {} }).toEqual({ ...before, attempts: {} });
+  });
+
+  it("does not push a review away when a question is answered right ahead of its date", () => {
+    let p = recordPractice(emptyProgress(), "caching-1", false, DAY);
+    for (let i = 0; i < 5; i++) p = recordPractice(p, "caching-1", true, DAY);
+    expect(p.attempts["caching-1"]).toMatchObject({ box: 0, due: addDays(DAY, 1), lastCorrect: true });
+    p = recordPractice(p, "caching-1", true, addDays(DAY, 1));
+    expect(p.attempts["caching-1"]).toMatchObject({ box: 1, due: addDays(DAY, 4) });
+  });
+
+  it("asks what is due, then what is new, then everything again in the same order, without end", () => {
+    let p = recordAnswer(emptyProgress(), "caching-3", false, addDays(DAY, -1));
+    p = recordAnswer(p, "caching-1", true, DAY);
+    let asked: string[] = [];
+    const order: string[] = [];
+    for (let i = 0; i < caching.length * 2; i++) {
+      const { id } = pickPractice(caching, p, DAY, asked)!;
+      order.push(id);
+      asked = [...asked.filter((x) => x !== id), id];
+    }
+    expect(order[0]).toBe("caching-3");
+    expect(order[caching.length - 1]).toBe("caching-1");
+    expect(new Set(order.slice(0, caching.length)).size).toBe(caching.length);
+    expect(order.slice(caching.length)).toEqual(order.slice(0, caching.length));
+  });
+});
+
+describe("progress saved before courses existed", () => {
+  it("is read in full", () => {
+    const old = {
+      version: 1,
+      attempts: { "caching-1": { box: 2, due: DAY, lastCorrect: true } },
+      streak: { count: 12, lastDay: DAY },
+      history: { [DAY]: { correct: 4, total: 5 } },
+      session: { day: DAY, ids: ["caching-1"], results: { "caching-1": true } },
+    };
+    expect(parseProgress(JSON.stringify(old))).toEqual({ ...old, courses: {} });
   });
 });

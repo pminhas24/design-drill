@@ -1,0 +1,232 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cyberSecurity } from "../content/courses/cyber-security/index.js";
+import { itemsOf } from "../content/courses/types.js";
+import { QUESTIONS } from "../content/questions.js";
+import type { QuestionBody } from "../content/types.js";
+import { emptyProgress, type Progress } from "../shared/daily.js";
+import { App } from "./App.js";
+
+const KEY = "design-drill:progress:v1";
+const DAY = "2027-01-05";
+const IDS = ["caching-1", "caching-4", "storage-1", "messaging-1", "networking-1"];
+const saved = () => JSON.parse(localStorage.getItem(KEY)!) as Progress;
+const course = () => saved().courses["cyber-security"]!;
+const button = (name: string | RegExp) => screen.getByRole("button", { name });
+const click = (name: string | RegExp) => fireEvent.click(button(name));
+const key = (k: string) => fireEvent.keyDown(document.activeElement ?? document.body, { key: k });
+const heading = () => document.querySelector("h2")!.textContent;
+
+/** Saved by the release before courses: no `courses`, and no times on the answers. */
+const old = (results: Record<string, boolean>) => ({
+  version: 1,
+  attempts: { "caching-1": { box: 0, due: "2027-01-06", lastCorrect: true }, "caching-2": { box: 3, due: "2027-01-19", lastCorrect: true } },
+  streak: { count: 12, lastDay: DAY },
+  history: { [DAY]: { correct: 4, total: 5 } },
+  session: { day: DAY, ids: IDS, results },
+});
+const finished = Object.fromEntries(IDS.map((id, i) => [id, i > 0]));
+const seed = (p: object) => localStorage.setItem(KEY, JSON.stringify(p));
+
+const all: QuestionBody[] = [...QUESTIONS, ...itemsOf(cyberSecurity).flatMap((i) => i.questions)];
+/** Answers the question on screen. Returns its id. */
+function answerShown(correct: boolean) {
+  const q = all.find((x) => x.prompt === heading())!;
+  if (q.kind === "choice") {
+    fireEvent.click(screen.getByText(q.choices.find((_, i) => (i === q.answer) === correct)!));
+    click(/^next/i);
+  } else {
+    click("Check my answer");
+    click(correct ? "Yes, mostly" : "No, review it again");
+  }
+  return q.id;
+}
+async function openCourse() {
+  click("Courses");
+  click(/(Start|Open) Cyber Security/);
+  await waitFor(() => expect(heading()).toBe("Cyber Security"));
+}
+const openLesson = (title: string) => fireEvent.click(screen.getByRole("link", { name: new RegExp(title), hidden: true }));
+const back = () => act(async () => {
+  history.back();
+  await new Promise((r) => window.addEventListener("popstate", r, { once: true }));
+});
+
+beforeEach(() => {
+  localStorage.clear();
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date(2027, 0, 5, 12));
+});
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
+
+describe("extra practice", () => {
+  it("is offered once the daily drill is done", () => {
+    seed(old({ "caching-1": true }));
+    render(<App />);
+    expect(screen.queryByRole("button", { name: "Keep practicing" })).toBeNull();
+  });
+
+  it("goes on past the whole bank of a topic, and changes results but not the streak or the past days", () => {
+    seed(old(finished));
+    render(<App />);
+    click("Keep practicing");
+    click(/^Caching/);
+    const size = QUESTIONS.filter((q) => q.topic === "caching").length;
+    for (let i = 0; i < size + 2; i++) {
+      expect(screen.getByText(`Extra question ${i + 1}, Caching`)).toBeTruthy();
+      expect(answerShown(i !== 0)).toMatch(/^caching-/);
+    }
+    const p = saved();
+    expect(Object.keys(p.attempts).filter((id) => id.startsWith("caching-"))).toHaveLength(size);
+    expect({ streak: p.streak, history: p.history, session: p.session }).toEqual({ streak: old({}).streak, history: old({}).history, session: old(finished).session });
+    click("Stop or change topic");
+    expect(heading()).toBe(`${size + 1} of ${size + 2} right`);
+    click("Back to today's result");
+    expect(screen.getByText("4 of 5")).toBeTruthy();
+  });
+
+  it("works by keyboard", () => {
+    seed(old(finished));
+    render(<App />);
+    click("Keep practicing");
+    click("All topics");
+    for (let i = 0; i < 12; i++) {
+      const before = heading();
+      if (screen.queryByRole("textbox")) {
+        click("Check my answer");
+        key("1");
+      } else {
+        key("2");
+        expect(document.activeElement).toBe(button(/^next/i));
+        click(/^next/i);
+      }
+      expect(heading()).not.toBe(before);
+    }
+  });
+});
+
+describe("courses", () => {
+  it("takes a person from the list through a lesson to the next one", async () => {
+    render(<App />);
+    await openCourse();
+    expect(screen.getByText("First: What security protects")).toBeTruthy();
+    click("Start");
+    expect(heading()).toBe("What security protects");
+    expect(screen.getByRole("link", { name: /OWASP/ }).getAttribute("href")).toMatch(/^https:/);
+    click("Answer 3 questions");
+    answerShown(true);
+    answerShown(false);
+    answerShown(true);
+    expect(screen.getByText("2 of 3")).toBeTruthy();
+    expect(Object.keys(course().lessons)).toEqual(["basics-1"]);
+    click("Next: Assets, threats, weaknesses and risk");
+    expect(heading()).toBe("Assets, threats, weaknesses and risk");
+  });
+
+  it("lets any lesson be opened first, then continues from there", async () => {
+    render(<App />);
+    await openCourse();
+    openLesson("Threat modeling in four questions");
+    click("Answer 3 questions");
+    for (let i = 0; i < 3; i++) answerShown(true);
+    click("Back to Cyber Security");
+    expect(screen.getByText("Next: Quiz: Security basics")).toBeTruthy();
+    expect(screen.getByText("1 of 5 done")).toBeTruthy();
+  });
+
+  it("comes back to the same question after a reload, and picks up a lesson left half done", async () => {
+    render(<App />);
+    await openCourse();
+    click("Start");
+    click("Answer 3 questions");
+    answerShown(true);
+    const second = heading();
+    key("1");
+    const verdict = document.querySelector(".feedback h3")!.textContent;
+    cleanup();
+    render(<App />);
+    await waitFor(() => expect(heading()).toBe(second));
+    expect(document.querySelector(".feedback h3")!.textContent).toBe(verdict);
+    click(/^next/i);
+    click("Courses");
+    click("Open Cyber Security");
+    click("Continue");
+    click("Keep going: 2 of 3 answered");
+    expect(screen.getByText(/question 3 of 3/)).toBeTruthy();
+  });
+
+  it("brings missed questions back in the course's review", async () => {
+    render(<App />);
+    await openCourse();
+    openLesson("What security protects");
+    click("Answer 3 questions");
+    const missed = answerShown(false);
+    answerShown(true);
+    answerShown(true);
+    click("Back to Cyber Security");
+    click("Review now");
+    click("Answer 1 question");
+    expect(answerShown(true)).toBe(missed);
+    expect(screen.getByText("1 of 1")).toBeTruthy();
+    click("Back to Cyber Security");
+    expect(screen.queryByRole("button", { name: "Review now" })).toBeNull();
+  });
+
+  it("keeps the best quiz result", async () => {
+    render(<App />);
+    await openCourse();
+    openLesson("Quiz: Security basics");
+    click("Answer 8 questions");
+    for (let i = 0; i < 8; i++) answerShown(i > 1);
+    click("Take it again");
+    for (let i = 0; i < 8; i++) answerShown(false);
+    click("Back to Cyber Security");
+    expect(screen.getByText("Best 6 of 8")).toBeTruthy();
+  });
+
+  it("follows the browser's Back button", async () => {
+    render(<App />);
+    await openCourse();
+    openLesson("What security protects");
+    await back();
+    expect(heading()).toBe("Cyber Security");
+    await back();
+    expect(heading()).toBe("Courses");
+    await back();
+    expect(button("Start today's drill")).toBeTruthy();
+  });
+
+  it("explains an address that leads nowhere", async () => {
+    history.replaceState(null, "", "#/courses/nothing");
+    render(<App />);
+    await waitFor(() => expect(screen.getByRole("alert").textContent).toMatch(/no such course/));
+    click("See all courses");
+    expect(heading()).toBe("Courses");
+  });
+
+  it("leaves the daily drill, the streak and everything saved before as they were", async () => {
+    const before = old({ "caching-1": true });
+    seed(before);
+    render(<App />);
+    await openCourse();
+    click("Start");
+    click("Answer 3 questions");
+    for (let i = 0; i < 3; i++) answerShown(true);
+    const { courses, attempts, ...rest } = saved();
+    const { attempts: oldAttempts, ...oldRest } = before;
+    expect(rest).toEqual(oldRest);
+    expect(attempts).toMatchObject(oldAttempts);
+    expect(Object.keys(courses)).toEqual(["cyber-security"]);
+    click("Drill");
+    expect(screen.getByText(/answered 1 of 5/)).toBeTruthy();
+  });
+
+  it("starts from nothing when there is no saved progress", () => {
+    render(<App />);
+    expect(saved()).toMatchObject({ ...emptyProgress(), session: expect.anything() });
+  });
+});

@@ -26,27 +26,30 @@ export function topicLabel(topic: Topic): string {
 export type Difficulty = 1 | 2 | 3;
 
 type Base = {
-  /** Stable id, never reused: "<topic>-<number>" */
+  /** Stable id, never reused. In the daily bank "<topic>-<number>", in a course "<course>/<lesson or test>/<number>". */
   id: string;
-  topic: Topic;
   difficulty: Difficulty;
   prompt: string;
   /** Shown after answering. Plain language, 1-4 sentences. */
   explanation: string;
 };
 
-export type ChoiceQuestion = Base & {
+export type ChoiceBody = Base & {
   kind: "choice";
   choices: string[];
   /** Index into choices */
   answer: number;
 };
 
-export type ShortQuestion = Base & {
+export type ShortBody = Base & {
   kind: "short";
   /** Points a good answer covers. Used for self-check now and AI feedback later. */
   keyPoints: string[];
   sampleAnswer: string;
 };
 
-export type Question = ChoiceQuestion | ShortQuestion;
+/** Everything needed to ask a question, wherever it comes from. */
+export type QuestionBody = ChoiceBody | ShortBody;
+
+/** A question in the daily bank. */
+export type Question = QuestionBody & { topic: Topic };
