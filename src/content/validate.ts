@@ -1,5 +1,6 @@
 import { problemsInMarks } from "./marks.js";
 import { positionsIn } from "./positions.js";
+import { readCommand } from "../shared/command.js";
 import { TOPICS, type Question, type QuestionBody } from "./types.js";
 
 export type Problem = { id: string; message: string };
@@ -30,7 +31,7 @@ export function validateBodies(questions: QuestionBody[]): Problem[] {
 
     for (const words of positionsIn(q.explanation)) add(q.id, `the choices are mixed each time, so name the answer instead of "${words}"`);
 
-    const texts = [q.prompt, q.explanation, ...(q.kind === "choice" ? q.choices : [...q.keyPoints, q.sampleAnswer])];
+    const texts = [q.prompt, q.explanation, ...(q.kind === "choice" ? q.choices : q.kind === "short" ? [...q.keyPoints, q.sampleAnswer] : [])];
     for (const text of texts) for (const message of problemsInMarks(text)) add(q.id, `${message}: ${text.slice(0, 40)}`);
 
     if (q.kind === "choice") {
@@ -41,6 +42,16 @@ export function validateBodies(questions: QuestionBody[]): Problem[] {
       const normalized = q.choices.map((c) => c.trim().toLowerCase());
       if (new Set(normalized).size !== normalized.length) add(q.id, "duplicate choices");
       if (normalized.some((c) => c.length === 0)) add(q.id, "empty choice");
+    } else if (q.kind === "command") {
+      if (q.accept.length === 0) add(q.id, "needs a command to accept");
+      const keys = q.accept.map((c) => {
+        const read = readCommand(c);
+        if (!read.ok) add(q.id, `${read.problem} ${c}`);
+        return read.ok ? read.key : c;
+      });
+      const twice = q.accept.find((_, i) => keys.indexOf(keys[i]!) !== i);
+      if (twice !== undefined) add(q.id, `already accepted in another form: ${twice}`);
+      if (q.output !== q.output.trimEnd()) add(q.id, "the output ends with spaces or an empty line");
     } else {
       if (q.keyPoints.length < 2) add(q.id, "short answers need at least 2 key points");
       if (q.sampleAnswer.trim().length < 30) add(q.id, "sample answer is too short");

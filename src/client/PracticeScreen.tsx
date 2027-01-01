@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { QUESTIONS } from "../content/questions.js";
 import { topicLabel, type Question, type Topic } from "../content/types.js";
-import { dayKeyOf, pickPractice, recordPractice, type DayKey, type OpenQuestion, type Picked, type Progress } from "../shared/daily.js";
+import { dayKeyOf, openAfter, pickPractice, recordPractice, type DayKey, type OpenQuestion, type Picked, type Progress } from "../shared/daily.js";
 import { topicResults } from "../shared/stats.js";
 import { useLook } from "./look.js";
 import { QuestionCard } from "./QuestionCard.js";
@@ -36,7 +36,7 @@ export function PracticeScreen({ progress, onChange, onLeave }: Props) {
       right: round.right + (correct ? 1 : 0),
     };
     if (!pick) ask(topic, next);
-    else setRound({ ...round, ...next, open: { id, picked: pick.picked, order: pick.order } });
+    else setRound({ ...round, ...next, open: openAfter(id, pick) });
   };
   // Clearing a question that has been answered means the person pressed Next.
   const onOpen = (next: OpenQuestion | undefined) => (next ? setRound({ ...round, open: next }) : ask(topic, round));

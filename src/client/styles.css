@@ -149,6 +149,26 @@ button.primary { border-color: transparent; background: var(--main); color: var(
 .feedback .muted { margin-top: 12px; font-size: 17px; }
 .feedback .muted + p { margin: 28px 0 14px; padding-top: 24px; border-top: 1px solid var(--line); font-weight: 600; }
 
+/* A command to type */
+.command { display: flex; align-items: center; gap: 10px; padding-left: 16px; border: 1px solid var(--control); border-radius: 10px; font-family: ui-monospace, Consolas, Menlo, monospace; }
+.command:focus-within { outline: 3px solid var(--focus); outline-offset: 3px; }
+.command span { color: var(--quiet); }
+/* Under 16px, an iPhone zooms in on the field. */
+.command input { flex: 1; min-width: 0; min-height: 56px; padding: 8px 14px 8px 0; border: 0; outline: 0; background: transparent; color: inherit; font: inherit; }
+.signs { display: none; gap: 6px; margin-top: 10px; }
+.signs button { flex: 1; min-width: 0; min-height: 44px; padding: 0; border-radius: 8px; background: var(--tile); font-family: ui-monospace, Consolas, Menlo, monospace; font-size: 18px; }
+@media (hover: none) { .signs { display: flex; } }
+.problem { min-height: 16px; margin: 6px 0; color: var(--wrong); font-weight: 500; }
+.command ~ .muted { margin-top: 16px; }
+.typed { padding: 14px 16px; border: 1px solid var(--state); border-radius: 10px; background: var(--fill); overflow-wrap: anywhere; }
+.typed.right { --state: var(--right); --fill: var(--right-fill); }
+.typed.wrong { --state: var(--wrong); --fill: var(--wrong-fill); }
+.typed code { padding: 0; background: none; font-size: 1em; white-space: pre-wrap; }
+.sample { margin: 14px 0; }
+.feedback #feedback-text .sample p { margin: 0 0 6px; font-size: 15px; }
+.sample pre { margin: 0; padding: 12px 16px; border-radius: 10px; background: var(--tile); font-size: 16px; line-height: 1.5; overflow-x: auto; }
+.sample pre code { padding: 0; background: none; }
+
 /* Finished drill */
 .finished .panel .column { padding-block: 40px 56px; }
 .lead { display: block; margin-bottom: 12px; font-size: 21px; font-weight: 500; line-height: 1.3; letter-spacing: -0.01em; }
@@ -174,6 +194,14 @@ button.primary { border-color: transparent; background: var(--main); color: var(
 .picker .swatch { position: static; flex: none; }
 .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 20px; font-size: 16px; font-weight: 500; }
 .bar button { min-height: 44px; padding: 0; border: 0; text-decoration: underline; text-underline-offset: 3px; }
+.to-glossary { margin-top: 20px; }
+.search { display: block; width: 100%; min-height: 56px; margin: 20px 0 10px; padding: 8px 16px; border: 1px solid var(--control); border-radius: 10px; background: transparent; color: inherit; font: inherit; }
+.search::placeholder { color: var(--quiet); opacity: 1; }
+.terms { margin: 8px 0 0; }
+.terms > div { padding-block: 16px; border-top: 1px solid var(--line); overflow-wrap: break-word; }
+.terms dt { font-size: 19px; font-weight: 600; letter-spacing: -0.01em; }
+.terms dd { margin: 4px 0 0; }
+.terms a { display: inline-block; padding-block: 8px; color: inherit; font-size: 16px; text-underline-offset: 3px; }
 .cards { display: grid; gap: 16px; margin-top: 24px; padding: 0; list-style: none; }
 .cards li { padding: 24px; border: 1px solid var(--line); border-top: 8px solid var(--topic); border-radius: 10px; }
 .cards h3 { font-size: 24px; letter-spacing: -0.02em; }
@@ -285,12 +313,12 @@ code { padding: 1px 5px; border-radius: 4px; background: color-mix(in srgb, curr
   .choice { padding-inline: 14px; }
   .verdict { grid-column: 2; }
   .feedback { margin-top: 26px; }
-  .feedback button, .short + button, .row > * { width: 100%; }
+  .feedback button, .short + button, .problem + button, .row > * { width: 100%; }
   .hint { display: none; }
   .finished .panel .column { padding-block: 20px 32px; }
   .finished .panel button, .course .panel button { width: 100%; }
   .cards li { padding: 18px; }
-  .cards button { width: 100%; }
+  .cards button, .to-glossary { width: 100%; }
   .missed li { gap: 16px; }
   .missed .tile { width: 38px; height: 38px; font-size: 18px; }
   .progress .body { padding-top: 0; }

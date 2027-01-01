@@ -1,4 +1,4 @@
-import type { Question } from "../content/types.js";
+import type { Question, QuestionBody } from "../content/types.js";
 
 /** A calendar day in the person's own time zone, as YYYY-MM-DD. */
 export type DayKey = string;
@@ -124,19 +124,22 @@ export type Session = {
 /** The question on screen, saved so a reload shows it exactly as it was left. */
 export type OpenQuestion = {
   id: string;
-  /** Multiple choice: the pick, as an index into the question's own `choices`. */
+  /** Multiple choice: the pick, as an index into the question's own `choices`. A typed command has 0 once it was checked. */
   picked?: number;
   /** Multiple choice: the order the choices were in when it was answered, as indexes into `choices`. */
   order?: number[];
   /** True when a missed question of a lesson came back and was answered again. */
   retry?: boolean;
-  /** Short answer: what has been typed, and whether the sample answer has been shown. */
+  /** Short answer or command: what has been typed. For a short answer, also whether the sample answer has been shown. */
   text?: string;
   revealed?: boolean;
 };
 
-/** An answer to a multiple choice question: the pick, the order on the screen and the place of the correct choice in it. */
-export type Picked = { picked: number; order: number[]; spot: number };
+/**
+ * An answer that stays on the screen with its feedback. For multiple choice, the pick, the order of the choices and the place of
+ * the correct one in it. For a command, what was typed, with 0 as the pick.
+ */
+export type Picked = { picked: number; order?: number[]; spot?: number; text?: string };
 
 export function emptyProgress(): Progress {
   return { version: 1, attempts: {}, streak: { count: 0, lastDay: null }, history: {}, session: null, courses: {} };
@@ -153,10 +156,13 @@ function isUnderway(s: Session): boolean {
   return s.open !== undefined || (!isFinished(s) && Object.keys(s.results).length > 0);
 }
 
+/** Whether a saved pick still makes sense for the question as it is now. */
+export const canBePicked = (q: QuestionBody, picked: number) => (q.kind === "choice" ? picked < q.choices.length : q.kind === "command");
+
 /** Whether the question on screen can still be shown: it is in the bank, and any pick is one of its choices. */
 function fitsBank(open: OpenQuestion, questions: Question[]): boolean {
   const q = questions.find((x) => x.id === open.id);
-  return q !== undefined && (open.picked === undefined || (q.kind === "choice" && open.picked < q.choices.length));
+  return q !== undefined && (open.picked === undefined || canBePicked(q, open.picked));
 }
 
 /** Drops what no longer matches the bank, so a saved session never waits for a question that cannot be shown. */
@@ -196,7 +202,9 @@ export function answer(p: Progress, id: string, correct: boolean, day: DayKey, p
   return isFinished(session) ? completeDay(next, session.day, rightIn(session), session.ids.length) : next;
 }
 
-const openAfter = (id: string, pick?: Picked): OpenQuestion | undefined => pick && { id, picked: pick.picked, order: pick.order };
+/** What stays open after an answer, so that its feedback can be read. */
+export const openAfter = (id: string, pick?: Picked): OpenQuestion | undefined =>
+  pick && { id, picked: pick.picked, ...(pick.order && { order: pick.order }), ...(pick.text !== undefined && { text: pick.text }) };
 
 /** A set of questions with one more answer. Null when the question is not in the set or was answered before. */
 export function answerIn(s: Session, id: string, correct: boolean, pick?: Picked): Session | null {

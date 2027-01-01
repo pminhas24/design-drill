@@ -32,6 +32,7 @@ Early MVP, live at https://design-drill.onrender.com and built in small pull req
   units and 52 lessons. The last units design whole systems step by step: a URL shortener, a chat app, a news feed and video
   streaming. It ends with a final test and a capstone, where you choose a design, find its weak points and prepare it for ten times
   the traffic. Here is the [outline](docs/SYSTEM_DESIGN.md).
+- The **glossary**, under **Courses**, explains the terms of all courses in plain words. Search it, and go to the lesson behind a term.
 - Add the site to your phone's home screen to open it like an app.
 - Answer with the mouse, by touch or from the keyboard: 1-4 to pick, Enter for next, Ctrl+Enter to check a short answer.
 - **Progress** shows results by topic, past days and what is due for review.
@@ -56,7 +57,7 @@ and your publik key, so publik counts you once. Questions, answers and results a
 - For each signed-in browser: a publik key, your handle, publik's ID for you in this app, the usage choice and a few times. Signing out
   deletes them.
 - For each person, under that ID: which questions you answered, whether you were right and when, your past days and streak, and your
-  place in each course. What you type in a short answer stays in your browser.
+  place in each course. What you type in a short answer or as a command stays in your browser.
 - **Progress** > **Delete my progress** deletes this progress from the server and the browser, and from your other devices when they next
   open the app. The server keeps only your ID and the number of deletes, which is how your other devices know.
 

@@ -1,6 +1,6 @@
 import { itemsOf, type Course, type Lesson, type Test } from "../content/courses/types.js";
 import type { QuestionBody } from "../content/types.js";
-import { answerIn, answerInLesson, isOver, recordPractice, rightIn, type CourseProgress, type DayKey, type OpenQuestion, type Picked, type Progress, type Session } from "./daily.js";
+import { answerIn, answerInLesson, canBePicked, isOver, recordPractice, rightIn, type CourseProgress, type DayKey, type OpenQuestion, type Picked, type Progress, type Session } from "./daily.js";
 
 /** The id under which a review run is kept, next to those of lessons and tests. */
 export const REVIEW = "review";
@@ -31,7 +31,7 @@ export function runOf(c: CourseProgress, item: string, questions: Map<string, Qu
   const run = c.runs[item];
   if (!run || !run.ids.every((id) => questions.has(id))) return null;
   const q = run.open && questions.get(run.open.id);
-  const fits = !run.open || run.open.picked === undefined || (q?.kind === "choice" && run.open.picked < q.choices.length);
+  const fits = !run.open || run.open.picked === undefined || (q && canBePicked(q, run.open.picked));
   return fits ? run : { ...run, open: undefined };
 }
 
