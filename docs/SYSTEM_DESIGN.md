@@ -1,7 +1,7 @@
 # System Design course: outline
 
-The plan for the second course. Each unit ends with a quiz of eight questions. The course ends with a final test and a capstone.
-Units 1 to 10 are in the app. The rest follows in pull requests of about three units.
+What the course covers: 10 units, 52 lessons and 270 questions. Each unit ends with a quiz of eight questions. The course ends with a
+final test and a capstone.
 
 | Unit | Level | Lessons |
 |---|---|---|
@@ -16,7 +16,7 @@ Units 1 to 10 are in the app. The rest follows in pull requests of about three u
 | 9. Designing systems: short links and chat | Advanced | Working through a design interview; a URL shortener, twice; a chat app, twice |
 | 10. Designing systems: feeds and video | Advanced | A news feed, twice; video streaming, twice; finding weak points and growing ten times |
 | Final test | | Twenty new questions from all units |
-| Capstone | | Design a realistic system, find its weak points, then handle ten times the traffic |
+| Capstone | | Stagelight, a shop for concert tickets: choose the design, find its weak points, then handle ten times the traffic |
 
 ## Topics
 
@@ -27,4 +27,5 @@ Monitoring is in unit 8 and the design interview in unit 9. Units 9 and 10 use a
 ## Questions
 
 Drill questions are asked again where they fit, through `drill()` in `sources.ts`. In the course they have an id of their own, so the
-results, reviews and streak of the daily drill are not touched. The others are new.
+results, reviews and streak of the daily drill are not touched. That is where 105 of
+the 270 questions come from. The others are new.
