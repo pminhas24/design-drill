@@ -33,7 +33,8 @@ A course has units, a unit has short lessons and a quiz, and the course can end 
 - Ids of lessons, tests and questions are never reused or renamed, because progress is stored by them.
 - A lesson is 120 to 700 words of plain language, then at least two questions, then links to its sources. Two of the questions must not
   be short answers, because the unit's **Test out** quiz takes two from each lesson.
-- Mark `code`, **bold** and *emphasis* in lessons and questions with the usual signs. Keep diagrams under 35 characters wide for phones.
+- Mark `code`, **bold** and *emphasis* in lessons and questions with the usual signs. Lines of diagrams and code samples have at
+  most 36 characters, so that they fit on a phone.
 - Give each unit a level, and do not let the levels go down from one unit to the next.
 - In `pick`, the right answer comes first. Keep it from being the longest: a test fails if that gives too many answers away.
 - In a security lesson, explain how an attack works so that people can spot and stop it. Leave out working malware and steps

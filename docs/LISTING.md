@@ -44,15 +44,15 @@ Design Drill is a place to learn a tech subject properly and keep it fresh with 
 - Take the Linux course, from your first command to repairing a server: 50 lessons and 265 questions. You type many of the commands yourself
 - Finish each with a final test and a capstone
 - Look up 250 terms in a plain-language glossary
-- Answer the daily drill, five system design questions that keep your streak
-- Keep practicing for as long as you like, on any of 12 topics
+- Answer five questions a day from lessons you finished, and keep your streak
+- Test out of units you know, and practice your weakest ones
 - See questions you missed again, spaced out over days
 - Learn on your phone and your laptop with the same progress
 
 ## How to set it up
 1. Press the button on this page to open Design Drill in your browser. There is nothing to install, but you can add it to your home screen.
 2. Press Sign in with publik and sign in. You need a publik account.
-3. Press Start today's drill, or open Courses.
+3. Pick a course and press Start.
 
 The first visit after a quiet time can take about a minute to load. Your progress is saved in your browser and to your account on Design Drill's server. You can export or delete it on the Progress screen. What you type in short answers stays in your browser. A bug report sends only what its page shows you.
 ```
@@ -73,7 +73,7 @@ The first visit after a quiet time can take about a minute to load. Your progres
 - [ ] publik clears the listing. It was held for the sign-in, before the slug was in the code.
 - [ ] The checks against the real publik listed in [pull request #6](https://github.com/pminhas24/design-drill/pull/6)
 
-The text above was updated on January 1, 2027, when the Linux and the Command Line course was finished. The listing on publik still has the
-earlier text, without that course and System Design.
+The text above was updated on January 1, 2027, when the drill began to follow the courses. The listing on publik still has an earlier
+text, without the System Design and Linux courses.
 
 To change the text, open the publik dashboard, then the app > **Listing** > **Edit listing**.

@@ -57,6 +57,7 @@ describe("validateCourse", () => {
     ["the same lesson twice", (c) => void c.units[0]!.lessons.push(c.units[0]!.lessons[0]!), /duplicate lesson/],
     ["an unknown level", (c) => void ((c.units[0]!.level as string) = "Expert"), /unknown level/],
     ["a level that goes down", (c) => void (c.units = [{ ...c.units[0]!, level: "Advanced" }, { ...c.units[0]!, level: "Beginner" }]), /must not get easier/],
+    ["a code sample too wide for a phone", (c) => void c.units[0]!.lessons[0]!.body.push("```\n" + "x".repeat(37) + "\n```"), /wider than 36/],
     ["an unclosed mark in the text", (c) => void c.units[0]!.lessons[0]!.body.push("some `code"), /unclosed `/],
     ["an unclosed mark in a question", (c) => void (c.units[0]!.lessons[0]!.questions[0]!.explanation = "This is *not closed, and it is long enough."), /unclosed \*/],
     ["a list with a missing mark", (c) => void c.units[0]!.lessons[0]!.body.push("- one\ntwo"), /needs its mark/],
