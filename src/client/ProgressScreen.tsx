@@ -1,3 +1,4 @@
+import { Inline } from "./Blocks.js";
 import { useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import { QUESTIONS } from "../content/questions.js";
 import { topicLabel } from "../content/types.js";
@@ -36,7 +37,7 @@ export function ProgressScreen({ progress, today, onImport, sync }: Props) {
             <p>Each daily drill brings back up to two of these.</p>
             <ul>
               {due.map(({ question }) => (
-                <li key={question.id}>{question.prompt}</li>
+                <li key={question.id}><Inline text={question.prompt} /></li>
               ))}
             </ul>
           </>

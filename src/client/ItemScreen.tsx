@@ -3,7 +3,7 @@ import { itemsOf, type Course, type Lesson, type Test } from "../content/courses
 import type { QuestionBody } from "../content/types.js";
 import { answerRun, courseProgress, nextItem, openInRun, REVIEW, REVIEW_SIZE, reviewIds, runOf, startRun } from "../shared/course.js";
 import { dayKeyOf, isFinished, rightIn, type DayKey, type Progress, type Session } from "../shared/daily.js";
-import { Blocks } from "./Blocks.js";
+import { Blocks, Inline } from "./Blocks.js";
 import { useLook } from "./look.js";
 import { QuestionCard } from "./QuestionCard.js";
 import { Steps } from "./Steps.js";
@@ -213,7 +213,7 @@ function Result({ run, questions, review, title, children }: ResultProps) {
             <ul className="missed">
               {missed.map((id) => (
                 <li key={id}>
-                  <p>{questions.get(id)!.prompt}</p>
+                  <p><Inline text={questions.get(id)!.prompt} /></p>
                 </li>
               ))}
             </ul>

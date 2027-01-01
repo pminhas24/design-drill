@@ -43,6 +43,7 @@ describe("validateCourse", () => {
     ["an unknown level", (c) => void ((c.units[0]!.level as string) = "Expert"), /unknown level/],
     ["a level that goes down", (c) => void (c.units = [{ ...c.units[0]!, level: "Advanced" }, { ...c.units[0]!, level: "Beginner" }]), /must not get easier/],
     ["an unclosed mark in the text", (c) => void c.units[0]!.lessons[0]!.body.push("some `code"), /unclosed `/],
+    ["an unclosed mark in a question", (c) => void (c.units[0]!.lessons[0]!.questions[0]!.explanation = "This is *not closed, and it is long enough."), /unclosed \*/],
     ["a list with a missing mark", (c) => void c.units[0]!.lessons[0]!.body.push("- one\ntwo"), /needs its mark/],
     ["a bad answer index", (c) => void Object.assign(c.units[0]!.quiz.questions[0]!, { answer: 9 }), /out of range/],
     ["a short quiz", (c) => void c.units[0]!.quiz.questions.splice(1), /at least 5/],

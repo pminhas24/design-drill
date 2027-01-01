@@ -1,4 +1,5 @@
 import { useMemo, type ReactNode } from "react";
+import { Inline } from "./Blocks.js";
 import { Mark } from "./Mark.js";
 import { useFocusOnMount } from "./useFocusOnMount.js";
 import { useKeys } from "./useKeys.js";
@@ -29,7 +30,7 @@ export function QuestionCard({ question, day, where, open, onAnswer, onOpen, chi
         <div className="column">
           {children}
           <p className="where">{where}</p>
-          <h2 className="prompt" ref={heading} tabIndex={-1}>{question.prompt}</h2>
+          <h2 className="prompt" ref={heading} tabIndex={-1}><Inline text={question.prompt} /></h2>
         </div>
       </div>
       <div className="column body">
@@ -74,7 +75,7 @@ function Choice({
             <li key={c}>
               <button className={`choice ${state}`} disabled={picked !== null} onClick={() => pick(i)}>
                 <span className="tile">{state === "right" || state === "wrong" ? <Mark right={state === "right"} /> : i + 1}</span>
-                <span className="text">{c}</span>
+                <span className="text"><Inline text={c} /></span>
                 {state === "right" && <span className="verdict">Right answer</span>}
                 {state === "wrong" && <span className="verdict">Your pick</span>}
               </button>
@@ -135,12 +136,12 @@ function Short({
           <RevealHeading />
           <ul>
             {question.keyPoints.map((k) => (
-              <li key={k}>{k}</li>
+              <li key={k}><Inline text={k} /></li>
             ))}
           </ul>
           <h3>Sample answer</h3>
-          <p>{question.sampleAnswer}</p>
-          <p className="muted">{question.explanation}</p>
+          <p><Inline text={question.sampleAnswer} /></p>
+          <p className="muted"><Inline text={question.explanation} /></p>
           <p>Did your answer cover the main points?</p>
           <div className="row">
             <button className="primary" onClick={() => onAnswer(question.id, true)}>
@@ -171,7 +172,7 @@ function Feedback({ title, explanation, onNext }: { title: string; explanation: 
       {/* Focus moves to Next, so its description is what a screen reader reads out. */}
       <div id="feedback-text">
         <h3>{title}</h3>
-        <p>{explanation}</p>
+        <p><Inline text={explanation} /></p>
       </div>
       <button ref={button} className="primary" aria-describedby="feedback-text" onClick={onNext}>
         Next

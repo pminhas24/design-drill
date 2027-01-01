@@ -215,9 +215,9 @@ button.primary { border-color: transparent; background: var(--main); color: var(
 .prose ul, .prose ol { padding-left: 24px; }
 .prose li + li { margin-top: 8px; }
 .prose li::marker { color: var(--quiet); }
-.prose code { padding: 1px 5px; border-radius: 4px; background: var(--tile); font-family: ui-monospace, Consolas, Menlo, monospace; font-size: 0.88em; }
+code { padding: 1px 5px; border-radius: 4px; background: color-mix(in srgb, currentColor 9%, transparent); overflow-wrap: anywhere; font-family: ui-monospace, Consolas, Menlo, monospace; font-size: 0.88em; }
 .prose pre { padding: 14px 16px; border-radius: 10px; background: var(--tile); font-size: 16px; line-height: 1.5; overflow-x: auto; }
-.prose pre code { padding: 0; background: none; }
+.prose pre code { padding: 0; background: none; font-size: 0.88em; }
 .prose .note { padding: 14px 18px; border-left: 4px solid var(--topic); border-radius: 4px 10px 10px 4px; background: var(--tile); }
 .prose + .muted { margin-top: 20px; }
 .body .prose ~ .row { margin-top: 28px; }

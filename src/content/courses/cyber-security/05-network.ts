@@ -81,7 +81,7 @@ export const network: Unit = {
         "A **firewall** decides which connections may pass. The useful rule set is short: block everything, then allow what you can explain.",
         "## Think in zones",
         "On a flat network, every machine can talk to every other. One infected laptop can then reach the payroll server directly. **Segmentation** cuts the network into zones with a checkpoint between them:",
-        "```\ninternet -> [web zone] -> [app zone] -> [data zone]\n             port 443      port 8080     port 5432\n```",
+        "```\ninternet\n  |  port 443\nweb zone\n  |  port 8080\napp zone\n  |  port 5432\ndata zone\n```",
         "The web servers may talk to the app, and the app to the database. The web zone cannot reach the database at all. An attacker who takes a web server still has two doors to open, and each attempt is a chance to notice them.",
         "After the first break-in, attackers usually move from machine to machine toward something valuable. This is **lateral movement**, and segmentation is the main thing that slows it.",
         "## Do not forget the way out",
