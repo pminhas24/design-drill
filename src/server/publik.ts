@@ -8,7 +8,7 @@ import { connectDatabase, databaseUrl, postgresStore } from "./postgresStore.js"
 import { fileStore, type Session, type SessionStore } from "./store.js";
 
 /** The slug of the publik listing. Sign-in stays off while this is empty. publik's scan looks for this exact line. */
-export const APP_SLUG = "";
+export const APP_SLUG = "design-drill";
 export const APP_VERSION = "0.1.0";
 
 const RECHECK_MS = 10 * 60_000;
