@@ -135,7 +135,7 @@ describe("courses", () => {
     for (let i = 0; i < 3; i++) answerShown(true);
     click("Back to Cyber Security");
     expect(screen.getByText("Next: Quiz: Security basics")).toBeTruthy();
-    expect(screen.getByText("1 of 5 done")).toBeTruthy();
+    expect(screen.getByText(/^1 of \d+ done$/, { selector: ".panel p" })).toBeTruthy();
   });
 
   it("comes back to the same question after a reload, and picks up a lesson left half done", async () => {

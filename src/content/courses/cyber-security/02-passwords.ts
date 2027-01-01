@@ -1,0 +1,115 @@
+import type { Unit } from "../types.js";
+import { cheat, link, pick, top10, write } from "./sources.js";
+
+const sp80063b = link("NIST SP 800-63B-4, Authentication and Authenticator Management", "https://pages.nist.gov/800-63-4/sp800-63b.html");
+
+export const passwords: Unit = {
+  id: "passwords",
+  title: "Passwords and sign-in",
+  level: "Beginner",
+  summary: "How accounts get taken over, what makes a password rule good or harmful, and why passkeys change the game.",
+  lessons: [
+    {
+      id: "passwords-1",
+      title: "How accounts get taken over",
+      body: [
+        "Films show someone typing guesses at one account until it opens. Real attacks are duller and work on thousands of accounts at once.",
+        "## Four common ways in",
+        "- **Credential stuffing**: taking names and passwords leaked from one site and trying them on another. It works because people reuse passwords.\n- **Password spraying**: trying one very common password on many accounts. Each account sees a single wrong guess, so nothing gets locked.\n- **Phishing**: a fake page that asks for the password. The victim types it in.\n- **Malware**: a program on the person's own computer that copies saved passwords or the cookie that keeps them signed in.",
+        "Only the first two look like guessing, and a strong password stops neither phishing nor malware. That is why this unit does not end at \"choose a good password\".",
+        "## What the site can do",
+        "- Slow down repeated tries, counting them per account **and** across the whole site. Spraying is invisible if you look at one account at a time.\n- Refuse passwords known from past leaks.\n- Ask for a second proof, above all on a new device.\n- Tell people about a sign-in from somewhere new.",
+        "## Say the same thing every time",
+        "If a wrong name gives \"no such account\" and a wrong password gives \"wrong password\", an attacker can find out who has an account. On a dating or health site, that alone is a leak. Use one message for both, and take about the same time to answer.",
+        "> A reused password is only as safe as the weakest site it was used on.",
+      ],
+      questions: [
+        pick("passwords-1/1", 1, "A photo site is breached. A week later, many accounts on an unrelated shop are taken over, each on the first try. What most likely happened?", ["People used the same password on both sites", "The shop's encryption was broken", "The attacker guessed each password in turn", "The shop was breached through the same weakness at the same moment"], "Getting in on the first try means the password was already known. This is credential stuffing, and it needs no weakness in the shop itself."),
+        pick("passwords-1/2", 2, "In one hour, 8,000 accounts each get exactly one wrong password, and it is the same password every time. Accounts lock after five wrong tries. What does this tell you?", ["Spraying is under way, and the lock will never trigger", "Thousands of people forgot their passwords after an app update", "The lock is working as it should", "One person is trying to guess their own password"], "Spraying spreads the guesses so that no account reaches its limit. You see it only by counting failures across all accounts."),
+        pick("passwords-1/3", 2, "A clinic's sign-in page says \"We have no account for that email address\". Why change it?", ["It lets anyone check who is a patient", "It is too long for small screens", "It reveals the patient's password", "It makes credential stuffing impossible"], "Anyone can type in a neighbor's address and learn whether they are a patient. One message for every failed sign-in gives nothing away."),
+      ],
+      sources: [cheat("Credential_Stuffing_Prevention"), cheat("Authentication"), top10("A07", "Authentication Failures")],
+    },
+    {
+      id: "passwords-2",
+      title: "Password rules that help",
+      body: [
+        "Many password rules were made with good intentions and made things worse. \"One capital, one digit, one symbol, and change it every 90 days\" gives you `Summer2026!`, then `Autumn2026!`. Attackers know that pattern as well as you do.",
+        "## What NIST asks for now",
+        "The US standards body NIST rewrote its advice after studying leaked passwords. In the current version, SP 800-63B-4:",
+        "- A password that is the only proof needs at least **15 characters**. One used together with a second factor needs at least 8.\n- Sites should allow at least 64 characters, with spaces and any symbols.\n- Sites must **not** demand mixes of character types.\n- Sites must **not** force regular changes, but must force one when there are signs that the password has leaked.\n- Sites must check new passwords against a list of common and leaked ones.",
+        "## Why length wins",
+        "Each extra character multiplies the guesses an attacker needs. A few unrelated words make a long password that people can still remember. That helps only when the words really are random: a famous quote is long and easy to guess.",
+        "## Let password managers work",
+        "A password manager makes a different random password for every site, which ends credential stuffing for its owner. Sites should allow pasting and autofill. Blocking paste \"for security\" pushes people back to short passwords they can type.",
+        "Drop security questions too. Your first school or your pet's name is often on your social media page.",
+        "> Long, unique and not on a leaked list. Everything else is decoration.",
+      ],
+      questions: [
+        pick("passwords-2/1", 1, "Which rule does NIST's current guidance tell sites to drop?", ["A forced change every 90 days", "A check against leaked passwords", "A minimum length", "A limit on wrong guesses"], "Forced changes lead to small, predictable edits. NIST asks for a change only when there is evidence that the password was compromised."),
+        pick("passwords-2/2", 2, "A site has passwords as its only proof and no second factor. Under SP 800-63B-4, what is the shortest password it should accept?", ["15 characters", "8 characters, with a symbol", "12 characters, with a digit and a capital", "64 characters"], "Without a second factor, the minimum is 15. Eight is allowed only when the password is one part of multi-factor sign-in, and demanding symbols is not allowed in either case."),
+        pick("passwords-2/3", 2, "A bank stops people from pasting into its password field. What is the likely result?", ["People choose shorter passwords that are easy to type", "Phishing pages stop working", "Leaked passwords become useless", "Password managers store their passwords more safely on the device"], "Blocking paste gets in the way of password managers, which are the easiest path to long, unique passwords. NIST says sites should support pasting and autofill."),
+      ],
+      sources: [sp80063b, cheat("Authentication")],
+    },
+    {
+      id: "passwords-3",
+      title: "Storing passwords safely",
+      body: [
+        "Assume that one day someone will copy your user table. The way you stored the passwords decides whether that is a bad week or a disaster.",
+        "## Hash, do not encrypt",
+        "**Encryption** can be undone with a key, and a thief in your systems may find the key too. A **hash** goes one way: from the password you can work out the hash, but not the other way round. At sign-in you hash what was typed and compare.",
+        "## Slow on purpose",
+        "A thief with stolen hashes can guess on their own machines, with no limit on tries. General hashes such as SHA-256 are built to be fast, so a graphics card can test billions of guesses a second. Password hashes such as **Argon2id**, scrypt and bcrypt are built to be slow, and the first two also use a lot of memory. A tenth of a second is nothing to one person signing in, and ruinous for someone making a billion guesses.",
+        "OWASP's first choice is Argon2id with at least 19 MiB of memory, 2 iterations and 1 degree of parallelism.",
+        "## Salt",
+        "A **salt** is a random value, different for each account and stored next to the hash. Without it, everyone with the same password has the same hash, so one guess checks every account at once, and tables worked out in advance do the job even faster. With it, each account must be attacked on its own. A salt is not a secret. Modern libraries add one for you.",
+        "```\nstored = \"$argon2id$v=19$m=19456,t=2,p=1$<salt>$<hash>\"\nok     = argon2.verify(stored, typedPassword)\n```",
+        "> Use a well-known password library with its recommended settings. Do not invent your own mix.",
+      ],
+      questions: [
+        pick("passwords-3/1", 1, "Why are passwords hashed instead of encrypted?", ["A hash cannot be turned back with a key", "A hash takes less space", "Encryption works for files, and passwords are only short pieces of text", "Hashing is faster than encryption"], "Whoever holds the key can read everything that is encrypted. There is no key to steal for a hash, so the thief has to guess."),
+        pick("passwords-3/2", 2, "A team stores passwords as SHA-256 with a random salt for each user. What is still wrong?", ["It is so fast that a thief can try billions of guesses a second", "The salt is stored next to the hash, where a thief can read it too", "SHA-256 can be reversed", "Two people with one password get the same hash"], "The salt does its job, but speed helps the attacker. Argon2id, scrypt and bcrypt are slow by design."),
+        pick("passwords-3/3", 2, "What does a different salt for each account achieve?", ["Each account has to be attacked separately", "The password becomes longer, so weak ones are fine", "The hash can be decrypted by the site only", "The thief cannot see the hashes"], "Without salts, one guess can be compared with every row. With them, the work starts again for each account. A weak password is still weak."),
+      ],
+      sources: [cheat("Password_Storage"), sp80063b],
+    },
+    {
+      id: "passwords-4",
+      title: "Second factors, passkeys and sessions",
+      body: [
+        "A **factor** is a kind of proof: something you know (a password), something you have (a phone or security key), or something you are (a fingerprint). Multi-factor sign-in needs two **different** kinds. A password plus a security question is two of the same.",
+        "## Not all second factors are equal",
+        "- **Codes by text message** are better than nothing, but a criminal can talk a phone company into moving your number to their SIM card.\n- **Codes from an app** avoid the phone company. A fake page can still ask for the code and use it within seconds.\n- **Push prompts** (\"Was this you?\") can be sent again and again until a tired person taps yes. Asking the person to type a number shown on the sign-in page helps.\n- **Passkeys and security keys** hold up against phishing.",
+        "## Why passkeys resist phishing",
+        "With a passkey, your device holds a secret key and the site holds only the matching public key. Your device signs a fresh challenge, and the browser ties the answer to the real site's address. On `examp1e.com`, the passkey for `example.com` is simply not offered. There is nothing to type, so nothing to give away, and a leaked table of public keys is of little use.",
+        "## After the sign-in",
+        "The site then gives the browser a **session** cookie, and whoever holds it is you, second factor or not. So sessions need care:",
+        "- Make the ID long and random, and issue a new one at sign-in.\n- Set `Secure`, `HttpOnly` and `SameSite` on the cookie.\n- End the session on the server at sign-out, and after long inactivity.",
+        "## The back door: recovery",
+        "A reset link is a way to sign in without the password. Make it random, single-use and short-lived, and do not let it switch off the second factor.",
+        "> An account is as strong as its weakest way in, and that includes \"forgot password\".",
+      ],
+      questions: [
+        pick("passwords-4/1", 2, "A fake sign-in page passes everything the victim types to the real site at once. Which second factor still protects them?", ["A passkey", "A code from an authenticator app", "A code by text message", "A longer password"], "Typed codes can be passed on within seconds. A passkey is tied to the real site's address, so the browser does not offer it on the fake one."),
+        pick("passwords-4/2", 2, "An employee gets 30 sign-in prompts on their phone at 2 a.m. and finally taps Approve. What should change?", ["Ask for a number shown on the sign-in page, and limit the prompts", "Send the prompts in the daytime only", "Make the Approve button larger and clearer", "Remove the second factor, since it failed"], "Tapping Approve proves too little. Typing a number links the prompt to a sign-in the person can see, and a limit stops the flood. The prompts also mean that the password is known, so it must be changed."),
+        write("passwords-4/3", 2, "You are building \"forgot password\" for an online shop. Name three things that stop it from becoming an easy way into other people's accounts.", ["The same answer whether or not the account exists", "A long random token that works once and expires soon", "A limit on the number of requests", "A message to the person that their password was changed, and old sessions ended", "The second factor is still required"], "Always answer \"if there is an account, we sent a link\". Put a long random token in the link, let it work once and expire within the hour, and limit the requests. After the change, sign out the old sessions, tell the owner by email, and still ask for the second factor.", "A reset link replaces the password, so it needs the same care. Guessable or long-lived links, different answers, and resets that skip the second factor are the usual mistakes."),
+      ],
+      sources: [cheat("Multifactor_Authentication"), cheat("Session_Management"), cheat("Forgot_Password"), sp80063b],
+    },
+  ],
+  quiz: {
+    id: "passwords-quiz",
+    title: "Quiz: Passwords and sign-in",
+    body: ["Seven questions on taking over accounts, and on making that hard."],
+    questions: [
+      pick("passwords-quiz/1", 2, "Which of these counts as two different factors?", ["A password and a fingerprint", "A password and a PIN", "A password and your mother's maiden name", "Two passwords of 20 characters"], "One is something you know and the other something you are. A PIN, a maiden name and a second password are all things you know."),
+      pick("passwords-quiz/2", 2, "A user table leaks. Every password was hashed with Argon2id and its own salt. What should the site tell its users?", ["Change the password here, and anywhere else it was used", "Nothing, because hashes cannot be used", "Change only their user name", "Nothing, unless they had a short password"], "A good hash buys time, but weak passwords will still be guessed. A change makes the stolen copy useless, and reused passwords need changing elsewhere too."),
+      pick("passwords-quiz/3", 2, "A site keeps the same session ID before and after sign-in. An attacker can plant an ID in a victim's browser. What goes wrong?", ["Once the victim signs in, the attacker's copy of the ID is signed in too", "The victim can no longer sign in", "The victim's password travels over the network without any encryption", "Nothing, because the attacker does not know the password"], "This is session fixation. Giving out a new random ID at sign-in makes the planted one worthless."),
+      pick("passwords-quiz/4", 2, "Someone signs out, but a copy of their old cookie still works the next day. What was forgotten?", ["Ending the session on the server", "Making the cookie longer", "Hashing the password again", "Asking for the password a second time before signing out"], "Deleting the cookie in one browser does nothing to a copy. The server has to stop accepting the ID."),
+      pick("passwords-quiz/5", 2, "Which new password should a site refuse first, following NIST?", ["`Password123!Password`, found on a list of leaked passwords", "`violin harbor tundra napkin`, which has no digit", "`kq7vwz2mxp4rtb9`, which has no symbol", "`my cat sleeps on 3 blue chairs`, which has spaces"], "It is long and mixes characters, yet attackers will try it early because it is known. The others break no rule that NIST allows a site to set."),
+      pick("passwords-quiz/6", 3, "A company requires passkeys but lets the help desk remove them for anyone who phones and gives a birth date. How will an attacker most likely get in?", ["By calling the help desk", "By breaking the passkey's cryptography", "By guessing the public key", "By spraying common passwords"], "Attackers take the weakest way in. Recovery by phone needs proof as strong as the sign-in it replaces, such as a manager's confirmation or a second registered key."),
+      pick("passwords-quiz/7", 3, "Malware copies the session cookie from a laptop. The account uses a long password and a passkey. What can the attacker do?", ["Use the account until that session ends", "Nothing, because the passkey blocks them", "Sign in again whenever they like, for good", "Read the passkey's secret from the cookie"], "The cookie stands for a sign-in that already happened, so neither proof is asked for again. Short sessions, ending sessions remotely, and asking again before risky actions limit the harm."),
+    ],
+  },
+};
