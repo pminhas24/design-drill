@@ -308,6 +308,17 @@ code { padding: 1px 5px; border-radius: 4px; background: color-mix(in srgb, curr
 .all-courses { margin-top: 20px; }
 .what { display: block; margin-bottom: 20px; }
 
+/* Weak spots and testing out */
+.progress ul.rows { margin-top: 8px; padding: 0; }
+.progress ul.rows li + li { margin-top: 0; }
+.progress .rows p { margin-top: 0; }
+.progress h3 { margin-top: 20px; font-size: 20px; }
+.rows .tile { width: 38px; height: 38px; font-size: 18px; }
+.test-out { margin: 0 0 20px; }
+.take { margin-bottom: 24px; }
+.take .name { text-decoration: underline; text-underline-offset: 3px; }
+.body > p + .after-note { margin-top: 16px; }
+
 /* Subjects of the drill */
 .subject-list { margin: 24px 0 0; padding: 0; border: 0; }
 .subject-list legend { padding: 0; font-weight: 600; }
@@ -358,7 +369,7 @@ code { padding: 1px 5px; border-radius: 4px; background: color-mix(in srgb, curr
   .top { display: grid; grid-template-columns: auto 1fr auto; align-content: center; padding-top: 8px; font-size: 15px; line-height: 1.3; }
   .top nav { grid-column: 1 / -1; gap: clamp(18px, 6.5vw, 28px); }
   .rows li { align-items: flex-start; flex-wrap: wrap; }
-  .rows div { flex: 1 1 100%; }
+  .rows div { flex: 1 1 200px; }
   .rows button, .all-courses { width: 100%; }
   .locked .top { padding-top: 0; }
 }

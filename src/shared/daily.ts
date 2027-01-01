@@ -83,6 +83,8 @@ export type Attempt = {
   lastCorrect: boolean;
   /** When it was answered, in milliseconds. Missing in progress saved before courses existed. */
   at?: number;
+  /** Missed, and not yet answered right again on a review date. Getting it right a moment later does not clear this. */
+  missed?: true;
   /** Multiple choice: where the correct choice stood on the screen, so that it stands elsewhere next time. */
   spot?: number;
 };
@@ -254,7 +256,7 @@ const isCount = (v: unknown): v is number => Number.isInteger(v) && (v as number
 
 const isAttempt = (v: unknown): v is Attempt =>
   isObject(v) && isCount(v.box) && v.box < REVIEW_GAPS.length && isDay(v.due) && typeof v.lastCorrect === "boolean" &&
-  (v.at === undefined || isCount(v.at)) && (v.spot === undefined || isCount(v.spot));
+  (v.at === undefined || isCount(v.at)) && (v.missed === undefined || v.missed === true) && (v.spot === undefined || isCount(v.spot));
 const isDayResult = (v: unknown): v is { correct: number; total: number } =>
   isObject(v) && isCount(v.correct) && isCount(v.total) && v.correct <= v.total;
 const isTestResult = (v: unknown): v is TestResult => isDayResult(v) && "at" in v && isCount(v.at);
@@ -348,7 +350,7 @@ export function recordAnswer(p: Progress, id: string, correct: boolean, day: Day
   const gap = correct ? REVIEW_GAPS[box]! : 1;
   return {
     ...p,
-    attempts: { ...p.attempts, [id]: { box, due: addDays(day, gap), lastCorrect: correct, at, ...(spot === undefined ? {} : { spot }) } },
+    attempts: { ...p.attempts, [id]: { box, due: addDays(day, gap), lastCorrect: correct, at, ...(correct ? {} : { missed: true as const }), ...(spot === undefined ? {} : { spot }) } },
   };
 }
 

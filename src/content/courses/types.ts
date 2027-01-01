@@ -61,6 +61,8 @@ export type CourseInfo = {
   /** Lessons, quizzes and tests. */
   items: number;
   questions: number;
+  /** The number of lessons and tests in each unit, by unit id. */
+  sizes: Record<string, number>;
   load: () => Promise<Course>;
 };
 

@@ -15,6 +15,9 @@ export function validateCourse(course: Course, info: CourseInfo): Problem[] {
   if (info.items !== items.length) add(course.id, `the catalog says ${info.items} items, the course has ${items.length}`);
   if (info.questions !== questions.length) add(course.id, `the catalog says ${info.questions} questions, the course has ${questions.length}`);
 
+  const sizes = Object.fromEntries(course.units.map((u) => [u.id, u.lessons.length + 1]));
+  if (JSON.stringify(info.sizes) !== JSON.stringify(sizes)) add(course.id, `the catalog needs the sizes ${JSON.stringify(sizes)}`);
+
   const ids = items.map((i) => i.id);
   for (const id of ids.filter((x, i) => ids.indexOf(x) !== i)) add(id, "duplicate lesson or test id");
   if (ids.includes("review")) add("review", "this id is taken by the review");
@@ -32,6 +35,7 @@ export function validateCourse(course: Course, info: CourseInfo): Problem[] {
     for (const lesson of unit.lessons) {
       if (!new RegExp(`^${unit.id}-\\d+$`).test(lesson.id)) add(lesson.id, "lesson id must be <unit>-<number>");
       if (lesson.questions.length < 2) add(lesson.id, "needs at least 2 questions");
+      else if (lesson.questions.filter((q) => q.kind !== "short").length < 2) add(lesson.id, "needs 2 questions that are not short answers, for the Test out quiz");
       if (lesson.sources.length === 0) add(lesson.id, "needs a source");
       const words = lesson.body.join(" ").split(/\s+/).length;
       if (words < 120 || words > 700) add(lesson.id, `has ${words} words, and a short lesson has 120 to 700`);

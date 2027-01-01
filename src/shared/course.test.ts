@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Course } from "../content/courses/types.js";
-import { answerRun, continueItem, courseProgress, doneCount, openInRun, reviewIds, runOf, startRun } from "./course.js";
+import { answerRun, continueItem, courseProgress, doneCount, isDone, isStarted, isTestedOut, lessonsToTake, needed, openInRun, passes, practiceIds, reviewIds, runOf, startRun, testOutIds, weakUnits } from "./course.js";
 import { addDays, emptyProgress, readProgress, type Progress } from "./daily.js";
 import { forAccount, mergeProgress } from "./merge.js";
 
@@ -108,5 +108,86 @@ describe("course progress", () => {
   it("drops a run that no longer fits the course", () => {
     const c = courseProgress(startRun(emptyProgress(), "c", "x-1", ["c/x-1/1", "c/x-1/9"], DAY), "c");
     expect(runOf(c, "x-1", new Map(course.units[0]!.lessons[0]!.questions.map((q) => [q.id, q])))).toBeNull();
+  });
+});
+
+describe("testing out of a unit", () => {
+  const unitX = course.units[0]!;
+  const sizes = { x: 3, y: 3 };
+  /** Takes the "Test out" quiz of unit x with this many right answers out of four. */
+  function tryOut(p: Progress, right: number): Progress {
+    const ids = testOutIds(unitX, 1);
+    p = startRun(p, "c", "x-out", ids, DAY);
+    ids.forEach((id, i) => (p = answerRun(p, course, "x-out", id, i < right, DAY)));
+    return p;
+  }
+  const c = (p: Progress) => courseProgress(p, "c");
+
+  it("needs 80%, rounded up", () => {
+    expect([8, 10, 12].map(needed)).toEqual([7, 8, 10]);
+    expect([[6, 8], [7, 8], [7, 10], [8, 10], [0, 0]].map(([correct, total]) => passes({ correct: correct!, total: total! }))).toEqual([false, true, false, true, false]);
+  });
+
+  it("asks two questions of every lesson, and others the next time", () => {
+    const big = { ...unitX, lessons: unitX.lessons.map((l) => ({ ...l, questions: [1, 2, 3, 4].map((n) => question(`${l.id}/${n}`)) })) };
+    const ids = testOutIds(big, 1);
+    expect(ids.map((id) => id.split("/")[1]).sort()).toEqual(["x-1", "x-1", "x-2", "x-2"]);
+    expect(testOutIds(big, 1)).toEqual(ids);
+    expect(new Set([1, 2, 3, 4, 5].map((seed) => testOutIds(big, seed).join())).size).toBeGreaterThan(1);
+  });
+
+  it("marks the whole unit as done when passed, and the course goes on after it", () => {
+    const p = tryOut(emptyProgress(), 4);
+    expect(isTestedOut(c(p), "x")).toBe(true);
+    expect(["x-1", "x-2", "x-quiz", "y-1", "final"].map((i) => isDone(c(p), i))).toEqual([true, true, true, false, false]);
+    expect(doneCount(c(p), sizes)).toBe(3);
+    expect(next(p)).toBe("y-1");
+    // Taking a lesson of the unit all the same does not count twice.
+    expect(doneCount(c(take(p, "x-1", [true, true])), sizes)).toBe(3);
+  });
+
+  it("changes nothing but the review when failed, and names the lessons to take", () => {
+    const p = tryOut(emptyProgress(), 3);
+    expect([isTestedOut(c(p), "x"), isDone(c(p), "x-1"), doneCount(c(p), sizes)]).toEqual([false, false, 0]);
+    expect(next(p)).toBe("x-1");
+    const missed = testOutIds(unitX, 1)[3]!;
+    expect(lessonsToTake(unitX, c(p).runs["x-out"]!).map((l) => l.id)).toEqual([missed.split("/")[1]]);
+    expect(reviewIds(p, "c", DAY)).toEqual([missed]);
+    expect(isStarted(c(p))).toBe(true);
+  });
+
+  it("still counts after a later failure, on another device, and in the account", () => {
+    const passed = tryOut(emptyProgress(), 4);
+    const failed = tryOut(emptyProgress(), 1);
+    for (const p of [tryOut(passed, 0), mergeProgress(passed, failed), mergeProgress(failed, passed), forAccount(passed, Date.now())]) expect(isTestedOut(c(p), "x")).toBe(true);
+  });
+});
+
+describe("weak spots", () => {
+  it("lists the units with the largest share of missed questions first, and leaves out what says too little", () => {
+    let p = take(emptyProgress(), "x-1", [true, true]);
+    p = take(p, "x-2", [false, true]);
+    p = take(p, "y-1", [false, true]);
+    p = take(p, "y-2", [false, true]);
+    expect(weakUnits(course, p).map((u) => [u.unit.id, u.missed, u.answered])).toEqual([["y", 2, 4], ["x", 1, 4]]);
+    expect(weakUnits(course, take(emptyProgress(), "x-1", [false, false]))).toEqual([]);
+  });
+
+  it("keeps a missed question in the count until it is answered right on a later day", () => {
+    const start = take(take(emptyProgress(), "x-1", [true, true]), "x-2", [true, false]);
+    const answerIt = (p: Progress, day: string) => answerRun(startRun(p, "c", "x-practice", ["c/x-2/2"], day), course, "x-practice", "c/x-2/2", true, day);
+    const sameDay = answerIt(start, DAY);
+    expect(weakUnits(course, sameDay)).toHaveLength(1);
+    expect(weakUnits(course, forAccount(sameDay, Date.UTC(2027, 0, 6)))).toHaveLength(1);
+    expect(readProgress(JSON.parse(JSON.stringify(sameDay)))!.damaged).toBe(false);
+    expect(weakUnits(course, answerIt(sameDay, addDays(DAY, 1)))).toEqual([]);
+  });
+
+  it("practices what was missed first, and only what the person has met, without moving their place", () => {
+    const p = take(take(emptyProgress(), "x-1", [true, false]), "y-1", [true, true]);
+    expect(practiceIds(p, "c", course.units[0]!)).toEqual(["c/x-1/2", "c/x-1/1"]);
+    const after = take(p, "x-practice", [true]);
+    expect(courseProgress(after, "c").last).toBe("y-1");
+    expect(courseProgress(after, "c").tests).toEqual({});
   });
 });

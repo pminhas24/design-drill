@@ -142,7 +142,7 @@ export function App() {
             go={go}
           />
         )}
-        {route.screen === "progress" && <ProgressScreen progress={progress} today={today} onImport={importProgress} sync={sync} />}
+        {route.screen === "progress" && <ProgressScreen progress={progress} today={today} onImport={importProgress} sync={sync} go={go} />}
         {route.screen === "practice" && <PracticeScreen progress={progress} onChange={setProgress} onLeave={() => go({ screen: "drill" })} />}
         {route.screen === "subjects" && <SubjectsScreen progress={progress} today={today} onChange={setProgress} onDone={() => go({ screen: "drill" })} />}
         {route.screen === "courses" && <CoursesScreen progress={progress} today={today} go={go} />}
