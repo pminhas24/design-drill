@@ -1,4 +1,4 @@
-import type { ChoiceBody, Difficulty, ShortBody } from "../types.js";
+import type { ChoiceBody, CommandBody, Difficulty, ShortBody } from "../types.js";
 
 /**
  * Short forms for writing a course's questions. `id` is "<lesson or test>/<number>"; the course goes in front.
@@ -22,6 +22,16 @@ export function questionsFor(course: string) {
       prompt,
       keyPoints,
       sampleAnswer,
+      explanation,
+    }),
+    /** A command to type. The first of `accept` is shown afterwards, with `output` as what it might print. */
+    command: (id: string, difficulty: Difficulty, prompt: string, accept: string | string[], output: string, explanation: string): CommandBody => ({
+      id: `${course}/${id}`,
+      difficulty,
+      kind: "command",
+      prompt,
+      accept: [accept].flat(),
+      output,
       explanation,
     }),
   };

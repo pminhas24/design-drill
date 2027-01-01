@@ -48,8 +48,20 @@ export type ShortBody = Base & {
   sampleAnswer: string;
 };
 
+/** A shell command to type. It is compared with the accepted ones and never run. */
+export type CommandBody = Base & {
+  kind: "command";
+  /**
+   * Commands that count as right, the one to show first. Spaces, quotes, the order of options and long option names are taken
+   * care of (see `readCommand`), so list only ways that differ in more than that.
+   */
+  accept: string[];
+  /** What the shown command might print. Empty when it prints nothing. */
+  output: string;
+};
+
 /** Everything needed to ask a question, wherever it comes from. */
-export type QuestionBody = ChoiceBody | ShortBody;
+export type QuestionBody = ChoiceBody | ShortBody | CommandBody;
 
 /** A question in the daily bank. */
 export type Question = QuestionBody & { topic: Topic };

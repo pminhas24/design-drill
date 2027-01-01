@@ -16,6 +16,7 @@ import { ProgressScreen } from "./ProgressScreen.js";
 import { useFocusOnMount } from "./useFocusOnMount.js";
 import { CoursesScreen } from "./CoursesScreen.js";
 import { CourseScreen } from "./CourseScreen.js";
+import { GlossaryScreen } from "./GlossaryScreen.js";
 import { ItemScreen } from "./ItemScreen.js";
 import { LookContext, useLook, type Look } from "./look.js";
 import { Mark } from "./Mark.js";
@@ -121,6 +122,7 @@ export function App() {
         {route.screen === "progress" && <ProgressScreen progress={progress} today={today} onImport={importProgress} sync={sync} />}
         {route.screen === "practice" && <PracticeScreen progress={progress} onChange={setProgress} onLeave={() => go({ screen: "drill" })} />}
         {route.screen === "courses" && <CoursesScreen progress={progress} today={today} go={go} />}
+        {route.screen === "glossary" && <GlossaryScreen go={go} />}
         {(route.screen === "course" || route.screen === "item") && (
           <CourseArea key={route.course} route={route} progress={progress} today={today} onChange={setProgress} go={go} />
         )}

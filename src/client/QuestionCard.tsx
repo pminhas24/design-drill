@@ -1,12 +1,14 @@
 import { useState, type ReactNode } from "react";
 import { Inline } from "./Blocks.js";
+import { Command } from "./Command.js";
+import { Feedback } from "./Feedback.js";
 import { Mark } from "./Mark.js";
 import { useFocusOnMount } from "./useFocusOnMount.js";
 import { useKeys } from "./useKeys.js";
 import type { ChoiceBody, QuestionBody, ShortBody } from "../content/types.js";
 import { displayChoices, shownChoices, type Attempt, type OpenQuestion, type Picked } from "../shared/daily.js";
 
-type Props = {
+export type Props = {
   question: QuestionBody;
   /** The day this set of questions was begun. With `last` it decides the order of the choices. */
   day: string;
@@ -39,6 +41,8 @@ export function QuestionCard({ question, day, last, where, open, onAnswer, onOpe
         {aside}
         {question.kind === "choice" ? (
           <Choice question={question} day={day} last={last} open={open} onAnswer={onAnswer} onOpen={onOpen} />
+        ) : question.kind === "command" ? (
+          <Command question={question} open={open} onAnswer={onAnswer} onOpen={onOpen} />
         ) : (
           <Short question={question} open={open} onAnswer={onAnswer} onOpen={onOpen} />
         )}
@@ -167,22 +171,5 @@ function RevealHeading() {
     <h3 ref={heading} tabIndex={-1}>
       A strong answer covers
     </h3>
-  );
-}
-
-function Feedback({ title, explanation, onNext }: { title: string; explanation: string; onNext: () => void }) {
-  const button = useFocusOnMount<HTMLButtonElement>();
-  return (
-    <div className="feedback">
-      {/* Focus moves to Next, so its description is what a screen reader reads out. */}
-      <div id="feedback-text">
-        <h3>{title}</h3>
-        <p><Inline text={explanation} /></p>
-      </div>
-      <button ref={button} className="primary" aria-describedby="feedback-text" onClick={onNext}>
-        Next
-        <span className="hint" aria-hidden="true">Enter</span>
-      </button>
-    </div>
   );
 }

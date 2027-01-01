@@ -11,6 +11,10 @@ books, apps or interview prep sites.
   The app shuffles choices before showing them.
 - Keep explanations to 1-4 plain sentences that say why, not just what.
 - Name an answer by what it says, never by its place ("the second option", "B"): the choices stand in a new order each time.
+- A question of the kind `command` asks for a shell command. `accept` lists what counts as right, the one to show first. Spaces, quotes,
+  the order of options and long option names are taken care of by `src/shared/command.ts`, so list only ways that differ in more than
+  that. If a command has options that take a value, add it to `SPECS` there. `output` is what the shown command might print: run it
+  where you can. What people type is only compared, never run.
 - Short-answer questions list 2-5 `keyPoints` a good answer covers, plus a `sampleAnswer`.
 - Run `npm test` before opening a pull request. The validator catches duplicate ids,
   bad answer indexes and missing fields.
@@ -23,7 +27,8 @@ A course has units, a unit has short lessons and a quiz, and the course can end 
 1. Make a folder in `src/content/courses` with one file per unit and an `index.ts` that exports the course.
 2. Add the course to `src/content/courses/catalog.ts` with its counts. Nothing else needs to change: the screens, the progress,
    the review and the export work for every course in that list, and the course loads only when someone opens it.
-3. Run `npm test`. The validator checks the ids, the counts, the text format, the sources and every question.
+3. Add a `glossary.ts` with the course's terms, each with the lesson that explains it, and name it in `src/content/glossary.ts`.
+4. Run `npm test`. The validator checks the ids, the counts, the text format, the sources and every question.
 
 - Ids of lessons, tests and questions are never reused or renamed, because progress is stored by them.
 - A lesson is 120 to 700 words of plain language, then at least two questions, then links to its sources.

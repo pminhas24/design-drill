@@ -18,6 +18,9 @@ export function CoursesScreen({ progress, today, go }: Props) {
         Courses
       </h2>
       <p>Learn a subject from the start, in short lessons with questions. Take them in any order and stop whenever you like.</p>
+      <button className="to-glossary" onClick={() => go({ screen: "glossary" })}>
+        Look up a term in the glossary
+      </button>
       <ul className="cards">
         {COURSES.map((course, i) => {
           const c = courseProgress(progress, course.id);

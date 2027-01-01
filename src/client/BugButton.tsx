@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { version } from "../../package.json";
 import "./publik-report.js";
 
-export type ScreenName = "sign-in" | "start" | "question" | "finished" | "progress" | "practice" | "courses" | "course" | "lesson" | "test";
+export type ScreenName = "sign-in" | "start" | "question" | "finished" | "progress" | "practice" | "courses" | "glossary" | "course" | "lesson" | "test";
 
 /** The screens opened since the page loaded. A report shows and sends these names, never answers or progress. */
 const visited: ScreenName[] = [];

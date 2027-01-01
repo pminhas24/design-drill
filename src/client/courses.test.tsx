@@ -110,6 +110,25 @@ describe("extra practice", () => {
   });
 });
 
+describe("glossary", () => {
+  it("finds a term, opens its lesson, and is still there after Back", async () => {
+    render(<App />);
+    click("Courses");
+    click("Look up a term in the glossary");
+    const box = await waitFor(() => screen.getByRole("searchbox", { name: "Search the glossary" }));
+    await waitFor(() => expect(screen.getByRole("status").textContent).toMatch(/^\d{3} terms$/));
+    fireEvent.change(box, { target: { value: "IDOR" } });
+    await waitFor(() => expect(screen.getByRole("status").textContent).toBe("1 term"));
+    fireEvent.click(screen.getByRole("link", { name: "Lesson on IDOR, in Cyber Security" }));
+    await waitFor(() => expect(heading()).toBe("Check every request, on the server"));
+    await back();
+    expect(heading()).toBe("Glossary");
+    expect((screen.getByRole("searchbox") as HTMLInputElement).value).toBe("IDOR");
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "qqqq" } });
+    await waitFor(() => expect(screen.getByText(/No term fits/)).toBeTruthy());
+  });
+});
+
 describe("courses", () => {
   it("takes a person from the list through a lesson to the next one", async () => {
     render(<App />);
