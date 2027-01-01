@@ -15,7 +15,7 @@ Early MVP, live at https://design-drill.onrender.com and built in small pull req
 3. Daily quiz flow with streaks, spaced review of missed questions and extra practice
 4. Sign in with publik (**required** on the live site)
 5. Free deploy on Render and Neon ([steps](docs/DEPLOY.md)) and the publik listing ([text and status](docs/LISTING.md), submitted)
-6. Courses, starting with Cyber Security ([how to add one](CONTRIBUTING.md#adding-a-course))
+6. Courses: Cyber Security, and System Design in the making ([how to add one](CONTRIBUTING.md#adding-a-course))
 7. AI explanations and short-answer feedback through the publik API
 
 ## Using it
@@ -26,6 +26,8 @@ Early MVP, live at https://design-drill.onrender.com and built in small pull req
   **Continue** takes you to what is next. Questions you miss come back in the course's review.
 - The **Cyber Security** course goes from the basics to an advanced level in 10 units and 51 lessons. It ends with a final test and a
   capstone, where you find the weaknesses in a realistic system and choose the fixes. Each lesson links its sources.
+- The **System Design** course starts from zero, with what happens when someone opens a website. Its first unit is here, and the
+  [outline](docs/SYSTEM_DESIGN.md) shows what follows.
 - Add the site to your phone's home screen to open it like an app.
 - Answer with the mouse, by touch or from the keyboard: 1-4 to pick, Enter for next, Ctrl+Enter to check a short answer.
 - **Progress** shows results by topic, past days and what is due for review.

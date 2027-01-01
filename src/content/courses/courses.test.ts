@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { TOPICS } from "../types.js";
 import { QUESTIONS } from "../questions.js";
 import { COURSES } from "./catalog.js";
+import { drill } from "./system-design/sources.js";
 import { itemsOf, type Course, type CourseInfo } from "./types.js";
 import { validateCourse } from "./validate.js";
 
@@ -24,6 +25,20 @@ describe.each(COURSES)("course $id", (info) => {
     const choices = itemsOf(await info.load()).flatMap((i) => i.questions.flatMap((q) => (q.kind === "choice" ? [q] : [])));
     const longest = choices.filter((q) => q.choices.every((c, i) => i === q.answer || c.length < q.choices[q.answer]!.length));
     expect(longest.length / choices.length, longest.map((q) => q.id).join(", ")).toBeLessThan(0.5);
+  });
+});
+
+describe("a drill question asked in a course", () => {
+  it("is the same question under an id of the course, so the drill's results are not touched", () => {
+    const bank = structuredClone(QUESTIONS);
+    const asked = drill("scale-1/1", "caching-1", "More.");
+    const { topic: _, ...original } = QUESTIONS.find((q) => q.id === "caching-1")!;
+    expect(asked).toEqual({ ...original, id: "system-design/scale-1/1", explanation: `${original.explanation} More.` });
+    expect(QUESTIONS).toEqual(bank);
+  });
+
+  it("must exist", () => {
+    expect(() => drill("scale-1/1", "caching-999")).toThrow(/caching-999/);
   });
 });
 

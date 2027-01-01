@@ -12,4 +12,14 @@ export const COURSES: CourseInfo[] = [
     questions: 262,
     load: () => import("./cyber-security/index.js").then((m) => m.cyberSecurity),
   },
+  {
+    id: "system-design",
+    title: "System Design",
+    summary: "How websites and apps are built so that they stay fast and keep working as they grow. It starts from zero, and new units are being added.",
+    levels: "Beginner",
+    units: 1,
+    items: 6,
+    questions: 23,
+    load: () => import("./system-design/index.js").then((m) => m.systemDesign),
+  },
 ];
