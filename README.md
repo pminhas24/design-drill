@@ -20,6 +20,8 @@ Early MVP, live at https://design-drill.onrender.com and built in small pull req
 
 ## Using it
 
+- **Home** shows new people what this is and the courses to pick from: pick one, press **Start**, and the first lesson is there. Later it
+  shows where to continue, today's drill, what is due for review and your streak.
 - **Drill** is five questions a day, and it keeps your streak. It asks about lessons you have finished in any course: first what you
   missed, then what is due for review, then a mix. If that is not enough, the first unit of your current course fills it up. Until you
   start a course, it is five system design questions. **Choose subjects** lets you decide what it asks about.

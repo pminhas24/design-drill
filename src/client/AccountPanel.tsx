@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { WHAT } from "./HomeScreen.js";
 import type { Account, Notice } from "./useAccount.js";
 
 export function AccountPanel({ account }: { account: Account }) {
@@ -25,6 +26,7 @@ export function AccountPanel({ account }: { account: Account }) {
         <p>{status.handle ? `Signed in with publik as @${status.handle}.` : "Signed in with publik."}</p>
       ) : (
         <p>
+          {required && <span className="what">{WHAT}</span>}
           {required
             ? `Sign in with publik to open Design Drill. ${status.sync ? "Your progress is saved to your account, so your phone and laptop match." : "Your progress stays in this browser."}`
             : `Sign-in is optional. ${status.sync ? "Sign in to save your progress to your account, so your phone and laptop match." : "The drill works without it, and your progress stays in this browser either way."}`}

@@ -49,12 +49,12 @@ h2:focus, h3:focus, p:focus { outline: none; }
 .top nav button { min-height: 44px; padding: 0; border: 0; border-radius: 4px; text-underline-offset: 6px; text-decoration-thickness: 2px; }
 .top nav [aria-current] { font-weight: 700; text-decoration-line: underline; }
 
-.panel, .start .top, .finished .top, .course .top { background: var(--panel); color: var(--on-panel); --focus: var(--on-panel); }
+.panel, .start .top, .finished .top, .course .top, .home .top { background: var(--panel); color: var(--on-panel); --focus: var(--on-panel); }
 .band, .question .top { background: var(--topic); color: var(--ink); --focus: var(--ink); }
 
 /* The bug button is drawn by publik-report.js. In a colored header it takes that color's text. */
 .top .bug { display: flex; }
-.start .top, .finished .top, .course .top, .locked .top { --bug-surface: rgb(255 255 255 / 0.18); --bug-text: var(--on-panel); }
+.start .top, .finished .top, .course .top, .home .top, .locked .top { --bug-surface: rgb(255 255 255 / 0.18); --bug-text: var(--on-panel); }
 .question .top { --bug-surface: rgb(21 23 26 / 0.12); --bug-text: var(--ink); }
 
 /* Buttons */
@@ -213,13 +213,13 @@ button.primary { border-color: transparent; background: var(--main); color: var(
 .meter { margin-top: 12px; }
 .track { height: 6px; margin-top: 8px; border-radius: 3px; background: var(--line); overflow: hidden; }
 .track div { height: 100%; background: var(--main); }
-.course .panel .column { padding-block: 32px 40px; }
-.course .panel h2 { font-size: clamp(40px, 6vw, 64px); }
-.course .panel .muted { color: inherit; }
-.course .panel .track { background: rgb(255 255 255 / 0.3); }
-.course .panel .track div { background: var(--start); }
-.course .panel button { margin-top: 24px; }
-.course .panel button + p { margin-top: 12px; }
+.course .panel .column, .home .panel .column { padding-block: 32px 40px; }
+.course .panel h2, .home .panel h2 { font-size: clamp(40px, 6vw, 64px); }
+.course .panel .muted, .home .panel .muted { color: inherit; }
+.course .panel .track, .home .panel .track { background: rgb(255 255 255 / 0.3); }
+.course .panel .track div, .home .panel .track div { background: var(--start); }
+.course .panel button, .home .panel button { margin-top: 24px; }
+.course .panel button + p, .home .panel button + p { margin-top: 12px; }
 .review { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin: 0 0 24px; }
 .review p { flex: 1 1 260px; }
 .unit { border-bottom: 1px solid var(--line); }
@@ -295,6 +295,19 @@ code { padding: 1px 5px; border-radius: 4px; background: color-mix(in srgb, curr
 .check { display: flex; align-items: center; gap: 10px; min-height: 44px; color: var(--text); cursor: pointer; }
 .check input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--main); }
 
+/* Home */
+.home .panel .column > p { max-width: 560px; margin-top: 16px; font-size: 18px; }
+.rows { margin: 0; padding: 0; list-style: none; }
+.rows li { display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; padding-block: 18px; }
+.rows li + li { border-top: 1px solid var(--line); }
+.rows div { flex: 1; min-width: 0; }
+.rows strong { font-size: 20px; font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; }
+.rows button { flex: none; }
+.cards + .rows { margin-top: 20px; }
+.next-up { margin-top: 32px; font-size: 24px; letter-spacing: -0.02em; }
+.all-courses { margin-top: 20px; }
+.what { display: block; margin-bottom: 20px; }
+
 /* Subjects of the drill */
 .subject-list { margin: 24px 0 0; padding: 0; border: 0; }
 .subject-list legend { padding: 0; font-weight: 600; }
@@ -330,7 +343,7 @@ code { padding: 1px 5px; border-radius: 4px; background: color-mix(in srgb, curr
   .feedback button, .short + button, .problem + button, .row > * { width: 100%; }
   .hint { display: none; }
   .finished .panel .column { padding-block: 20px 32px; }
-  .finished .panel button, .course .panel button { width: 100%; }
+  .finished .panel button, .course .panel button, .home .panel button { width: 100%; }
   .cards li { padding: 18px; }
   .cards button, .to-glossary { width: 100%; }
   .missed li { gap: 16px; }
@@ -343,6 +356,9 @@ code { padding: 1px 5px; border-radius: 4px; background: color-mix(in srgb, curr
 @media (max-width: 480px) {
   /* The bug button stays at the top right, and the screens get a row of their own. */
   .top { display: grid; grid-template-columns: auto 1fr auto; align-content: center; padding-top: 8px; font-size: 15px; line-height: 1.3; }
-  .top nav { grid-column: 1 / -1; gap: 28px; }
+  .top nav { grid-column: 1 / -1; gap: clamp(18px, 6.5vw, 28px); }
+  .rows li { align-items: flex-start; flex-wrap: wrap; }
+  .rows div { flex: 1 1 100%; }
+  .rows button, .all-courses { width: 100%; }
   .locked .top { padding-top: 0; }
 }

@@ -16,6 +16,7 @@ import { useFocusOnMount } from "./useFocusOnMount.js";
 import { CoursesScreen } from "./CoursesScreen.js";
 import { CourseScreen } from "./CourseScreen.js";
 import { GlossaryScreen } from "./GlossaryScreen.js";
+import { HomeScreen } from "./HomeScreen.js";
 import { ItemScreen } from "./ItemScreen.js";
 import { LookContext, useLook, type Look } from "./look.js";
 import { Mark } from "./Mark.js";
@@ -80,6 +81,13 @@ export function App() {
     setStarted(true);
   };
 
+  /** From the home screen straight to the question: that of today's drill, or of one left unfinished. */
+  const openDrill = () => {
+    if (done && session.day !== today) startToday();
+    else if (session && !done) setStarted(true);
+    go({ screen: "drill" });
+  };
+
   const account = useAccount();
   const sync = useSync(account.syncs, progress, (next) => setProgress(withDrill(next, dayKeyOf(new Date()), started)));
   if (account.locked) {
@@ -100,7 +108,7 @@ export function App() {
   const drillLook: Look = done ? { screen: "finished" } : !current ? { screen: "courses" } : started ? { screen: "question", style: current.style } : { screen: "start" };
   const subjects = [...new Set(items.map((i) => i.course))];
   const look = drill ? drillLook : route.screen === "progress" ? { screen: route.screen } : reported;
-  const tab = drill || route.screen === "practice" || route.screen === "subjects" ? "drill" : route.screen === "progress" ? "progress" : "courses";
+  const tab = route.screen === "home" ? "home" : drill || route.screen === "practice" || route.screen === "subjects" ? "drill" : route.screen === "progress" ? "progress" : "courses";
 
   // The header stays one element on every screen, so its buttons keep focus. The screen's class colors it.
   return (
@@ -110,7 +118,7 @@ export function App() {
         <span className="streak">{streak} day streak</span>
         <BugButton screen={look.name ?? look.screen} />
         <nav aria-label="Screens">
-          {(["drill", "courses", "progress"] as const).map((screen) => (
+          {(["home", "drill", "courses", "progress"] as const).map((screen) => (
             <button key={screen} aria-current={tab === screen ? "page" : undefined} onClick={() => go({ screen })}>
               {screen[0]!.toUpperCase() + screen.slice(1)}
             </button>
@@ -119,6 +127,21 @@ export function App() {
       </header>
 
       <LookContext value={setLook}>
+        {route.screen === "home" && (
+          <HomeScreen
+            progress={progress}
+            today={today}
+            drill={{
+              answered: !session ? null : done && session.day !== today ? 0 : answered,
+              total: items.length,
+              right: items.filter((i) => session!.results[i.question.id]).length,
+              done: done && session.day === today,
+              yesterday: session !== null && !done && session.day !== today,
+            }}
+            onDrill={openDrill}
+            go={go}
+          />
+        )}
         {route.screen === "progress" && <ProgressScreen progress={progress} today={today} onImport={importProgress} sync={sync} />}
         {route.screen === "practice" && <PracticeScreen progress={progress} onChange={setProgress} onLeave={() => go({ screen: "drill" })} />}
         {route.screen === "subjects" && <SubjectsScreen progress={progress} today={today} onChange={setProgress} onDone={() => go({ screen: "drill" })} />}
