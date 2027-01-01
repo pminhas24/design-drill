@@ -7,7 +7,7 @@ const DAY = "2027-01-05";
 function sample(): Progress {
   let p = sessionFor(emptyProgress(), QUESTIONS, DAY);
   const [a, b] = p.session!.ids as [string, string];
-  p = answer(p, a, true, DAY, 0);
+  p = answer(p, a, true, DAY, { picked: 0, order: [2, 0, 1, 3], spot: 1 });
   p = setOpen(p, { id: b, text: "half an answer", revealed: true });
   return { ...p, history: { "2027-01-04": { correct: 4, total: 5 } }, streak: { count: 1, lastDay: "2027-01-04" } };
 }

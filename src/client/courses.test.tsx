@@ -120,8 +120,14 @@ describe("courses", () => {
     expect(screen.getByRole("link", { name: /OWASP/ }).getAttribute("href")).toMatch(/^https:/);
     click("Answer 3 questions");
     answerShown(true);
-    answerShown(false);
+    const missed = answerShown(false);
     answerShown(true);
+    // The missed one comes back until it is right, also twice in a row, and the score stays that of the first try.
+    expect(screen.getByText("What security protects, a question you missed")).toBeTruthy();
+    expect(answerShown(false)).toBe(missed);
+    expect(document.activeElement).toBe(document.querySelector("h2"));
+    expect(Object.keys(course().lessons)).toEqual([]);
+    expect(answerShown(true)).toBe(missed);
     expect(screen.getByText("2 of 3")).toBeTruthy();
     expect(Object.keys(course().lessons)).toEqual(["basics-1"]);
     click("Next: Assets, threats, weaknesses and risk");
@@ -160,7 +166,42 @@ describe("courses", () => {
     expect(screen.getByText(/question 3 of 3/)).toBeTruthy();
   });
 
-  it("brings missed questions back in the course's review", async () => {
+  it("mixes the answers of a question asked again on the same day, and keeps the order through a reload", async () => {
+    const texts = () => [...document.querySelectorAll(".choice .text")].map((x) => x.textContent!);
+    const q = () => all.find((x) => x.prompt === heading()) as Extract<QuestionBody, { kind: "choice" }>;
+    const spot = () => texts().findIndex((t) => t === q().choices[q().answer]!.replaceAll("`", ""));
+    const reload = async () => {
+      const prompt = heading();
+      cleanup();
+      render(<App />);
+      await waitFor(() => expect(heading()).toBeTruthy());
+      const resume = screen.queryByRole("button", { name: /^(Keep going|Try the missed)/ }) ?? (await waitFor(() => document.querySelector("article button.primary, .choices button")!));
+      if (resume.className.includes("primary")) fireEvent.click(resume);
+      await waitFor(() => expect(heading()).toBe(prompt));
+    };
+    render(<App />);
+    await openCourse();
+    openLesson("Quiz: Security basics");
+    const seen: number[] = [];
+    for (let round = 0; round < 6; round++) {
+      click(round === 0 ? "Answer 8 questions" : "Take it again");
+      while (q().kind !== "choice") answerShown(true);
+      const [order, at] = [texts(), spot()];
+      if (round > 0) expect(at).not.toBe(seen.at(-1));
+      seen.push(at);
+      await reload();
+      expect(texts()).toEqual(order);
+      fireEvent.click(document.querySelectorAll(".choices button")[round % 4]!);
+      expect(texts()).toEqual(order);
+      await reload();
+      expect(texts()).toEqual(order);
+      click(/^next/i);
+      while (!document.querySelector(".score")) answerShown(true);
+      vi.setSystemTime(new Date(2027, 0, 5, 12, round + 1));
+    }
+  });
+
+  it("comes back to missed questions after leaving a lesson", async () => {
     render(<App />);
     await openCourse();
     openLesson("What security protects");
@@ -168,6 +209,22 @@ describe("courses", () => {
     const missed = answerShown(false);
     answerShown(true);
     answerShown(true);
+    click("Courses");
+    click("Open Cyber Security");
+    click("Continue");
+    click("Try the missed question again");
+    expect(answerShown(true)).toBe(missed);
+    expect(screen.getByText("2 of 3")).toBeTruthy();
+    expect(Object.keys(course().lessons)).toEqual(["basics-1"]);
+  });
+
+  it("brings missed questions back in the course's review", async () => {
+    render(<App />);
+    await openCourse();
+    openLesson("Quiz: Security basics");
+    click("Answer 8 questions");
+    const missed = answerShown(false);
+    for (let i = 0; i < 7; i++) answerShown(true);
     click("Back to Cyber Security");
     click("Review now");
     click("Answer 1 question");

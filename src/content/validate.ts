@@ -1,4 +1,5 @@
 import { problemsInMarks } from "./marks.js";
+import { positionsIn } from "./positions.js";
 import { TOPICS, type Question, type QuestionBody } from "./types.js";
 
 export type Problem = { id: string; message: string };
@@ -26,6 +27,8 @@ export function validateBodies(questions: QuestionBody[]): Problem[] {
     if (![1, 2, 3].includes(q.difficulty)) add(q.id, "difficulty must be 1, 2 or 3");
     if (q.prompt.trim().length < 15) add(q.id, "prompt is too short");
     if (q.explanation.trim().length < 30) add(q.id, "explanation is too short");
+
+    for (const words of positionsIn(q.explanation)) add(q.id, `the choices are mixed each time, so name the answer instead of "${words}"`);
 
     const texts = [q.prompt, q.explanation, ...(q.kind === "choice" ? q.choices : [...q.keyPoints, q.sampleAnswer])];
     for (const text of texts) for (const message of problemsInMarks(text)) add(q.id, `${message}: ${text.slice(0, 40)}`);

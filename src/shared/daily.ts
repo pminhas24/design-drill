@@ -42,14 +42,35 @@ export function shuffle<T>(items: readonly T[], rand: () => number): T[] {
   return out;
 }
 
+type Choices = { id: string; choices: string[]; answer: number };
+
 /** Choices in display order, where the correct one landed, and each one's original index. */
-export function displayChoices(q: { id: string; choices: string[]; answer: number }, day: DayKey) {
-  const order = shuffle(
-    q.choices.map((_, i) => i),
-    seededRandom(`${day}:${q.id}`),
-  );
+function arrange(q: Choices, order: number[]) {
   return { choices: order.map((i) => q.choices[i]!), answer: order.indexOf(q.answer), order };
 }
+
+/**
+ * The choices in a mixed order. The same day, question and last answer always give the same order, so a reload changes nothing.
+ * After an answer the order is a new one, and the correct choice is never where it was the time before.
+ */
+export function displayChoices(q: Choices, day: DayKey, last?: Attempt) {
+  const indexes = q.choices.map((_, i) => i);
+  const first = (on: DayKey) => shuffle(indexes, seededRandom(`${on}:${q.id}`));
+  if (!last) return arrange(q, first(day));
+  // Answers saved before positions were: the order then depended on the day alone.
+  const spot = last.spot ?? (last.at === undefined ? -1 : first(dayKeyOf(new Date(last.at))).indexOf(q.answer));
+  const rand = seededRandom(`${last.at ?? last.due}:${spot}:${q.id}`);
+  const order = shuffle(indexes, rand);
+  if (order.length > 1 && order.indexOf(q.answer) === spot) {
+    const to = (spot + 1 + Math.floor(rand() * (order.length - 1))) % order.length;
+    [order[spot], order[to]] = [order[to]!, order[spot]!];
+  }
+  return arrange(q, order);
+}
+
+/** The order in which an answered question was shown, as saved with it. */
+export const shownChoices = (q: Choices, day: DayKey, order?: number[]) =>
+  order?.length === q.choices.length && order.every((i) => i < q.choices.length) ? arrange(q, order) : displayChoices(q, day);
 
 // ---------- progress ----------
 
@@ -62,6 +83,8 @@ export type Attempt = {
   lastCorrect: boolean;
   /** When it was answered, in milliseconds. Missing in progress saved before courses existed. */
   at?: number;
+  /** Multiple choice: where the correct choice stood on the screen, so that it stands elsewhere next time. */
+  spot?: number;
 };
 
 export type TestResult = { correct: number; total: number; at: number };
@@ -88,17 +111,32 @@ export type Progress = {
   courses: Record<string, CourseProgress>;
 };
 
-export type Session = { day: DayKey; ids: string[]; results: Record<string, boolean>; open?: OpenQuestion };
+export type Session = {
+  day: DayKey;
+  ids: string[];
+  /** The first answer to each question. The score counts these. */
+  results: Record<string, boolean>;
+  open?: OpenQuestion;
+  /** In a lesson: missed questions that come back at the end until they are answered right, the next one first. */
+  again?: string[];
+};
 
 /** The question on screen, saved so a reload shows it exactly as it was left. */
 export type OpenQuestion = {
   id: string;
   /** Multiple choice: the pick, as an index into the question's own `choices`. */
   picked?: number;
+  /** Multiple choice: the order the choices were in when it was answered, as indexes into `choices`. */
+  order?: number[];
+  /** True when a missed question of a lesson came back and was answered again. */
+  retry?: boolean;
   /** Short answer: what has been typed, and whether the sample answer has been shown. */
   text?: string;
   revealed?: boolean;
 };
+
+/** An answer to a multiple choice question: the pick, the order on the screen and the place of the correct choice in it. */
+export type Picked = { picked: number; order: number[]; spot: number };
 
 export function emptyProgress(): Progress {
   return { version: 1, attempts: {}, streak: { count: 0, lastDay: null }, history: {}, session: null, courses: {} };
@@ -107,6 +145,9 @@ export function emptyProgress(): Progress {
 export function isFinished(s: Session): boolean {
   return s.ids.every((id) => id in s.results);
 }
+
+/** Whether every question has an answer and no missed one is waiting to come back. */
+export const isOver = (s: Session): boolean => isFinished(s) && !s.again?.length;
 
 function isUnderway(s: Session): boolean {
   return s.open !== undefined || (!isFinished(s) && Object.keys(s.results).length > 0);
@@ -146,19 +187,35 @@ export function sessionFor(saved: Progress, questions: Question[], day: DayKey):
 /**
  * Records one answer in the current session and in the review schedule. Finishes the day after the last one.
  * A drill finished past midnight counts for the day it began; reviews are spaced from `day`, when it was answered.
- * Pass `picked` for multiple choice, to keep the question open until the person has read the feedback.
+ * Pass `pick` for multiple choice, to keep the question open until the person has read the feedback.
  */
-export function answer(p: Progress, id: string, correct: boolean, day: DayKey, picked?: number): Progress {
-  const session = p.session && answerIn(p.session, id, correct, picked);
+export function answer(p: Progress, id: string, correct: boolean, day: DayKey, pick?: Picked): Progress {
+  const session = p.session && answerIn(p.session, id, correct, pick);
   if (!session) return p;
-  const next: Progress = { ...recordAnswer(p, id, correct, day), session };
+  const next: Progress = { ...recordAnswer(p, id, correct, day, undefined, pick?.spot), session };
   return isFinished(session) ? completeDay(next, session.day, rightIn(session), session.ids.length) : next;
 }
 
+const openAfter = (id: string, pick?: Picked): OpenQuestion | undefined => pick && { id, picked: pick.picked, order: pick.order };
+
 /** A set of questions with one more answer. Null when the question is not in the set or was answered before. */
-export function answerIn(s: Session, id: string, correct: boolean, picked?: number): Session | null {
+export function answerIn(s: Session, id: string, correct: boolean, pick?: Picked): Session | null {
   if (!s.ids.includes(id) || id in s.results) return null;
-  return { ...s, results: { ...s.results, [id]: correct }, open: picked === undefined ? undefined : { id, picked } };
+  return { ...s, results: { ...s.results, [id]: correct }, open: openAfter(id, pick) };
+}
+
+/** The same for a lesson, where a missed question goes to the end of the line and stays there until it is answered right. */
+export function answerInLesson(s: Session, id: string, correct: boolean, pick?: Picked): Session | null {
+  // A lesson begun before missed questions came back has no line yet.
+  const again = s.again ?? s.ids.filter((x) => s.results[x] === false);
+  const rest = again.filter((x) => x !== id);
+  const line = correct ? rest : [...rest, id];
+  if (isFinished(s) && s.open?.picked === undefined && again.includes(id)) {
+    const open = openAfter(id, pick);
+    return { ...s, again: line, open: open && { ...open, retry: true } };
+  }
+  const next = answerIn(s, id, correct, pick);
+  return next && { ...next, again: line };
 }
 
 export const rightIn = (s: Session) => Object.values(s.results).filter(Boolean).length;
@@ -175,33 +232,41 @@ const isDay = (v: unknown): v is DayKey =>
 const isCount = (v: unknown): v is number => Number.isInteger(v) && (v as number) >= 0;
 
 const isAttempt = (v: unknown): v is Attempt =>
-  isObject(v) && isCount(v.box) && v.box < REVIEW_GAPS.length && isDay(v.due) && typeof v.lastCorrect === "boolean" && (v.at === undefined || isCount(v.at));
+  isObject(v) && isCount(v.box) && v.box < REVIEW_GAPS.length && isDay(v.due) && typeof v.lastCorrect === "boolean" &&
+  (v.at === undefined || isCount(v.at)) && (v.spot === undefined || isCount(v.spot));
 const isDayResult = (v: unknown): v is { correct: number; total: number } =>
   isObject(v) && isCount(v.correct) && isCount(v.total) && v.correct <= v.total;
 const isTestResult = (v: unknown): v is TestResult => isDayResult(v) && "at" in v && isCount(v.at);
 const isStreak = (v: unknown): v is Progress["streak"] =>
   isObject(v) && isCount(v.count) && (v.lastDay === null || isDay(v.lastDay));
 
-function isOpen(v: unknown, results: Fields): v is OpenQuestion {
+function isOpen(v: unknown, results: Fields, again: unknown[]): v is OpenQuestion {
   if (!isObject(v) || typeof v.id !== "string") return false;
-  // A pick is saved together with its result. Typed text only exists before there is one.
-  if (v.id in results !== (v.picked !== undefined)) return false;
+  // A pick is saved together with its result. Typed text only exists before there is one, or when the question came back.
+  if (v.id in results !== (v.picked !== undefined) && !(v.picked === undefined && again.includes(v.id))) return false;
   return (
     (v.picked === undefined || isCount(v.picked)) &&
+    (v.order === undefined || isOrder(v.order)) &&
+    (v.retry === undefined || typeof v.retry === "boolean") &&
     (v.text === undefined || typeof v.text === "string") &&
     (v.revealed === undefined || typeof v.revealed === "boolean")
   );
 }
 
+const isOrder = (v: unknown): v is number[] => Array.isArray(v) && v.every(isCount) && new Set(v).size === v.length;
+
 function isSession(v: unknown): v is Session {
   if (!isObject(v) || !isDay(v.day) || !Array.isArray(v.ids) || !isObject(v.results)) return false;
-  const { ids, results, open } = v;
+  const { ids, results, open, again = [] } = v;
   return (
     ids.length > 0 &&
     new Set(ids).size === ids.length &&
     ids.every((id) => typeof id === "string") &&
     Object.entries(results).every(([id, r]) => ids.includes(id) && typeof r === "boolean") &&
-    (open === undefined || (isOpen(open, results) && ids.includes(open.id)))
+    Array.isArray(again) &&
+    new Set(again).size === again.length &&
+    again.every((id) => typeof id === "string" && results[id] === false) &&
+    (open === undefined || (isOpen(open, results, again) && ids.includes(open.id)))
   );
 }
 
@@ -250,13 +315,13 @@ export function parseProgress(raw: string | null): Progress {
   }
 }
 
-export function recordAnswer(p: Progress, id: string, correct: boolean, day: DayKey, at = Date.now()): Progress {
+export function recordAnswer(p: Progress, id: string, correct: boolean, day: DayKey, at = Date.now(), spot?: number): Progress {
   const prev = p.attempts[id];
   const box = correct ? Math.min((prev?.box ?? -1) + 1, REVIEW_GAPS.length - 1) : 0;
   const gap = correct ? REVIEW_GAPS[box]! : 1;
   return {
     ...p,
-    attempts: { ...p.attempts, [id]: { box, due: addDays(day, gap), lastCorrect: correct, at } },
+    attempts: { ...p.attempts, [id]: { box, due: addDays(day, gap), lastCorrect: correct, at, ...(spot === undefined ? {} : { spot }) } },
   };
 }
 
@@ -264,10 +329,10 @@ export function recordAnswer(p: Progress, id: string, correct: boolean, day: Day
  * Records an answer given outside the daily drill: extra practice or a course. It counts like any other, except that a right
  * answer before its review date leaves the date alone. Otherwise a few rounds on one evening would push a question weeks away.
  */
-export function recordPractice(p: Progress, id: string, correct: boolean, day: DayKey, at = Date.now()): Progress {
+export function recordPractice(p: Progress, id: string, correct: boolean, day: DayKey, at = Date.now(), spot?: number): Progress {
   const prev = p.attempts[id];
-  if (!correct || !prev || prev.due <= day) return recordAnswer(p, id, correct, day, at);
-  return { ...p, attempts: { ...p.attempts, [id]: { ...prev, lastCorrect: true, at } } };
+  if (!correct || !prev || prev.due <= day) return recordAnswer(p, id, correct, day, at, spot);
+  return { ...p, attempts: { ...p.attempts, [id]: { ...prev, lastCorrect: true, at, ...(spot === undefined ? {} : { spot }) } } };
 }
 
 export function completeDay(p: Progress, day: DayKey, correct: number, total: number): Progress {

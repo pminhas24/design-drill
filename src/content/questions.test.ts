@@ -60,6 +60,16 @@ describe("validateQuestions", () => {
     expect(messages).toContain("answer index is out of range");
   });
 
+  it.each(["So the second option goes too far here, as root is limited.", "It is a guess, and the last one is a guess too, so neither helps.", "Option B mixes up two things that are not the same at all.", "Like answer 3, this one only hides the problem for a while.", "The third mixes up no proof and did not happen, which differ."])(
+    "catches an explanation that depends on the order of the choices: %s",
+    (explanation) => expect(validateQuestions([{ ...good, explanation }])[0]?.message).toMatch(/choices are mixed/),
+  );
+
+  it.each(["The first request opens the connection, and the second one reuses it.", "The other three are safe, and the last write wins in both cases.", "Look the name up first, then connect, and keep what you learned for 5 minutes."])(
+    "lets an explanation count things that are not choices: %s",
+    (explanation) => expect(validateQuestions([{ ...good, explanation }])).toEqual([]),
+  );
+
   it("catches an id that does not match the topic", () => {
     const bad = { ...good, id: "storage-1" };
     expect(validateQuestions([bad]).map((p) => p.message)).toContain("id must be <topic>-<number>");

@@ -1,20 +1,22 @@
-import { useMemo, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Inline } from "./Blocks.js";
 import { Mark } from "./Mark.js";
 import { useFocusOnMount } from "./useFocusOnMount.js";
 import { useKeys } from "./useKeys.js";
 import type { ChoiceBody, QuestionBody, ShortBody } from "../content/types.js";
-import { displayChoices, type OpenQuestion } from "../shared/daily.js";
+import { displayChoices, shownChoices, type Attempt, type OpenQuestion, type Picked } from "../shared/daily.js";
 
 type Props = {
   question: QuestionBody;
-  /** Decides the order of the choices: the same text always gives the same order. */
+  /** The day this set of questions was begun. With `last` it decides the order of the choices. */
   day: string;
+  /** The last answer to this question, if it was asked before. */
+  last?: Attempt;
   /** Which question this is, in words. */
   where: string;
   /** Saved state of this question, if the person has picked, typed or revealed anything. */
   open?: OpenQuestion;
-  onAnswer: (id: string, correct: boolean, picked?: number) => void;
+  onAnswer: (id: string, correct: boolean, pick?: Picked) => void;
   onOpen: (open: OpenQuestion | undefined) => void;
   /** Shown above the question, on its color. */
   children?: ReactNode;
@@ -22,7 +24,7 @@ type Props = {
   aside?: ReactNode;
 };
 
-export function QuestionCard({ question, day, where, open, onAnswer, onOpen, children, aside }: Props) {
+export function QuestionCard({ question, day, last, where, open, onAnswer, onOpen, children, aside }: Props) {
   const heading = useFocusOnMount<HTMLHeadingElement>();
   return (
     <section>
@@ -36,7 +38,7 @@ export function QuestionCard({ question, day, where, open, onAnswer, onOpen, chi
       <div className="column body">
         {aside}
         {question.kind === "choice" ? (
-          <Choice question={question} day={day} open={open} onAnswer={onAnswer} onOpen={onOpen} />
+          <Choice question={question} day={day} last={last} open={open} onAnswer={onAnswer} onOpen={onOpen} />
         ) : (
           <Short question={question} open={open} onAnswer={onAnswer} onOpen={onOpen} />
         )}
@@ -48,13 +50,16 @@ export function QuestionCard({ question, day, where, open, onAnswer, onOpen, chi
 function Choice({
   question,
   day,
+  last,
   open,
   onAnswer,
   onOpen,
-}: Pick<Props, "day" | "open" | "onAnswer" | "onOpen"> & { question: ChoiceBody }) {
-  const shown = useMemo(() => displayChoices(question, day), [question, day]);
+}: Pick<Props, "day" | "last" | "open" | "onAnswer" | "onOpen"> & { question: ChoiceBody }) {
+  // Fixed while the question is on screen: answering it changes `last`.
+  const [fresh] = useState(() => displayChoices(question, day, last));
+  const shown = open?.picked === undefined ? fresh : shownChoices(question, day, open.order);
   const picked = open?.picked === undefined ? null : shown.order.indexOf(open.picked);
-  const pick = (i: number) => onAnswer(question.id, i === shown.answer, shown.order[i]);
+  const pick = (i: number) => onAnswer(question.id, i === shown.answer, { picked: shown.order[i]!, order: shown.order, spot: shown.answer });
   const next = () => onOpen(undefined);
 
   useKeys((key) => {

@@ -4,7 +4,7 @@ import { QUESTIONS } from "../content/questions.js";
 import { topicLabel, type Question } from "../content/types.js";
 import { REVIEW, reviewIds } from "../shared/course.js";
 import { mergeProgress } from "../shared/merge.js";
-import { answer, currentStreak, dayKeyOf, sessionFor, setOpen, type DayKey, type OpenQuestion, type Progress } from "../shared/daily.js";
+import { answer, currentStreak, dayKeyOf, sessionFor, setOpen, type DayKey, type OpenQuestion, type Picked, type Progress } from "../shared/daily.js";
 import { loadProgress, onProgressChange, saveProgress } from "./storage.js";
 import { Inline } from "./Blocks.js";
 import { BugButton } from "./BugButton.js";
@@ -67,8 +67,8 @@ export function App() {
     if (!started && !done) setProgress((p) => sessionFor(p, QUESTIONS, today));
   }, [today, started, done]);
 
-  const onAnswer = (id: string, correct: boolean, picked?: number) =>
-    setProgress((p) => answer(p, id, correct, dayKeyOf(new Date()), picked));
+  const onAnswer = (id: string, correct: boolean, pick?: Picked) =>
+    setProgress((p) => answer(p, id, correct, dayKeyOf(new Date()), pick));
   const onOpen = (next: OpenQuestion | undefined) => setProgress((p) => setOpen(p, next));
   const importProgress = (imported: Progress) => {
     const next = sessionFor(mergeProgress(imported, progress), QUESTIONS, today);
@@ -175,6 +175,7 @@ export function App() {
           key={current.id}
           question={current}
           day={session.day}
+          last={progress.attempts[current.id]}
           where={`Question ${questions.indexOf(current) + 1} of ${questions.length}, ${topicLabel(current.topic)}`}
           open={open}
           onAnswer={onAnswer}

@@ -5,7 +5,9 @@ import {
   answer,
   completeDay,
   currentStreak,
+  dayKeyOf,
   displayChoices,
+  shownChoices,
   emptyProgress,
   parseProgress,
   pickPractice,
@@ -123,6 +125,38 @@ describe("sessionFor with a saved open question that does not fit the bank", () 
     const p = sessionFor({ ...emptyProgress(), session }, QUESTIONS, DAY);
     expect(p.session!.open).toBeUndefined();
     expect(p.session!.results).toEqual({ [id]: true });
+  });
+});
+
+describe("a question asked again", () => {
+  const q = { id: "caching-1", choices: ["a", "b", "c", "d"], answer: 0 };
+
+  it("never has the right choice where it was last time, also on the same day, and mixes the others", () => {
+    let p = emptyProgress();
+    const orders = new Set<string>();
+    for (let i = 0; i < 200; i++) {
+      const last = p.attempts[q.id];
+      const shown = displayChoices(q, DAY, last);
+      expect(displayChoices(q, addDays(DAY, 1), last)).toEqual(last ? shown : expect.anything());
+      expect([...shown.order].sort()).toEqual([0, 1, 2, 3]);
+      if (last) expect(shown.answer).not.toBe(last.spot);
+      orders.add(shown.order.join());
+      p = recordPractice(p, q.id, i % 3 > 0, DAY, 1_798_000_000_000 + i * 5000, shown.answer);
+    }
+    expect(orders.size).toBe(24);
+  });
+
+  it("also moves the right choice of a question answered before positions were saved", () => {
+    for (let day = 1; day <= 28; day++) {
+      const at = new Date(2027, 0, day, 12);
+      const before = displayChoices(q, dayKeyOf(at));
+      expect(displayChoices(q, DAY, { box: 0, due: DAY, lastCorrect: true, at: at.getTime() }).answer).not.toBe(before.answer);
+    }
+  });
+
+  it("has the order it was answered in until the person moves on", () => {
+    expect(shownChoices(q, DAY, [3, 1, 0, 2])).toMatchObject({ answer: 2, order: [3, 1, 0, 2] });
+    for (const bad of [undefined, [0, 1], [0, 1, 2, 9]]) expect(shownChoices(q, DAY, bad)).toEqual(displayChoices(q, DAY));
   });
 });
 

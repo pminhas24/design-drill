@@ -252,7 +252,7 @@ export const QUESTIONS: Question[] = [
     ],
     answer: 0,
     explanation:
-      "The second server has never heard of a session created on the first, so it treats the user as logged out. With a shared session store, any server can handle any request, and you can add or remove servers freely.",
+      "The second server has never heard of a session created on the first server, so it treats the user as logged out. With a shared session store, any server can handle any request, and you can add or remove servers freely.",
   },
   {
     id: "load-balancing-6",
@@ -1499,7 +1499,7 @@ export const QUESTIONS: Question[] = [
     ],
     answer: 0,
     explanation:
-      "A tries B up to 3 times, and for each of those B tries C up to 3 times, so 3 times 3 is 9. Retries multiply through the layers just when the bottom one is weakest. Retrying at only one layer, or setting a retry budget, keeps this in check.",
+      "A tries B up to 3 times, and for each of those B tries C up to 3 times, so 3 times 3 is 9. Retries multiply through the layers just when service C is weakest. Retrying at only one layer, or setting a retry budget, keeps this in check.",
   },
   {
     id: "reliability-9",
