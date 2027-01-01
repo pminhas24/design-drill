@@ -2,7 +2,7 @@
 // Load it with <script src> or as a module. It always sets globalThis.PublikReport.
 (() => {
   'use strict'
-  const APP_SLUG = "" // Write the slug of the publik listing here, in double quotes. The publik scan reads this line.
+  const APP_SLUG = "design-drill" // The slug of the publik listing. The publik scan reads this line.
   const REPORT_URL = 'https://publikhq.com/api/report'
   const LEAST = 10, MOST = 4000, PICTURES = 3
   const WORDS = {

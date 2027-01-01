@@ -14,7 +14,7 @@ Early MVP, built in small pull requests:
 2. Original question bank and a validator
 3. Daily quiz flow with streaks and spaced review of missed questions
 4. Sign in with publik (**built, switched off** until the app is listed, then **required**; tested only against a fake publik so far)
-5. Free deploy on Render and Neon ([steps](docs/DEPLOY.md)) and the publik listing ([draft](docs/LISTING.md), not submitted)
+5. Free deploy on Render and Neon ([steps](docs/DEPLOY.md)) and the publik listing ([text and status](docs/LISTING.md), submitted)
 6. AI explanations and short-answer feedback through the publik API
 
 ## Using it
