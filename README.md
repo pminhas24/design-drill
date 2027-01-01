@@ -22,8 +22,10 @@ Early MVP, live at https://design-drill.onrender.com and built in small pull req
 
 - **Drill** is five system design questions a day. It keeps your streak. When it is done, **Keep practicing** gives you as many more
   as you like, from all topics or one you pick. Extra practice counts toward your results and reviews, not your streak.
-- **Courses** has whole subjects, starting with Cyber Security. A course has units, a unit has short lessons and a quiz. Everything is
-  open from the start, and **Continue** takes you to what is next. Questions you miss come back in the course's review.
+- **Courses** has whole subjects. A course has units, a unit has short lessons and a quiz. Everything is open from the start, and
+  **Continue** takes you to what is next. Questions you miss come back in the course's review.
+- The **Cyber Security** course goes from the basics to an advanced level in 10 units and 51 lessons. It ends with a final test and a
+  capstone, where you find the weaknesses in a realistic system and choose the fixes. Each lesson links its sources.
 - Add the site to your phone's home screen to open it like an app.
 - Answer with the mouse, by touch or from the keyboard: 1-4 to pick, Enter for next, Ctrl+Enter to check a short answer.
 - **Progress** shows results by topic, past days and what is due for review.
@@ -32,7 +34,7 @@ Early MVP, live at https://design-drill.onrender.com and built in small pull req
   and delete all of it under **Progress**.
 - **Report a Bug**, at the top right, sends publik what its page shows, and only when you press **Send Report**.
 
-- The site opens with **Sign in with publik**, and the drill opens after you sign in. publik asks this of every listed app.
+- The site opens with **Sign in with publik**, and the drill and courses open after you sign in. publik asks this of every listed app.
   What you did on a device before signing in is added to your account. Signing out leaves a copy in the browser.
 
 ### What publik is told

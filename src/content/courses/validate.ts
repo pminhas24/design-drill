@@ -1,3 +1,4 @@
+import { problemsInMarks } from "../marks.js";
 import { validateBodies, type Problem } from "../validate.js";
 import { itemsOf, LEVELS, type Block, type Course, type CourseInfo } from "./types.js";
 
@@ -56,8 +57,7 @@ function problemsIn(block: Block): string[] {
   if (block.startsWith("```")) return /^```\n[\s\S]+\n```$/.test(block) ? [] : ["code sample must start and end with ``` on lines of their own"];
   const out: string[] = [];
   if (block.trim() === "" || block !== block.trim()) out.push("empty block, or spaces around it");
-  if (block.split("`").length % 2 === 0) out.push("unclosed `");
-  if (block.split("**").length % 2 === 0) out.push("unclosed **");
+  for (const line of block.split("\n")) out.push(...problemsInMarks(line.replace(/^- /, "")));
   const mark = ["- ", "1. "].find((m) => block.startsWith(m));
   if (mark && !block.split("\n").every((line) => (mark === "- " ? line.startsWith("- ") : /^\d+\. /.test(line)))) out.push("every line of a list needs its mark");
   if (!mark && block.includes("\n")) out.push("line break outside a list");

@@ -8,7 +8,7 @@ export type Source = { title: string; url: string };
 /**
  * One block of a lesson's text. Its first characters say what it is:
  * "## " a heading, "- " a list (one line per item), "1. " numbered steps, "> " a note to remember,
- * "```" a code sample, anything else a paragraph. `code` and **bold** work in all but code samples.
+ * "```" a code sample, anything else a paragraph. `code`, **bold** and *emphasis* work in all but code samples, and in questions.
  */
 export type Block = string;
 

@@ -6,6 +6,7 @@ import { REVIEW, reviewIds } from "../shared/course.js";
 import { mergeProgress } from "../shared/merge.js";
 import { answer, currentStreak, dayKeyOf, sessionFor, setOpen, type DayKey, type OpenQuestion, type Progress } from "../shared/daily.js";
 import { loadProgress, onProgressChange, saveProgress } from "./storage.js";
+import { Inline } from "./Blocks.js";
 import { BugButton } from "./BugButton.js";
 import { AccountPanel } from "./AccountPanel.js";
 import { useAccount } from "./useAccount.js";
@@ -271,7 +272,7 @@ function Summary({ progress, questions, today, onStartToday, go }: SummaryProps)
                   <span className="tile">{questions.indexOf(q) + 1}</span>
                   <div>
                     <p className="muted">{topicLabel(q.topic)}</p>
-                    <p>{q.prompt}</p>
+                    <p><Inline text={q.prompt} /></p>
                   </div>
                 </li>
               ))}

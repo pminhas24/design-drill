@@ -1,4 +1,5 @@
 import type { Block } from "../content/courses/types.js";
+import { MARKS } from "../content/marks.js";
 
 /** A lesson's text. The format is described at `Block`. */
 export function Blocks({ blocks }: { blocks: Block[] }) {
@@ -21,16 +22,20 @@ function BlockView({ block }: { block: Block }) {
     );
   }
   if (block.startsWith("## ")) return <h3>{block.slice(3)}</h3>;
-  if (block.startsWith("> ")) return <p className="note">{inline(block.slice(2))}</p>;
+  if (block.startsWith("> ")) return <p className="note"><Inline text={block.slice(2)} /></p>;
   if (block.startsWith("- ")) return <ul>{items(block)}</ul>;
   if (block.startsWith("1. ")) return <ol>{items(block)}</ol>;
-  return <p>{inline(block)}</p>;
+  return <p><Inline text={block} /></p>;
 }
 
-const items = (block: string) => block.split("\n").map((line, i) => <li key={i}>{inline(line.replace(/^(- |\d+\. )/, ""))}</li>);
+const items = (block: string) => block.split("\n").map((line, i) => <li key={i}><Inline text={line.replace(/^(- |\d+\. )/, "")} /></li>);
 
-/** `code` and **bold**. */
-const inline = (text: string) =>
-  text.split(/(`[^`]+`|\*\*[^*]+\*\*)/).map((part, i) =>
-    part.startsWith("`") ? <code key={i}>{part.slice(1, -1)}</code> : part.startsWith("**") ? <strong key={i}>{part.slice(2, -2)}</strong> : part,
-  );
+/** Text with `code`, **bold** and *emphasis*, as used in lessons and questions. */
+export function Inline({ text }: { text: string }) {
+  return text.split(MARKS).map((part, i) => {
+    if (i % 2 === 0) return part;
+    if (part.startsWith("`")) return <code key={i}>{part.slice(1, -1)}</code>;
+    if (part.startsWith("**")) return <strong key={i}>{part.slice(2, -2)}</strong>;
+    return <em key={i}>{part.slice(1, -1)}</em>;
+  });
+}

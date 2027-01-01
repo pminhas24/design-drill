@@ -8,7 +8,7 @@ From publik's guides for [listing](https://publikhq.com/skills/publish.md), [set
 ## Sign-in is required
 
 Every app on publik opens with Sign in with publik, and publik confirmed that it must come before the daily drill. The live site
-runs with `PUBLIK_SIGN_IN=required`: the first screen is the sign-in, and the drill opens only after it.
+runs with `PUBLIK_SIGN_IN=required`: the first screen is the sign-in, and the drill and courses open only after it.
 
 ## The bug button
 
@@ -24,7 +24,7 @@ and keeps the text.
 | Field | Value |
 |---|---|
 | `name` (18 characters at most) | Design Drill |
-| `summary` (80 at most) | Five system design questions a day, with short, plain explanations. |
+| `summary` (80 at most) | Learn cyber security from the basics up, and drill system design every day. |
 | `category` | Study. The choices are AI, Productivity, Creative, Health, Study and Lifestyle. |
 | `alternativeTo` | Leave empty. If you name a paid app, publik also needs its square logo. |
 | `license` | MIT |
@@ -36,21 +36,22 @@ and keeps the text.
 
 <!-- about:start -->
 ```text
-Design Drill helps you prepare for system design interviews a few minutes at a time. Each day it gives you five questions. After each one you see the answer and a short explanation in plain language.
+Design Drill is a place to learn a tech subject properly and keep it fresh with daily practice. Lessons are short and in plain language, and questions with explanations follow right after.
 
 ## What you can do
-- Answer five questions a day, by multiple choice or in your own words
-- Practice 12 topics, such as caching, databases, messaging and reliability
+- Take the Cyber Security course, from the basics to an advanced level: 10 units, 51 lessons and 262 questions
+- Finish with a final test and a capstone, where you find the weaknesses in a realistic system and choose the fixes
+- Answer the daily drill, five system design questions that keep your streak
+- Keep practicing for as long as you like, on any of 12 topics
 - See questions you missed again, spaced out over days
-- Follow your streak, your past days and your results for each topic
-- Export your progress to a file and move it to another device
+- Learn on your phone and your laptop with the same progress
 
 ## How to set it up
-1. Press the button on this page to open Design Drill in your browser. There is nothing to install.
-2. Press Sign in with publik and sign in. You need a publik account, and the drill opens after you sign in.
-3. Press Start today's drill.
+1. Press the button on this page to open Design Drill in your browser. There is nothing to install, but you can add it to your home screen.
+2. Press Sign in with publik and sign in. You need a publik account.
+3. Press Start today's drill, or open Courses.
 
-The first visit after a quiet time can take about a minute to load. Your answers and progress stay in your browser. A bug report sends only what its page shows you.
+The first visit after a quiet time can take about a minute to load. Your progress is saved in your browser and to your account on Design Drill's server. You can export or delete it on the Progress screen. What you type in short answers stays in your browser. A bug report sends only what its page shows you.
 ```
 <!-- about:end -->
 
