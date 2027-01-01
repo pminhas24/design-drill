@@ -2,10 +2,10 @@ import type { ReactNode } from "react";
 import { Inline } from "./Blocks.js";
 import { useFocusOnMount } from "./useFocusOnMount.js";
 
-type Props = { title: string; explanation: string; onNext: () => void; children?: ReactNode };
+type Props = { title: string; explanation: string; onNext: () => void; children?: ReactNode; /** Shown after the way on. */ help?: ReactNode };
 
 /** Whether an answer was right, why, and the way on. */
-export function Feedback({ title, explanation, onNext, children }: Props) {
+export function Feedback({ title, explanation, onNext, children, help }: Props) {
   const button = useFocusOnMount<HTMLButtonElement>();
   return (
     <div className="feedback">
@@ -19,6 +19,7 @@ export function Feedback({ title, explanation, onNext, children }: Props) {
         Next
         <span className="hint" aria-hidden="true">Enter</span>
       </button>
+      {help}
     </div>
   );
 }

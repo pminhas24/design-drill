@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { AiSetting } from "./AiHelp.js";
 import { WHAT } from "./HomeScreen.js";
 import type { Account, Notice } from "./useAccount.js";
 
@@ -41,6 +42,7 @@ export function AccountPanel({ account }: { account: Account }) {
           Sign in with publik
         </button>
       )}
+      {signedIn && <AiSetting />}
       {usage !== null && (
         <>
           <label className="check">
@@ -48,8 +50,8 @@ export function AccountPanel({ account }: { account: Account }) {
             Share usage counts with publik
           </label>
           <p className="muted">
-            While you are signed in, Design Drill tells publik that you opened the app and that it is still open. It never
-            sends publik your questions, answers or results.
+            While you are signed in, Design Drill tells publik that you opened the app and that it is still open. These
+            counts never include your questions, answers or results.
           </p>
         </>
       )}
