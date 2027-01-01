@@ -5,10 +5,13 @@ import { text } from "./03-text.js";
 import { pipes } from "./04-pipes.js";
 import { permissions } from "./05-permissions.js";
 import { services } from "./06-services.js";
+import { network } from "./07-network.js";
+import { scripts } from "./08-scripts.js";
+import { disks } from "./09-disks.js";
 
 export const linux: Course = {
   id: "linux",
   title: "Linux and the Command Line",
-  units: [start, files, text, pipes, permissions, services],
+  units: [start, files, text, pipes, permissions, services, network, scripts, disks],
   finals: [],
 };
