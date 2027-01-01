@@ -7,8 +7,8 @@ From publik's guides for [listing](https://publikhq.com/skills/publish.md), [set
 
 ## Sign-in is required
 
-Every app on publik opens with Sign in with publik, and publik confirmed that it must come before the daily drill. Once the app is
-listed, the live site runs with `PUBLIK_SIGN_IN=required`: the first screen is the sign-in, and the drill opens only after it.
+Every app on publik opens with Sign in with publik, and publik confirmed that it must come before the daily drill. The live site
+runs with `PUBLIK_SIGN_IN=required`: the first screen is the sign-in, and the drill opens only after it.
 
 ## The bug button
 
@@ -65,7 +65,8 @@ The first visit after a quiet time can take about a minute to load. Your answers
 - [x] A publik account, and your approval in the browser during the listing
 - [x] Your yes to the final checklist. publik fills in a draft from the repository, so compare it with this file.
 - [x] The slug in `APP_SLUG` in both `src/server/publik.ts` and `src/client/publik-report.js`, where publik's scan looks for it
-- [ ] The app token, and sign-in switched on (DEPLOY.md, part 4)
+- [x] The app token, and sign-in switched on (DEPLOY.md, part 4)
+- [ ] publik clears the listing. It was held for the sign-in, before the slug was in the code.
 - [ ] The checks against the real publik listed in [pull request #6](https://github.com/pminhas24/design-drill/pull/6)
 
 To change the text, open the publik dashboard, then the app > **Listing** > **Edit listing**.
