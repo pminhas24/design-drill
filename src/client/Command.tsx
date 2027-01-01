@@ -58,8 +58,8 @@ export function Command({ question, open, onAnswer, onOpen }: Pick<Props, "open"
         </p>
         <Feedback title={correct ? "Correct" : "Not quite"} explanation={question.explanation} onNext={next}>
           {hint && <p><Inline text={hint} /></p>}
-          {text.trim() !== shown && <Sample label={correct ? "Another way to write it" : "This works"} text={shown} />}
-          {question.output ? <Sample label="Sample output" text={question.output} /> : <p className="muted">It prints nothing when it works.</p>}
+          {text.trim() !== shown && <Sample label={correct ? "Another way to write it" : "This works"} text={shown} wrap />}
+          {question.output ? <Sample label="Sample output" text={question.output} /> : <div className="sample"><p className="muted">It prints nothing when it works.</p></div>}
         </Feedback>
       </>
     );
@@ -107,9 +107,9 @@ export function Command({ question, open, onAnswer, onOpen }: Pick<Props, "open"
   );
 }
 
-function Sample({ label, text }: { label: string; text: string }) {
+function Sample({ label, text, wrap }: { label: string; text: string; wrap?: boolean }) {
   return (
-    <div className="sample">
+    <div className={wrap ? "sample wrap" : "sample"}>
       <p className="muted">{label}</p>
       <pre tabIndex={0}>
         <code>{text}</code>

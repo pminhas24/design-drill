@@ -2,10 +2,13 @@ import type { Course } from "../types.js";
 import { start } from "./01-start.js";
 import { files } from "./02-files.js";
 import { text } from "./03-text.js";
+import { pipes } from "./04-pipes.js";
+import { permissions } from "./05-permissions.js";
+import { services } from "./06-services.js";
 
 export const linux: Course = {
   id: "linux",
   title: "Linux and the Command Line",
-  units: [start, files, text],
+  units: [start, files, text, pipes, permissions, services],
   finals: [],
 };

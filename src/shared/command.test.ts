@@ -77,6 +77,13 @@ describe("commands that differ", () => {
     ["cmd 2>&1 >f", "cmd >f 2>&1"],
   ])("%s is not %s", (typed, accepted) => expect(ok(typed, accepted)).toBe(false));
 
+  it("reads awk and sed programs like the tools do", () => {
+    expect(checkCommand("awk -F, '{ print $2 }' a.csv", ["awk -F , '{print $2}' a.csv"]).correct).toBe(true);
+    expect(checkCommand("awk '{print $2}' a.csv", ["awk '{print $1}' a.csv"]).correct).toBe(false);
+    expect(checkCommand("sed -e 's/a/b/' f", ["sed 's/a/b/' f"]).correct).toBe(true);
+    expect(checkCommand("sed -n -e 1,3p f", ["sed -n 1,3p f"]).correct).toBe(true);
+  });
+
   it("takes ~/ and the folder one is in as the same only at home", () => {
     expect(checkCommand("cat ~/notes.txt > /home/noor/b.txt", ["cat notes.txt > b.txt"], true).correct).toBe(true);
     expect(checkCommand("cat notes.txt", ["cat ~/notes.txt"], true).correct).toBe(true);
