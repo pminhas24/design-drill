@@ -17,9 +17,9 @@ export const COURSES: CourseInfo[] = [
     title: "System Design",
     summary: "How websites and apps are built so that they stay fast and keep working as they grow. It starts from zero, and new units are being added.",
     levels: "Beginner to intermediate",
-    units: 4,
-    items: 24,
-    questions: 92,
+    units: 7,
+    items: 44,
+    questions: 167,
     load: () => import("./system-design/index.js").then((m) => m.systemDesign),
   },
 ];

@@ -18,7 +18,7 @@ export const scale: Unit = {
         "One good server can often handle that. Now you know that your first problem is not the number of web servers.",
         "## Times worth knowing",
         "These are orders of magnitude, not promises:",
-        "```\nread from memory     0.0001 ms\nread from an SSD     0.1 ms\ntrip in a data center   0.5 ms\nread from a hard disk  10 ms\ntrip Europe - US      100 ms\n```",
+        "```\nread from memory      0.0001 ms\nread from an SSD      0.1    ms\ntrip in a data center 0.5    ms\nread from a hard disk 10     ms\ntrip Europe - US      100    ms\n```",
         "An **SSD** is a disk without moving parts. Look at the gaps: memory is about a thousand times faster than an SSD, and a trip across an ocean costs as much as a thousand SSD reads. Much of system design is moving work up this list.",
         "## Say your assumptions",
         "Write down what you guessed. If somebody knows better (\"it is 200 requests per user\"), you change one number and go on.",
