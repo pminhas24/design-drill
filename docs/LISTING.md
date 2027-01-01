@@ -24,7 +24,7 @@ and keeps the text.
 | Field | Value |
 |---|---|
 | `name` (18 characters at most) | Design Drill |
-| `summary` (80 at most) | Learn cyber security from the basics up, and drill system design every day. |
+| `summary` (80 at most) | Learn cyber security and system design from the basics up, with a daily drill. |
 | `category` | Study. The choices are AI, Productivity, Creative, Health, Study and Lifestyle. |
 | `alternativeTo` | Leave empty. If you name a paid app, publik also needs its square logo. |
 | `license` | MIT |
@@ -39,8 +39,9 @@ and keeps the text.
 Design Drill is a place to learn a tech subject properly and keep it fresh with daily practice. Lessons are short and in plain language, and questions with explanations follow right after.
 
 ## What you can do
-- Take the Cyber Security course, from the basics to an advanced level: 10 units, 51 lessons and 262 questions
-- Finish with a final test and a capstone, where you find the weaknesses in a realistic system and choose the fixes
+- Take the Cyber Security course, from the basics to an advanced level: 51 lessons and 262 questions
+- Take the System Design course, from opening a website to designing a chat app: 52 lessons and 270 questions
+- Finish each with a final test and a capstone, where you find and fix the weak points of a realistic system
 - Answer the daily drill, five system design questions that keep your streak
 - Keep practicing for as long as you like, on any of 12 topics
 - See questions you missed again, spaced out over days
@@ -69,5 +70,8 @@ The first visit after a quiet time can take about a minute to load. Your progres
 - [x] The app token, and sign-in switched on (DEPLOY.md, part 4)
 - [ ] publik clears the listing. It was held for the sign-in, before the slug was in the code.
 - [ ] The checks against the real publik listed in [pull request #6](https://github.com/pminhas24/design-drill/pull/6)
+
+The text above was updated on January 1, 2027, when the System Design course was finished. The listing on publik still has the earlier
+text, without that course.
 
 To change the text, open the publik dashboard, then the app > **Listing** > **Edit listing**.

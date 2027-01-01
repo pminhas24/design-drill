@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { cyberSecurity } from "../content/courses/cyber-security/index.js";
+import { systemDesign } from "../content/courses/system-design/index.js";
 import { itemsOf } from "../content/courses/types.js";
 import { QUESTIONS } from "../content/questions.js";
 import type { QuestionBody } from "../content/types.js";
@@ -223,6 +224,24 @@ describe("courses", () => {
     expect(Object.keys(courses)).toEqual(["cyber-security"]);
     click("Drill");
     expect(screen.getByText(/answered 1 of 5/)).toBeTruthy();
+  });
+
+  it("keeps a drill question that a course asks too apart from the drill's own result", async () => {
+    const id = "system-design/start-2/1";
+    const shared = itemsOf(systemDesign).flatMap((i) => i.questions).find((q) => q.id === id)!;
+    const drill = QUESTIONS.find((q) => q.prompt === shared.prompt)!;
+    const result = { box: 2, due: "2027-01-12", lastCorrect: true };
+    seed({ ...old({}), attempts: { [drill.id]: result } });
+    render(<App />);
+    click("Courses");
+    click("Start System Design");
+    await waitFor(() => expect(heading()).toBe("System Design"));
+    openLesson("Names and addresses");
+    click("Answer 3 questions");
+    expect(heading()).toBe(shared.prompt);
+    fireEvent.click(screen.getByText(shared.kind === "choice" ? shared.choices[1]! : ""));
+    expect(saved().attempts[id]).toMatchObject({ lastCorrect: false });
+    expect(saved().attempts[drill.id]).toEqual(result);
   });
 
   it("starts from nothing when there is no saved progress", () => {
