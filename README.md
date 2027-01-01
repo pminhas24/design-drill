@@ -44,6 +44,10 @@ Early MVP, live at https://design-drill.onrender.com and built in small pull req
   and repair step by step. The [outline](docs/LINUX.md) lists everything.
 - The **glossary**, under **Courses**, explains the terms of all courses in plain words. Search it, and go to the lesson behind a term.
 - Add the site to your phone's home screen to open it like an app.
+- After the first visit the app opens at once, and works without a connection: the drill, the glossary, and every course you have opened
+  in that browser. Your answers are saved to your account when the connection is back. Signing in, AI help and bug reports need a connection.
+- A new version is fetched in the background and starts the next time you open the app, or when you press **Start it now** at the bottom
+  of the page. Your progress and the question on screen stay.
 - Answer with the mouse, by touch or from the keyboard: 1-4 to pick, Enter for next, Ctrl+Enter to check a short answer.
 - **Explain it another way**, after any question, and **Get feedback**, on a written answer, ask an AI. Nothing is sent until you press
   the button, and the text beside it says what goes where. AI can be wrong. It never changes your score, your reviews or your streak,
@@ -88,6 +92,11 @@ and your publik key, so publik counts you once. These counts never include quest
   a short answer, unless you press **Get feedback**.
 - **Progress** > **Delete my progress** deletes this progress from the server and the browser, and from your other devices when they next
   open the app. The server keeps only your ID and the number of deletes, which is how your other devices know.
+
+### What the browser keeps
+
+Your progress, the app's own files (`src/offline/sw.js`), and who signed in last. So someone who was signed in gets in without a
+connection, and the server decides as soon as it answers. Nobody gets in without a connection after signing out, or in a new browser.
 
 ## Run it locally
 

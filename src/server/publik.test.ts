@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import request from "supertest";
@@ -325,6 +325,20 @@ describe("settings", () => {
 
   it("refuses to start when sign-in is required but not set up", () => {
     expect(() => load({ PUBLIK_SIGN_IN: "required" })).toThrow(/PUBLIK_APP_TOKEN/);
+  });
+
+  it("never answers a missing file of the app with the page, and tells the service worker about a required sign-in", async () => {
+    writeFileSync(path.join(dir, "index.html"), "<html><head></head></html>");
+    writeFileSync(path.join(dir, "sw.js"), 'const SIGN_IN = "optional";');
+    mkdirSync(path.join(dir, "assets"));
+    writeFileSync(path.join(dir, "assets", "index-11111111.js"), "1");
+    const app = server({ required: true }, dir);
+    expect((await request(app).get("/assets/index-22222222.js")).status).toBe(404);
+    expect((await request(app).get("/assets/index-11111111.js")).headers["cache-control"]).toContain("immutable");
+    const worker = await request(app).get("/sw.js");
+    expect(worker.text).toBe('const SIGN_IN = "required";');
+    expect(worker.headers["cache-control"]).toBe("no-cache");
+    expect((await request(server({}, dir)).get("/sw.js")).text).toBe('const SIGN_IN = "optional";');
   });
 
   it("marks the page only when sign-in is required", async () => {

@@ -112,6 +112,27 @@ describe("saving to the account", () => {
     expect(idsIn(account.progress)).toEqual(["caching-1"]);
   });
 
+  it("saves as soon as the connection is back, and keeps trying by itself until then", async () => {
+    vi.useRealTimers();
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    account.down = true;
+    let tries = 0;
+    const server = globalThis.fetch;
+    vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => (url.startsWith("/api/progress") && tries++, server(url, init)));
+    seed(withAnswers("caching-1"));
+    render(<App />);
+    await act(() => vi.advanceTimersByTimeAsync(50));
+    expect(tries).toBe(1);
+    await act(() => vi.advanceTimersByTimeAsync(61_000));
+    await act(() => vi.advanceTimersByTimeAsync(61_000));
+    await act(() => vi.advanceTimersByTimeAsync(61_000));
+    expect(tries).toBe(4);
+    account.down = false;
+    await act(async () => void window.dispatchEvent(new Event("online")));
+    await act(() => vi.advanceTimersByTimeAsync(50));
+    expect(idsIn(account.progress)).toEqual(["caching-1"]);
+  });
+
   it("keeps a question that is on screen when the account's answer arrives", async () => {
     seed({ ...emptyProgress(), session: { day: DAY, ids: IDS, results: {} } });
     account.progress = { ...withAnswers("storage-2"), session: { day: DAY, ids: [...IDS].reverse(), results: {} } };

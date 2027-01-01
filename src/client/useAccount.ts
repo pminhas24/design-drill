@@ -5,6 +5,7 @@ import { loadPublik } from "./publikFrame.js";
 
 const CHECK_EVERY_MS = 10 * 60_000;
 const USAGE_KEY = "design-drill:usage";
+const STATUS_KEY = "design-drill:signed-in";
 const UNREACHABLE = "publik is not reachable. Check your connection.";
 
 const TOO_MANY = "Too many sign-in attempts from your network. Wait 15 minutes, then try again.";
@@ -16,7 +17,8 @@ export type Account = ReturnType<typeof useAccount>;
 export function useAccount() {
   // The server marks the page when sign-in is required, so the drill does not flash up first.
   const [marked] = useState(isMarkedRequired);
-  const [status, setStatus] = useState<AccountStatus | null>(null);
+  // Someone who was signed in at the last visit goes straight on. The server is asked meanwhile, and decides.
+  const [status, setStatus] = useState<AccountStatus | null>(loadStatus);
   const [failed, setFailed] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [busy, setBusy] = useState(false);
@@ -43,15 +45,21 @@ export function useAccount() {
   }, []);
 
   useEffect(() => {
+    if (status) saveStatus(status);
+  }, [status]);
+
+  useEffect(() => {
     const whenVisible = () => {
       if (document.visibilityState === "visible") void refresh();
     };
     void refresh();
     const timer = setInterval(whenVisible, CHECK_EVERY_MS);
     document.addEventListener("visibilitychange", whenVisible);
+    window.addEventListener("online", whenVisible);
     return () => {
       clearInterval(timer);
       document.removeEventListener("visibilitychange", whenVisible);
+      window.removeEventListener("online", whenVisible);
     };
   }, [refresh]);
 
@@ -152,6 +160,33 @@ async function call<T>(action: string, body?: object): Promise<T> {
   // 429 comes with an answer of its own.
   if (!res.ok && res.status !== 429) throw new Error(`${action}: ${res.status}`);
   return (await res.json()) as T;
+}
+
+/** The last answer about a signed-in person, for the time until the server answers, or while there is no connection. */
+function loadStatus(): AccountStatus | null {
+  try {
+    const v = JSON.parse(localStorage.getItem(STATUS_KEY) ?? "null") as Partial<Extract<AccountStatus, { enabled: true }>> | null;
+    if (v?.enabled !== true || v.state !== "signed_in") return null;
+    return {
+      enabled: true,
+      required: v.required === true,
+      state: "signed_in",
+      handle: typeof v.handle === "string" ? v.handle : null,
+      usage: typeof v.usage === "boolean" ? v.usage : null,
+      sync: v.sync === true,
+    };
+  } catch {
+    return null;
+  }
+}
+
+function saveStatus(status: AccountStatus): void {
+  try {
+    if (status.enabled && status.state === "signed_in") localStorage.setItem(STATUS_KEY, JSON.stringify(status));
+    else localStorage.removeItem(STATUS_KEY);
+  } catch {
+    // Storage is blocked. The server is asked at every visit.
+  }
 }
 
 function loadUsage(): boolean {

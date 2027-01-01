@@ -1,10 +1,12 @@
 import { useEffect, useRef } from "react";
 import { AiSetting } from "./AiHelp.js";
 import { WHAT } from "./HomeScreen.js";
+import { useUpdate } from "./offline.js";
 import type { Account, Notice } from "./useAccount.js";
 
 export function AccountPanel({ account }: { account: Account }) {
   const { status, required, signedIn, busy, notice, usage } = account;
+  const update = useUpdate();
   if (!status) {
     if (!required) return null;
     return (
@@ -43,6 +45,12 @@ export function AccountPanel({ account }: { account: Account }) {
         </button>
       )}
       {signedIn && <AiSetting />}
+      {update && (
+        <div>
+          <p>A new version of Design Drill is ready. It starts the next time you open the app.</p>
+          <button onClick={update}>Start it now</button>
+        </div>
+      )}
       {usage !== null && (
         <>
           <label className="check">
