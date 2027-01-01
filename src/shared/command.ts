@@ -294,6 +294,9 @@ function simple(words: string[]): Simple {
     for (const [i, o] of options.entries()) options[i] = o.replace(/^(u=.*)\.service$/, "$1");
   }
   if (name === "chmod") clean = clean.map((w, i) => (i === 0 ? w.replace(/^0(?=[0-7]{3}$)/, "") : w));
+  // A single "sed -e program" is the same as "sed program", and spaces around the signs of an awk program change nothing.
+  if (name === "sed" && options.filter((o) => o.startsWith("e=")).length === 1) clean.unshift(options.splice(options.findIndex((o) => o.startsWith("e=")), 1)[0]!.slice(2));
+  if (name === "awk" && clean[0] && !clean[0].includes('"')) clean[0] = clean[0].trim().replace(/\s*([{},;]|==|>|<)\s*/g, "$1");
   if (name === "echo") clean = clean.length > 0 ? [clean.join(" ")] : [];
   if (name === "find") {
     clean = findInOrder(clean);
