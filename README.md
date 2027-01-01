@@ -8,12 +8,12 @@ Design Drill is built to be listed on [publik](https://publikhq.com), and it is 
 
 ## Status
 
-Early MVP, built in small pull requests:
+Early MVP, live at https://design-drill.onrender.com and built in small pull requests:
 
 1. Project skeleton: Express server, React client, tests, CI
 2. Original question bank and a validator
 3. Daily quiz flow with streaks and spaced review of missed questions
-4. Sign in with publik (**built, switched off** until the app is listed, then **required**; tested only against a fake publik so far)
+4. Sign in with publik (**required** on the live site)
 5. Free deploy on Render and Neon ([steps](docs/DEPLOY.md)) and the publik listing ([text and status](docs/LISTING.md), submitted)
 6. AI explanations and short-answer feedback through the publik API
 
@@ -24,8 +24,8 @@ Early MVP, built in small pull requests:
 - Progress is saved only in your browser. Export it to a file to keep a copy or move it to another device.
 - **Report a Bug**, at the top right, sends publik what its page shows, and only when you press **Send Report**.
 
-- Once Design Drill is listed on publik, its site opens with **Sign in with publik**, and the drill opens after you sign in.
-  publik asks this of every listed app. Until then there is no sign-in. Signing in or out does not move your progress.
+- The site opens with **Sign in with publik**, and the drill opens after you sign in. publik asks this of every listed app.
+  Signing in or out does not move your progress.
 
 ### What publik is told
 
