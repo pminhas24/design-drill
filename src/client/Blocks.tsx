@@ -30,11 +30,15 @@ function BlockView({ block }: { block: Block }) {
 
 const items = (block: string) => block.split("\n").map((line, i) => <li key={i}><Inline text={line.replace(/^(- |\d+\. )/, "")} /></li>);
 
+/** Keeps short words of a command, such as "-q", from being broken at their dash at the end of a line. */
+const whole = (code: string) =>
+  code.split(/(\s+)/).map((word, i) => (word.includes("-") && word.length <= 24 ? <span key={i} className="whole">{word}</span> : word));
+
 /** Text with `code`, **bold** and *emphasis*, as used in lessons and questions. */
 export function Inline({ text }: { text: string }) {
   return text.split(MARKS).map((part, i) => {
     if (i % 2 === 0) return part;
-    if (part.startsWith("`")) return <code key={i}>{part.slice(1, -1)}</code>;
+    if (part.startsWith("`")) return <code key={i}>{whole(part.slice(1, -1))}</code>;
     if (part.startsWith("**")) return <strong key={i}>{part.slice(2, -2)}</strong>;
     return <em key={i}>{part.slice(1, -1)}</em>;
   });

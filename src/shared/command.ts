@@ -50,6 +50,8 @@ const SPECS: Record<string, Spec> = {
     },
     same: { y: "i" },
   },
+  zgrep: { value: "emABC", long: { "ignore-case": "i", count: "c", "line-number": "n", "invert-match": "v" } },
+  truncate: { value: "s", long: { size: "s" } },
   sed: { value: "ef", long: { quiet: "n", silent: "n", expression: "e", "regexp-extended": "E" }, same: { r: "E" }, noPaths: true },
   awk: { value: "Fvf", long: { "field-separator": "F", assign: "v" }, noPaths: true },
   tee: { long: { append: "a" } },
