@@ -8,7 +8,7 @@ import { App } from "./App.js";
 const PROGRESS = "design-drill:progress:v1";
 const NAME = "Sign in with publik";
 type On = Extract<AccountStatus, { enabled: true }>;
-const out: On = { enabled: true, required: false, state: "signed_out", handle: null, usage: true };
+const out: On = { enabled: true, required: false, state: "signed_out", handle: null, usage: true, sync: false };
 const signedIn: On = { ...out, state: "signed_in", handle: "sam" };
 const start: SignInStart = {
   state: "sign_in",

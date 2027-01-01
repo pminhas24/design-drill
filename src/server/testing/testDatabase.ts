@@ -40,7 +40,8 @@ export async function startTestDatabase() {
     up,
     down,
     rows: async () => (await db.query<{ id: string; session: Record<string, unknown> }>("select id, session from publik_sessions")).rows,
-    clear: () => db.exec("drop table if exists publik_sessions"),
+    progress: async () => (await db.query<{ person: string; epoch: number; progress: string | null }>("select person, epoch, progress from progress")).rows,
+    clear: () => db.exec("drop table if exists publik_sessions; drop table if exists progress"),
   };
 }
 

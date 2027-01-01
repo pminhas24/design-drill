@@ -105,20 +105,22 @@ describe("export and import", () => {
     expect(importProgress(text, DAY)).toEqual({ ok: true, progress: base });
   });
 
-  it("asks before replacing progress, and can be cancelled", async () => {
+  it("asks before adding a file's progress, loses nothing, and can be cancelled", async () => {
     seed();
     render(<App />);
     click("Progress");
     const other = { ...base, streak: { count: 9, lastDay: DAY }, history: { [DAY]: { correct: 5, total: 5 } } };
     await chooseFile(exportProgress(other));
     expect(saved().streak.count).toBe(1);
-    expect(document.activeElement!.textContent).toMatch(/will replace all the progress/);
+    expect(document.activeElement!.textContent).toMatch(/will be added to the progress you have/);
     click("Cancel");
     expect(saved().streak.count).toBe(1);
     expect(document.activeElement).toBe(screen.getByRole("heading", { name: "Move your progress" }));
     await chooseFile(exportProgress(other));
-    click("Replace my progress");
+    click("Add to my progress");
     expect(saved().streak.count).toBe(9);
+    expect(saved().history).toEqual({ ...base.history, ...other.history });
+    expect(saved().attempts).toEqual(base.attempts);
     expect(screen.getByText("9 day streak")).toBeTruthy();
     expect(document.activeElement!.textContent).toBe("Progress imported.");
   });
@@ -131,7 +133,7 @@ describe("export and import", () => {
     vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
       throw new DOMException("full", "QuotaExceededError");
     });
-    click("Replace my progress");
+    click("Add to my progress");
     expect(document.activeElement!.textContent).toMatch(/could not save/);
   });
 

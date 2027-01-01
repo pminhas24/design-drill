@@ -1,6 +1,6 @@
 # Deploy for free
 
-The app runs on a [Render free web service](https://render.com/docs/free). Sign-ins are kept in a
+The app runs on a [Render free web service](https://render.com/docs/free). Sign-ins and progress are kept in a
 [Neon free Postgres database](https://neon.com/docs/introduction/plans). Checked against both services' docs on December 28, 2026.
 
 **If anything asks for a payment card, stop.** Neon says its Free plan needs none. Render's docs say its free services need no
@@ -101,9 +101,11 @@ Do not set `NODE_ENV`, `PORT` or `RENDER`: Render sets them.
 | Render: 750 hours a month for the workspace | Enough for one app that never sleeps. |
 | Render Hobby: 5 GB of traffic a month | Without a card, Render suspends free services for the rest of the month instead of charging. |
 | Neon: 100 compute hours a month, asleep after 5 minutes without queries | About 400 hours awake at the smallest size. |
-| Neon: 1 GB of storage | A sign-in takes well under 1 KB. |
+| Neon: 1 GB of storage | A sign-in takes well under 1 KB, and one person's progress is usually under 50 KB. |
 
-The app asks the database only when someone signs in or out, changes the usage switch, or first comes back after the app restarted.
+The app asks the database when someone signs in or out, changes the usage switch, or first comes back after the app restarted. It saves
+progress when a person finishes a drill, lesson or test, when they put the page away, and otherwise at most every 5 minutes, and only
+if something changed. If Neon is down or out of hours, people go on with the copy in their browser, and it is saved later.
 Health checks, signed-out visitors and open pages never reach it. **Do not** use a service that pings the site to keep it awake.
 
 ## When something is wrong
@@ -112,5 +114,6 @@ Health checks, signed-out visitors and open pages never reach it. **Do not** use
 |---|---|
 | "Design Drill could not check your sign-in", with **Retry** | Neon may be down or out of hours. Render's log says `publik: request failed`. **Retry** works again when Neon does. |
 | "Could not check your sign-in" after signing in | The database could not save it. Check `DATABASE_URL`, then press the button again. |
+| "Could not reach your account just now" under **Progress** | Render's log says `progress: request failed` when Neon is the cause, and `publik: GET /installs` when publik did not say who the person is. Nothing is lost: the browser tries again. |
 | Everyone gets "Too many sign-in attempts" | Render may have stopped sending `CF-Connecting-IP`, so all visitors share one limit. See `addressOf` in `src/server/publikRoutes.ts`. |
 | A secret got out | Neon: reset the role's password and update `DATABASE_URL`. App token: get a new one. |

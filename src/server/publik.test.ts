@@ -59,7 +59,7 @@ const events = () => fake.events.map((e) => e.body.event);
 describe("sign-in", () => {
   it("contacts publik only after someone presses the button", async () => {
     const res = await status(server());
-    expect(res.body).toEqual({ enabled: true, required: false, state: "signed_out", handle: null, usage: true });
+    expect(res.body).toEqual({ enabled: true, required: false, state: "signed_out", handle: null, usage: true, sync: false });
     expect(cookieOf(res)).toBe("");
     expect(fake.installs).toHaveLength(0);
   });

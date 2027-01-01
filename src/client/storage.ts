@@ -26,10 +26,51 @@ export function onProgressChange(callback: () => void): () => void {
   };
 }
 
+const SYNC_KEY = "design-drill:sync:v1";
+
+/** Which account this browser's progress belongs to, as the server told it. Null before the first save to an account. */
+export type SyncMark = { account: string; epoch: number };
+
+export function loadSyncMark(): SyncMark | null {
+  try {
+    const v = JSON.parse(localStorage.getItem(SYNC_KEY) ?? "null") as Partial<SyncMark> | null;
+    return typeof v?.account === "string" && Number.isInteger(v.epoch) ? (v as SyncMark) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveSyncMark(mark: SyncMark): boolean {
+  return write(SYNC_KEY, JSON.stringify(mark));
+}
+
+/** Sets progress aside when someone else signs in here, so that what was not saved to their account is not lost. */
+const asideKey = (account: string) => `${KEY}:${account}`;
+export const setAside = (account: string, p: Progress) => write(asideKey(account), JSON.stringify(p));
+export function takeBack(account: string): Progress | null {
+  try {
+    const raw = localStorage.getItem(asideKey(account));
+    return raw === null ? null : parseProgress(raw);
+  } catch {
+    return null;
+  }
+}
+export function forgetAside(account: string): void {
+  try {
+    localStorage.removeItem(asideKey(account));
+  } catch {
+    // Storage is blocked, so nothing was set aside either.
+  }
+}
+
 /** Returns false if the browser refused. Storage can be full or blocked; the drill still works for this visit. */
 export function saveProgress(p: Progress): boolean {
+  return write(KEY, JSON.stringify(p));
+}
+
+function write(key: string, value: string): boolean {
   try {
-    localStorage.setItem(KEY, JSON.stringify(p));
+    localStorage.setItem(key, value);
     return true;
   } catch {
     return false;

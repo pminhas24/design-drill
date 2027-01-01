@@ -124,6 +124,8 @@ export function useAccount() {
     /** Sign-in is required and this person is not signed in. */
     locked: required && !signedIn,
     signedIn,
+    /** Signed in, on a server that saves progress to accounts. */
+    syncs: signedIn && status.sync,
     failed,
     busy,
     notice,

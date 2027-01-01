@@ -4,6 +4,7 @@ import { topicLabel } from "../content/types.js";
 import type { DayKey, Progress } from "../shared/daily.js";
 import { pastDays, reviews, topicResults } from "../shared/stats.js";
 import { exportProgress, importProgress, type ImportResult } from "../shared/transfer.js";
+import type { Sync } from "./useSync.js";
 import { topicStyle } from "./topicColors.js";
 import { useFocusOnMount } from "./useFocusOnMount.js";
 
@@ -12,11 +13,12 @@ const DAYS_SHOWN = 30;
 type Props = {
   progress: Progress;
   today: DayKey;
-  /** Replaces all progress. Returns false if the browser could not save it. */
+  /** Adds a file's progress to what is here. Returns false if the browser could not save it. */
   onImport: (p: Progress) => boolean;
+  sync: Sync;
 };
 
-export function ProgressScreen({ progress, today, onImport }: Props) {
+export function ProgressScreen({ progress, today, onImport, sync }: Props) {
   const heading = useFocusOnMount<HTMLHeadingElement>();
   const days = pastDays(progress);
   const { due, upcoming } = reviews(QUESTIONS, progress, today);
@@ -92,12 +94,80 @@ export function ProgressScreen({ progress, today, onImport }: Props) {
         )}
       </section>
 
-      <Transfer progress={progress} today={today} onImport={onImport} />
+      {sync.on && <SavedProgress sync={sync} />}
+      <Transfer progress={progress} today={today} onImport={onImport} sync={sync} />
     </div>
   );
 }
 
-function Transfer({ progress, today, onImport }: Props) {
+function SavedProgress({ sync }: { sync: Sync }) {
+  const [asking, setAsking] = useState(false);
+  const [done, setDone] = useState<"deleted" | "failed" | null>(null);
+  const [busy, setBusy] = useState(false);
+  const heading = useRef<HTMLHeadingElement>(null);
+  return (
+    <section aria-labelledby="saved-heading">
+      <h2 id="saved-heading" ref={heading} tabIndex={-1}>Saved to your account</h2>
+      <p>Your answers, results and streak are saved to your publik account on Design Drill's server, so your phone and laptop match.</p>
+      <p className="muted" role="status">
+        {sync.state === "failed"
+          ? "Could not reach your account just now. Your progress is safe in this browser, and Design Drill will try again."
+          : sync.state === "saved"
+            ? "Everything is saved."
+            : "Saves while you practice."}
+      </p>
+      {!asking && (
+        <div className="row">
+          {sync.state !== "saved" && <button onClick={() => void sync.now()}>Save now</button>}
+          <button
+            onClick={() => {
+              setDone(null);
+              setAsking(true);
+            }}
+          >
+            Delete my progress
+          </button>
+        </div>
+      )}
+      {asking && (
+        <div className="confirm" role="group" aria-label="Confirm delete">
+          <FocusedText>
+            This deletes your answers, results, streak and course progress from your account and this browser, and from your other
+            devices when they next open Design Drill. It cannot be undone. Export first if you want to keep a copy.
+          </FocusedText>
+          <div className="row">
+            <button
+              disabled={busy}
+              onClick={async () => {
+                setBusy(true);
+                const ok = await sync.remove();
+                setBusy(false);
+                setAsking(false);
+                setDone(ok ? "deleted" : "failed");
+              }}
+            >
+              Delete everywhere
+            </button>
+            <button
+              className="primary"
+              disabled={busy}
+              onClick={() => {
+                setAsking(false);
+                heading.current?.focus();
+              }}
+            >
+              Keep my progress
+            </button>
+          </div>
+        </div>
+      )}
+      {done === "deleted" && <FocusedText>Your progress has been deleted.</FocusedText>}
+      {done === "failed" && <FocusedText>Could not reach your account, so nothing was deleted. Try again in a minute.</FocusedText>}
+    </section>
+  );
+}
+
+function Transfer({ progress, today, onImport, sync }: Props) {
   const [result, setResult] = useState<ImportResult | null>(null);
   const [imported, setImported] = useState<"saved" | "unsaved" | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -129,7 +199,11 @@ function Transfer({ progress, today, onImport }: Props) {
   return (
     <section aria-labelledby="transfer-heading">
       <h2 id="transfer-heading" ref={heading} tabIndex={-1}>Move your progress</h2>
-      <p>Progress is saved only in this browser. Export a file to keep a copy or to move it to another device.</p>
+      <p>
+        {sync.on
+          ? "Export a file to keep a copy of your own."
+          : "Progress is saved only in this browser. Export a file to keep a copy or to move it to another device."}
+      </p>
       <div className="row">
         <button onClick={download}>Export progress</button>
         <label className="file">
@@ -146,7 +220,7 @@ function Transfer({ progress, today, onImport }: Props) {
         <div className="confirm" role="group" aria-label="Confirm import">
           <FocusedText>
             {`This file has ${count(Object.keys(result.progress.attempts).length, "answered question")} and ${count(pastDays(result.progress).length, "finished day")}. `}
-            It will replace all the progress in this browser. Export first if you want to keep a copy.
+            It will be added to the progress you have. Where both have the same question, the newest answer counts.
           </FocusedText>
           <div className="row">
             <button
@@ -156,7 +230,7 @@ function Transfer({ progress, today, onImport }: Props) {
                 setResult(null);
               }}
             >
-              Replace my progress
+              Add to my progress
             </button>
             <button
               onClick={() => {

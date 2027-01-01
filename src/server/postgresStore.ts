@@ -86,7 +86,7 @@ export function postgresStore(db: { query: Query }, maxCached = 10_000): Session
         const old = await load(id);
         const next = old && change(old);
         if (!next || next === old) return;
-        const matters = !old.claimed || next.handle !== old.handle || next.usage !== old.usage;
+        const matters = !old.claimed || next.handle !== old.handle || next.usage !== old.usage || next.person !== old.person;
         // Saved first: if that fails, memory still says what the database says.
         if (next.claimed && matters) await save(id, next);
         remember(id, next);

@@ -3,11 +3,13 @@ import { COURSES } from "../content/courses/catalog.js";
 import { QUESTIONS } from "../content/questions.js";
 import { topicLabel, type Question } from "../content/types.js";
 import { REVIEW, reviewIds } from "../shared/course.js";
+import { mergeProgress } from "../shared/merge.js";
 import { answer, currentStreak, dayKeyOf, sessionFor, setOpen, type DayKey, type OpenQuestion, type Progress } from "../shared/daily.js";
 import { loadProgress, onProgressChange, saveProgress } from "./storage.js";
 import { BugButton } from "./BugButton.js";
 import { AccountPanel } from "./AccountPanel.js";
 import { useAccount } from "./useAccount.js";
+import { useSync } from "./useSync.js";
 import { useToday } from "./useToday.js";
 import { ProgressScreen } from "./ProgressScreen.js";
 import { useFocusOnMount } from "./useFocusOnMount.js";
@@ -68,9 +70,8 @@ export function App() {
     setProgress((p) => answer(p, id, correct, dayKeyOf(new Date()), picked));
   const onOpen = (next: OpenQuestion | undefined) => setProgress((p) => setOpen(p, next));
   const importProgress = (imported: Progress) => {
-    const next = sessionFor(imported, QUESTIONS, today);
+    const next = sessionFor(mergeProgress(imported, progress), QUESTIONS, today);
     setProgress(next);
-    setStarted(Boolean(next.session!.open));
     return saveProgress(next);
   };
   const startToday = () => {
@@ -79,6 +80,7 @@ export function App() {
   };
 
   const account = useAccount();
+  const sync = useSync(account.syncs, progress, (next) => setProgress(sessionFor(next, QUESTIONS, dayKeyOf(new Date()))));
   if (account.locked) {
     return (
       <main className="shell locked">
@@ -115,7 +117,7 @@ export function App() {
       </header>
 
       <LookContext value={setLook}>
-        {route.screen === "progress" && <ProgressScreen progress={progress} today={today} onImport={importProgress} />}
+        {route.screen === "progress" && <ProgressScreen progress={progress} today={today} onImport={importProgress} sync={sync} />}
         {route.screen === "practice" && <PracticeScreen progress={progress} onChange={setProgress} onLeave={() => go({ screen: "drill" })} />}
         {route.screen === "courses" && <CoursesScreen progress={progress} today={today} go={go} />}
         {(route.screen === "course" || route.screen === "item") && (
