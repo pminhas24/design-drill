@@ -1,7 +1,7 @@
 # System Design course: outline
 
 The plan for the second course. Each unit ends with a quiz of eight questions. The course ends with a final test and a capstone.
-Units 1 to 7 are in the app. The rest follows in pull requests of about three units.
+Units 1 to 10 are in the app. The rest follows in pull requests of about three units.
 
 | Unit | Level | Lessons |
 |---|---|---|
