@@ -131,7 +131,7 @@ export const text: Unit = {
         command("text-5/2", 2, "Find all files (not folders) below `/var/log` that are larger than 100 megabytes.", ["find /var/log -type f -size +100M", "sudo find /var/log -type f -size +100M", "find /var/log -type f -size +100M 2>/dev/null"], "/var/log/nginx/access.log", "`+` means more than, and `-size -100M` would mean less than. Some folders in `/var/log` can only be read by the administrator, so `sudo` finds more."),
         pick("text-5/3", 2, "Noor types `find . -delete -name '*.tmp'`. What happens?", ["Everything below the current folder is deleted", "Only the files that end in `.tmp` are deleted", "Nothing, as `-delete` has to stand at the end", "The files are listed, and then it asks about each"], "`find` works from left to right, so it deletes before it looks at the name. It does not ask, and it does not complain about the order. Written at the end, `-delete` applies only to what passed the test."),
       ],
-      sources: [man("find"), link("GNU Findutils: Deleting files", "https://www.gnu.org/software/findutils/manual/html_mono/find.html")],
+      sources: [man("find"), link("GNU Findutils: Manual", "https://www.gnu.org/software/findutils/manual/find.html")],
     },
   ],
   quiz: {
