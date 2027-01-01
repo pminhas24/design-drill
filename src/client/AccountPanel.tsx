@@ -26,8 +26,8 @@ export function AccountPanel({ account }: { account: Account }) {
       ) : (
         <p>
           {required
-            ? "Sign in with publik to open Design Drill. Your progress stays in this browser."
-            : "Sign-in is optional. The drill works without it, and your progress stays in this browser either way."}
+            ? `Sign in with publik to open Design Drill. ${status.sync ? "Your progress is saved to your account, so your phone and laptop match." : "Your progress stays in this browser."}`
+            : `Sign-in is optional. ${status.sync ? "Sign in to save your progress to your account, so your phone and laptop match." : "The drill works without it, and your progress stays in this browser either way."}`}
         </p>
       )}
       {signedIn ? (
@@ -47,7 +47,7 @@ export function AccountPanel({ account }: { account: Account }) {
           </label>
           <p className="muted">
             While you are signed in, Design Drill tells publik that you opened the app and that it is still open. It never
-            sends your questions, answers or results.
+            sends publik your questions, answers or results.
           </p>
         </>
       )}

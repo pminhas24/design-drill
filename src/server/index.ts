@@ -1,7 +1,7 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createApp } from "./app.js";
-import { publikFromEnv } from "./publik.js";
+import { servicesFromEnv } from "./publik.js";
 
 try {
   process.loadEnvFile();
@@ -15,7 +15,8 @@ const isProd = process.env.NODE_ENV === "production";
 const clientDir = isProd ? path.resolve(here, "../../client") : undefined;
 const port = Number(process.env.PORT ?? 3000);
 
-const server = createApp(clientDir, publikFromEnv(process.env)).listen(port, () => {
+const { publik, progress } = servicesFromEnv(process.env);
+const server = createApp(clientDir, publik, progress).listen(port, () => {
   console.log(`design-drill server on http://localhost:${port}`);
 });
 // The host asks before it stops the server. Finish the requests under way first.

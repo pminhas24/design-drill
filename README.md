@@ -27,21 +27,30 @@ Early MVP, live at https://design-drill.onrender.com and built in small pull req
 - Add the site to your phone's home screen to open it like an app.
 - Answer with the mouse, by touch or from the keyboard: 1-4 to pick, Enter for next, Ctrl+Enter to check a short answer.
 - **Progress** shows results by topic, past days and what is due for review.
-- Progress is saved only in your browser. Export it to a file to keep a copy or move it to another device.
+- Your progress is saved in your browser and, while you are signed in, to your account, so your phone and laptop match. The app works the
+  same when your account cannot be reached, and catches up later. You can export it to a file, add a file's progress to what you have,
+  and delete all of it under **Progress**.
 - **Report a Bug**, at the top right, sends publik what its page shows, and only when you press **Send Report**.
 
 - The site opens with **Sign in with publik**, and the drill opens after you sign in. publik asks this of every listed app.
-  Signing in or out does not move your progress.
+  What you did on a device before signing in is added to your account. Signing out leaves a copy in the browser.
 
 ### What publik is told
 
 Nothing while you are signed out. While you are signed in, the server sends publik two usage events: that you opened
 the app, and every 30 minutes that it is still open. Each has the app's name and version, "web", a random install ID
-and your publik key, so publik counts you once. Questions, answers and results are never sent. Turn it off with
+and your publik key, so publik counts you once. Questions, answers and results are never sent to publik. Turn it off with
 **Share usage counts with publik** beside the sign-in button. publik's own words are in its
 [privacy policy](https://publikhq.com/privacy#app-usage).
 
-For each signed-in person the server stores a publik key, their handle, the usage choice and a few times. Signing out deletes them.
+### What the server stores
+
+- For each signed-in browser: a publik key, your handle, publik's ID for you in this app, the usage choice and a few times. Signing out
+  deletes them.
+- For each person, under that ID: which questions you answered, whether you were right and when, your past days and streak, and your
+  place in each course. What you type in a short answer stays in your browser.
+- **Progress** > **Delete my progress** deletes this progress from the server and the browser, and from your other devices when they next
+  open the app. The server keeps only your ID and the number of deletes, which is how your other devices know.
 
 ## Run it locally
 
@@ -71,7 +80,8 @@ Other settings, all in [.env.example](.env.example):
   It closes the screens, not the questions themselves: those are public in this repository and in the page's code.
 - `PUBLIK_STORE_FILE`: the file with the publik keys of signed-in people. Default: `data/publik-sessions.json`, which is
   git-ignored. Put it on a disk that outlives restarts, and not in a synced folder.
-- `DATABASE_URL`: a Postgres address. When it is set, sign-ins are kept there instead of in the file. When the
+- `DATABASE_URL`: a Postgres address. When it is set, sign-ins are kept there instead of in the file, and people's progress is saved
+  there too. Without it, progress stays in each browser. When the
   database is down, the drill still works if sign-in is optional. If it is required, people get a **Retry** button. Both stores are for one server process.
 - `PUBLIK_TELEMETRY=0` or `DO_NOT_TRACK=1`: no usage counts for anyone.
 

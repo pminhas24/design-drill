@@ -10,6 +10,8 @@ export type AccountStatus =
       handle: string | null;
       /** Whether this person shares usage counts. Null when counting is off for the whole server. */
       usage: boolean | null;
+      /** Whether this server saves progress to the accounts of signed-in people. */
+      sync: boolean;
     };
 
 export type SignInStart =

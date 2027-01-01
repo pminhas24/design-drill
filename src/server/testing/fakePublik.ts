@@ -1,5 +1,5 @@
 import express from "express";
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import type { AddressInfo } from "node:net";
 
 /**
@@ -8,7 +8,9 @@ import type { AddressInfo } from "node:net";
  */
 export const FAKE = { slug: "design-drill-fake", appToken: "pat_fake_token_for_tests", installSecret: "fake-secret-for-tests-only-0123456789" };
 
-type Install = { id: string; key: string; code: string; claimed: boolean; revoked: boolean };
+type Install = { id: string; key: string; code: string; claimed: boolean; revoked: boolean; user: string };
+/** Everyone who signs in to the stand-in is this person, on every device, unless a test says otherwise. */
+export const ONE_PERSON = `u_${"1".repeat(32)}`;
 type Reply = { status: number; body?: unknown };
 
 export async function startFakePublik(port = 0) {
@@ -18,6 +20,10 @@ export async function startFakePublik(port = 0) {
     /** "hang" never answers. A reply is sent for every API call. */
     outage: null as null | "hang" | Reply,
     walletCalls: 0,
+    /** False: the list of installs is refused, as for an app that may not read it. */
+    lists: true,
+    listCalls: 0,
+    pageSize: 500,
   };
   let origin = "";
   const app = express();
@@ -39,7 +45,7 @@ export async function startFakePublik(port = 0) {
       return void res.status(400).json({ error: { type: "invalid_request", message: "Bad install." } });
     const known = installs.find((i) => i.id === b.install_id);
     if (known) return void res.status(200).json(urls(known));
-    const install = { id: String(b.install_id), key: `pk_live_${randomBytes(12).toString("hex")}`, code: randomBytes(6).toString("hex"), claimed: false, revoked: false };
+    const install = { id: String(b.install_id), key: `pk_live_${randomBytes(12).toString("hex")}`, code: randomBytes(6).toString("hex"), claimed: false, revoked: false, user: ONE_PERSON };
     installs.push(install);
     res.status(201).json({ key: install.key, ...urls(install) });
   });
@@ -49,6 +55,15 @@ export async function startFakePublik(port = 0) {
     const i = byKey(req.headers.authorization);
     if (!i || i.revoked) return void res.status(401).json({ error: { type: i ? "key_revoked" : "invalid_api_key", message: "Key rejected." } });
     res.json({ claim_state: i.claimed ? "claimed" : "anonymous", ...urls(i), account: i.claimed ? { handle: "fake-person" } : null });
+  });
+  app.get("/api/v1/apps/:slug/installs", (req, res) => {
+    control.listCalls++;
+    if (req.headers.authorization !== `Bearer ${FAKE.appToken}`) return void res.status(401).json({ error: { type: "invalid_app_token" } });
+    if (!control.lists || req.params.slug !== FAKE.slug) return void res.status(403).json({ error: { type: "hosted_web_only" } });
+    const from = Number(req.query.cursor ?? 0);
+    const page = installs.slice(from, from + control.pageSize);
+    const data = page.map((i) => ({ install_ref: createHash("sha256").update(`publik-install:${i.id}`).digest("hex"), claimed: i.claimed, user: i.claimed ? i.user : null }));
+    res.json({ object: "list", data, has_more: from + page.length < installs.length, next_cursor: String(from + page.length) });
   });
   app.post("/api/v1/telemetry", (req, res) => {
     const allowed = ["v", "app", "install_id", "event", "app_version", "os", "arch"];

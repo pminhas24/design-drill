@@ -14,6 +14,10 @@ export type Session = {
   /** When this browser last asked for its status, and when a usage event was last sent. */
   seenAt: number;
   eventAt: number;
+  /** When publik made the install. Missing in sessions from before progress was saved to accounts. */
+  createdAt?: number;
+  /** publik's ID for this person in this app. It stays the same on every device, and when their handle changes. */
+  person?: string;
 };
 
 /** Where sessions live. To move to a database, write another one of these and use it in publikFromEnv. */

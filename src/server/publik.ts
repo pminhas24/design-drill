@@ -2,9 +2,10 @@
 // Adapted from https://publikhq.com/sdk/publik.server.ts.md. It differs in three ways: sign-in can be optional,
 // publik is contacted only after someone presses the button, and only a clear answer from publik ends a session:
 // it rejected the key, or it says the person is no longer linked.
-import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import type { AccountStatus, SignInStart } from "../shared/account.js";
 import { connectDatabase, databaseUrl, postgresStore } from "./postgresStore.js";
+import { postgresProgressStore, type ProgressStore } from "./progressStore.js";
 import { fileStore, type Session, type SessionStore } from "./store.js";
 
 /** The slug of the publik listing. Sign-in stays off while this is empty. publik's scan looks for this exact line. */
@@ -13,6 +14,9 @@ export const APP_VERSION = "0.1.0";
 
 const RECHECK_MS = 10 * 60_000;
 const COUNT_EVERY_MS = 30 * 60_000;
+const LOOK_AGAIN_MS = 30_000;
+/** 10,000 installs. Later sign-ins start at their own date, so they need only the first page or two. */
+const MAX_PAGES = 20;
 /** The answers that mean publik rejected this key. Any other 401 or 403 may come from a proxy or be about the app. */
 const REJECTED = new Set(["invalid_api_key", "key_revoked", "install_revoked"]);
 
@@ -96,12 +100,44 @@ export function createPublik(config: Config) {
         console.error(`publik: POST /installs answered ${res.status} ${typeof body?.error?.type === "string" ? body.error.type : ""}`);
         return null;
       }
-      await store.put(id, { installId, key: body.key, claimed: false, handle: null, checkedAt: 0, usage, seenAt: 0, eventAt: 0 });
+      await store.put(id, { installId, key: body.key, claimed: false, handle: null, checkedAt: 0, usage, seenAt: 0, eventAt: 0, createdAt: now() });
       return id;
     } catch (e) {
       console.error(`publik: POST /installs failed (${nameOf(e)})`);
       return null;
     }
+  }
+
+  let lookAgainAt = 0;
+  const looking = new Map<string, Promise<string | null>>();
+
+  /**
+   * Finds publik's ID for the person behind an install, in the list of this app's installs. publik offers no way to ask for
+   * one install, and never sends its ID, only a hash of it. The answer is kept with the session, so this runs once for each.
+   */
+  async function lookUp(session: Session): Promise<string | null> {
+    if (now() < lookAgainAt) return null;
+    const ref = createHash("sha256").update(`publik-install:${session.installId}`).digest("hex");
+    const query = new URLSearchParams({ limit: "500" });
+    // An hour's room, in case publik's clock and this one disagree.
+    if (session.createdAt) query.set("since", new Date(session.createdAt - 60 * 60_000).toISOString());
+    try {
+      for (let page = 0; page < MAX_PAGES; page++) {
+        const res = await fetch(`${origin}/api/v1/apps/${slug}/installs?${query}`, { headers: { authorization: `Bearer ${appToken}` }, signal: timeout() });
+        if (!res.ok) throw new Error(`answered ${res.status}`);
+        const body = (await res.json()) as { data?: { install_ref?: unknown; user?: unknown }[]; has_more?: unknown; next_cursor?: unknown };
+        const row = body.data?.find((r) => r.install_ref === ref);
+        if (row) return typeof row.user === "string" && /^u_[0-9a-f]{32}$/.test(row.user) ? row.user : null;
+        if (body.has_more !== true || typeof body.next_cursor !== "string") break;
+        query.set("cursor", body.next_cursor);
+      }
+      console.error("publik: GET /installs does not list this install");
+    } catch (e) {
+      console.error(`publik: GET /installs failed (${e instanceof Error && e.message.startsWith("answered") ? e.message : nameOf(e)})`);
+    }
+    // publik allows this app 60 requests a minute in all.
+    lookAgainAt = now() + LOOK_AGAIN_MS;
+    return null;
   }
 
   /** An address on publik whose path starts with one of `paths`, else null. */
@@ -145,7 +181,7 @@ export function createPublik(config: Config) {
     isOurs: (id: string) => isSessionId(installSecret, id),
 
     /** `gone`: the session does not exist any more, so the cookie is of no use. */
-    async status(id: string | null): Promise<{ status: Extract<AccountStatus, { enabled: true }>; gone: boolean }> {
+    async status(id: string | null): Promise<{ status: Omit<Extract<AccountStatus, { enabled: true }>, "sync">; gone: boolean }> {
       const { state, session } = id ? await check(id) : { state: "signed_out" as const, session: undefined };
       if (id && state === "signed_in") void count(id);
       return {
@@ -158,6 +194,22 @@ export function createPublik(config: Config) {
         },
         gone: id !== null && !session,
       };
+    },
+
+    /** Whose progress a session may read and change. "unknown": signed in, but publik has not said who it is. */
+    async person(id: string): Promise<{ person: string } | "signed_out" | "unknown"> {
+      const { state, session } = await check(id);
+      if (state !== "signed_in" || !session) return "signed_out";
+      if (session.person) return { person: session.person };
+      let search = looking.get(id);
+      if (!search) {
+        search = lookUp(session).finally(() => looking.delete(id));
+        looking.set(id, search);
+      }
+      const person = await search;
+      if (!person) return "unknown";
+      await store.update(id, (s) => (s.person === person ? s : { ...s, person }));
+      return { person };
     },
 
     /** Starts a sign-in, or carries on with the one this browser started before. `id` is what the cookie should hold. */
@@ -212,6 +264,11 @@ const isOff = (value = "") => ["0", "false", "off"].includes(value.trim().toLowe
 
 /** Reads the settings. Null means sign-in is not set up, and the button stays hidden. */
 export function publikFromEnv(env: Record<string, string | undefined>, slug: string = APP_SLUG): Publik | null {
+  return servicesFromEnv(env, slug).publik;
+}
+
+/** The same, with the place for progress. It needs the database, so without one progress stays in each browser. */
+export function servicesFromEnv(env: Record<string, string | undefined>, slug: string = APP_SLUG): { publik: Publik | null; progress: ProgressStore | null } {
   const mode = env.PUBLIK_SIGN_IN?.trim() || "optional";
   if (mode !== "optional" && mode !== "required") throw new Error('PUBLIK_SIGN_IN must be "optional" or "required".');
   const appToken = env.PUBLIK_APP_TOKEN?.trim() ?? "";
@@ -228,15 +285,17 @@ export function publikFromEnv(env: Record<string, string | undefined>, slug: str
     const message = `Sign in with publik is not set up. Missing: ${missing.join(", ")}.`;
     if (mode === "required") throw new Error(message);
     console.log(message);
-    return null;
+    return { publik: null, progress: null };
   }
   const doNotTrack = env.DO_NOT_TRACK?.trim() ?? "";
-  return createPublik({
+  const db = address ? connectDatabase(address) : null;
+  const publik = createPublik({
     slug,
     appToken,
     installSecret,
-    store: address ? postgresStore(connectDatabase(address)) : fileStore(env.PUBLIK_STORE_FILE?.trim() || "data/publik-sessions.json"),
+    store: db ? postgresStore(db) : fileStore(env.PUBLIK_STORE_FILE?.trim() || "data/publik-sessions.json"),
     required: mode === "required",
     counting: !isOff(env.PUBLIK_TELEMETRY) && (doNotTrack === "" || doNotTrack === "0" || doNotTrack.toLowerCase() === "false"),
   });
+  return { publik, progress: db && postgresProgressStore(db) };
 }
