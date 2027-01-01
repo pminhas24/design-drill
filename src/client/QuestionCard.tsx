@@ -2,34 +2,38 @@ import { useMemo, type ReactNode } from "react";
 import { Mark } from "./Mark.js";
 import { useFocusOnMount } from "./useFocusOnMount.js";
 import { useKeys } from "./useKeys.js";
-import { topicLabel, type Question } from "../content/types.js";
+import type { ChoiceBody, QuestionBody, ShortBody } from "../content/types.js";
 import { displayChoices, type OpenQuestion } from "../shared/daily.js";
 
 type Props = {
-  question: Question;
+  question: QuestionBody;
+  /** Decides the order of the choices: the same text always gives the same order. */
   day: string;
-  position: number;
-  total: number;
+  /** Which question this is, in words. */
+  where: string;
   /** Saved state of this question, if the person has picked, typed or revealed anything. */
   open?: OpenQuestion;
   onAnswer: (id: string, correct: boolean, picked?: number) => void;
   onOpen: (open: OpenQuestion | undefined) => void;
-  /** Shown above the question, on the topic's color. */
+  /** Shown above the question, on its color. */
   children?: ReactNode;
+  /** Shown between the question and its answers. */
+  aside?: ReactNode;
 };
 
-export function QuestionCard({ question, day, position, total, open, onAnswer, onOpen, children }: Props) {
+export function QuestionCard({ question, day, where, open, onAnswer, onOpen, children, aside }: Props) {
   const heading = useFocusOnMount<HTMLHeadingElement>();
   return (
     <section>
       <div className="band">
         <div className="column">
           {children}
-          <p className="where">{`Question ${position} of ${total}, ${topicLabel(question.topic)}`}</p>
+          <p className="where">{where}</p>
           <h2 className="prompt" ref={heading} tabIndex={-1}>{question.prompt}</h2>
         </div>
       </div>
       <div className="column body">
+        {aside}
         {question.kind === "choice" ? (
           <Choice question={question} day={day} open={open} onAnswer={onAnswer} onOpen={onOpen} />
         ) : (
@@ -46,7 +50,7 @@ function Choice({
   open,
   onAnswer,
   onOpen,
-}: Pick<Props, "day" | "open" | "onAnswer" | "onOpen"> & { question: Extract<Question, { kind: "choice" }> }) {
+}: Pick<Props, "day" | "open" | "onAnswer" | "onOpen"> & { question: ChoiceBody }) {
   const shown = useMemo(() => displayChoices(question, day), [question, day]);
   const picked = open?.picked === undefined ? null : shown.order.indexOf(open.picked);
   const pick = (i: number) => onAnswer(question.id, i === shown.answer, shown.order[i]);
@@ -95,7 +99,7 @@ function Short({
   open,
   onAnswer,
   onOpen,
-}: Pick<Props, "open" | "onAnswer" | "onOpen"> & { question: Extract<Question, { kind: "short" }> }) {
+}: Pick<Props, "open" | "onAnswer" | "onOpen"> & { question: ShortBody }) {
   const text = open?.text ?? "";
   const revealed = open?.revealed ?? false;
   const reveal = () => onOpen({ id: question.id, text, revealed: true });

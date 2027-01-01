@@ -45,19 +45,22 @@ h2:focus, h3:focus, p:focus { outline: none; }
 
 .top { display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px; min-height: var(--header); padding-inline: var(--gutter); font-size: 16px; }
 .top h1 { flex: 1 0 auto; font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
-.top .nav { margin-left: auto; padding: 0; border: 0; background: none; }
+.top nav { display: flex; gap: 20px; }
+.top nav button { min-height: 44px; padding: 0; border: 0; border-radius: 4px; text-underline-offset: 6px; text-decoration-thickness: 2px; }
+.top nav [aria-current] { font-weight: 700; text-decoration-line: underline; }
 
-.panel, .start .top, .finished .top { background: var(--panel); color: var(--on-panel); --focus: var(--on-panel); }
+.panel, .start .top, .finished .top, .course .top { background: var(--panel); color: var(--on-panel); --focus: var(--on-panel); }
 .band, .question .top { background: var(--topic); color: var(--ink); --focus: var(--ink); }
 
 /* The bug button is drawn by publik-report.js. In a colored header it takes that color's text. */
 .top .bug { display: flex; }
-.start .top, .finished .top, .locked .top { --bug-surface: rgb(255 255 255 / 0.18); --bug-text: var(--on-panel); }
+.start .top, .finished .top, .course .top, .locked .top { --bug-surface: rgb(255 255 255 / 0.18); --bug-text: var(--on-panel); }
 .question .top { --bug-surface: rgb(21 23 26 / 0.12); --bug-text: var(--ink); }
 
 /* Buttons */
 button, .file { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 52px; padding: 8px 24px; border: 1px solid var(--control); border-radius: 10px; background: transparent; color: inherit; font: inherit; font-weight: 500; line-height: 1.3; cursor: pointer; }
 button:disabled { cursor: default; }
+button.link { min-height: 44px; padding: 0; border: 0; text-decoration: underline; text-underline-offset: 3px; }
 button.primary { border-color: transparent; background: var(--main); color: var(--on-main); font-weight: 600; }
 .panel button.primary, .locked button.primary { min-height: 60px; padding-inline: 34px; background: var(--start); color: var(--ink); font-size: 19px; }
 @media (prefers-reduced-motion: no-preference) {
@@ -83,18 +86,20 @@ button.primary { border-color: transparent; background: var(--main); color: var(
 .result.right { color: var(--right); }
 .result.wrong { color: var(--wrong); }
 
-@media (min-width: 861px) {
+@media (min-width: 981px) {
   .start { --split: 55.5%; display: grid; grid-template: auto 1fr auto / var(--split) minmax(0, 1fr); }
-  .start .top { grid-column: 1 / -1; flex-wrap: nowrap; padding: 0; background: none; color: inherit; --focus: var(--text); --bug-surface: var(--tile); --bug-text: var(--text); }
-  .start .top h1 { flex: 0 0 var(--split); display: flex; align-items: center; align-self: stretch; padding-left: var(--gutter); background: var(--panel); color: var(--on-panel); }
-  .start .top .streak { margin-left: auto; }
-  .start .top .nav { margin: 0 var(--gutter) 0 0; }
+  /* The title and the streak are on the blue half, the buttons on the other. */
+  .start .top { grid-column: 1 / -1; display: grid; grid-template-columns: var(--split) 1fr auto; gap: 0 20px; padding: 0 var(--gutter) 0 0; background: linear-gradient(to right, var(--panel) var(--split), transparent var(--split)); color: inherit; --focus: var(--text); --bug-surface: var(--tile); --bug-text: var(--text); }
+  .start .top h1, .start .top .streak { grid-area: 1 / 1; color: var(--on-panel); }
+  .start .top h1 { padding-left: var(--gutter); }
+  .start .top .streak { justify-self: end; padding-right: var(--gutter); }
+  .start .top .bug { justify-self: end; }
   .intro { display: contents; }
   .start .panel { grid-area: 2 / 1 / 4 / 2; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 36px; padding: 32px var(--gutter) calc(var(--header) + 32px); }
   .topics { grid-area: 2 / 2; align-self: center; padding: 24px var(--gutter) 24px 56px; }
   .start .account { grid-area: 3 / 2; padding-left: 56px; }
 }
-@media (max-width: 860px) {
+@media (max-width: 980px) {
   /* The start button follows the topics, so the panel's color moves to its text. */
   .start .panel { display: contents; }
   .pitch { padding: 26px var(--gutter) 30px; background: var(--panel); color: var(--on-panel); }
@@ -155,6 +160,76 @@ button.primary { border-color: transparent; background: var(--main); color: var(
 .missed li + li { border-top: 1px solid var(--line); }
 .missed div { flex: 1; min-width: 0; overflow-wrap: break-word; }
 
+.finished .panel .row { margin-top: 28px; }
+.finished .panel .row button, .finished .panel .row button.primary { margin-top: 0; }
+.panel button:not(.primary) { border-color: rgb(255 255 255 / 0.5); min-height: 60px; }
+
+/* Practice and courses */
+.page h2 { margin-bottom: 10px; font-size: 32px; letter-spacing: -0.03em; }
+.page > p { max-width: 560px; }
+.picker { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 8px; margin: 24px 0 16px; padding: 0; list-style: none; }
+.picker li:first-child { grid-column: 1 / -1; }
+.picker button { width: 100%; min-height: 56px; padding-inline: 16px; text-align: left; }
+.picker .name { flex: 1; }
+.picker .swatch { position: static; flex: none; }
+.bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 20px; font-size: 16px; font-weight: 500; }
+.bar button { min-height: 44px; padding: 0; border: 0; text-decoration: underline; text-underline-offset: 3px; }
+.cards { display: grid; gap: 16px; margin-top: 24px; padding: 0; list-style: none; }
+.cards li { padding: 24px; border: 1px solid var(--line); border-top: 8px solid var(--topic); border-radius: 10px; }
+.cards h3 { font-size: 24px; letter-spacing: -0.02em; }
+.cards p { margin-top: 8px; }
+.cards button { margin-top: 20px; }
+.meter { margin-top: 12px; }
+.track { height: 6px; margin-top: 8px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.track div { height: 100%; background: var(--main); }
+.course .panel .column { padding-block: 32px 40px; }
+.course .panel h2 { font-size: clamp(40px, 6vw, 64px); }
+.course .panel .muted { color: inherit; }
+.course .panel .track { background: rgb(255 255 255 / 0.3); }
+.course .panel .track div { background: var(--start); }
+.course .panel button { margin-top: 24px; }
+.course .panel button + p { margin-top: 12px; }
+.review { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin: 0 0 24px; }
+.review p { flex: 1 1 260px; }
+.unit { border-bottom: 1px solid var(--line); }
+.unit summary { display: flex; align-items: center; gap: 18px; padding-block: 14px; border-radius: 10px; line-height: 1.3; cursor: pointer; list-style: none; }
+.unit summary::-webkit-details-marker { display: none; }
+.unit summary::after { content: ""; flex: none; width: 9px; height: 9px; margin: 0 6px 4px; border: solid var(--quiet); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.unit[open] summary::after { margin-bottom: -4px; transform: rotate(-135deg); }
+.unit summary .name { flex: 1; min-width: 0; }
+.unit strong { display: block; font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+.unit > p { color: var(--quiet); }
+.finals { margin-top: 32px; }
+.finals h3 { font-size: 20px; }
+.items { margin: 8px 0 16px; padding: 0; list-style: none; }
+.items li + li { border-top: 1px solid var(--line); }
+.items a { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; padding-block: 10px; color: inherit; font-weight: 500; line-height: 1.35; text-decoration: none; }
+.items a:hover .name { text-decoration: underline; text-underline-offset: 3px; }
+.items .result { flex: none; }
+
+/* A lesson's text */
+.prose { font-size: 18px; line-height: 1.6; overflow-wrap: break-word; }
+.prose > * + * { margin-top: 16px; }
+.prose h3 { margin-top: 32px; font-size: 21px; }
+.prose h3 + * { margin-top: 8px; }
+.prose ul, .prose ol { padding-left: 24px; }
+.prose li + li { margin-top: 8px; }
+.prose li::marker { color: var(--quiet); }
+.prose code { padding: 1px 5px; border-radius: 4px; background: var(--tile); font-family: ui-monospace, Consolas, Menlo, monospace; font-size: 0.88em; }
+.prose pre { padding: 14px 16px; border-radius: 10px; background: var(--tile); font-size: 16px; line-height: 1.5; overflow-x: auto; }
+.prose pre code { padding: 0; background: none; }
+.prose .note { padding: 14px 18px; border-left: 4px solid var(--topic); border-radius: 4px 10px 10px 4px; background: var(--tile); }
+.prose + .muted { margin-top: 20px; }
+.body .prose ~ .row { margin-top: 28px; }
+.body > p + .row { margin-top: 20px; }
+.sources { margin-top: 36px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 16px; }
+.sources h3 { font-size: 17px; }
+.sources ul { margin-top: 8px; padding: 0; list-style: none; }
+.sources a { display: block; padding-block: 8px; color: inherit; text-underline-offset: 3px; }
+.again { margin-bottom: 20px; padding: 0 16px; border: 1px solid var(--line); border-radius: 10px; }
+.again summary { padding-block: 12px; font-weight: 500; cursor: pointer; }
+.again .prose { padding-bottom: 16px; font-size: 17px; }
+
 /* Progress */
 .progress .body { padding-top: 16px; }
 .progress section { padding-block: 32px; }
@@ -213,7 +288,9 @@ button.primary { border-color: transparent; background: var(--main); color: var(
   .feedback button, .short + button, .row > * { width: 100%; }
   .hint { display: none; }
   .finished .panel .column { padding-block: 20px 32px; }
-  .finished .panel button { width: 100%; }
+  .finished .panel button, .course .panel button { width: 100%; }
+  .cards li { padding: 18px; }
+  .cards button { width: 100%; }
   .missed li { gap: 16px; }
   .missed .tile { width: 38px; height: 38px; font-size: 18px; }
   .progress .body { padding-top: 0; }
@@ -222,9 +299,8 @@ button.primary { border-color: transparent; background: var(--main); color: var(
   .locked .account p:not(.muted) { font-size: 21px; }
 }
 @media (max-width: 480px) {
-  /* The streak goes under the title, so that the buttons stay side by side at the top right. */
-  .top { display: grid; grid-template-columns: 1fr auto auto; align-content: center; font-size: 15px; line-height: 1.3; }
-  .top .streak { grid-area: 2 / 1; }
-  .top .bug { grid-area: 1 / 2 / 3; }
-  .top .nav { grid-area: 1 / 3 / 3; }
+  /* The bug button stays at the top right, and the screens get a row of their own. */
+  .top { display: grid; grid-template-columns: auto 1fr auto; align-content: center; padding-top: 8px; font-size: 15px; line-height: 1.3; }
+  .top nav { grid-column: 1 / -1; gap: 28px; }
+  .locked .top { padding-top: 0; }
 }

@@ -1,8 +1,8 @@
 # Design Drill
 
-A short daily system design quiz for people preparing for software engineering interviews.
-Each day brings a small set of multiple-choice and short-answer questions with plain-language
-explanations. Every question and explanation in this repository is original work.
+A place to learn a tech subject properly and keep it fresh with daily practice. Courses teach a subject from the basics up in
+short lessons with questions. The daily drill keeps system design sharp in a few minutes. Every lesson, question and
+explanation in this repository is original work.
 
 Design Drill is built to be listed on [publik](https://publikhq.com), and it is open source under the MIT license.
 
@@ -12,13 +12,19 @@ Early MVP, live at https://design-drill.onrender.com and built in small pull req
 
 1. Project skeleton: Express server, React client, tests, CI
 2. Original question bank and a validator
-3. Daily quiz flow with streaks and spaced review of missed questions
+3. Daily quiz flow with streaks, spaced review of missed questions and extra practice
 4. Sign in with publik (**required** on the live site)
 5. Free deploy on Render and Neon ([steps](docs/DEPLOY.md)) and the publik listing ([text and status](docs/LISTING.md), submitted)
-6. AI explanations and short-answer feedback through the publik API
+6. Courses, starting with Cyber Security ([how to add one](CONTRIBUTING.md#adding-a-course))
+7. AI explanations and short-answer feedback through the publik API
 
 ## Using it
 
+- **Drill** is five system design questions a day. It keeps your streak. When it is done, **Keep practicing** gives you as many more
+  as you like, from all topics or one you pick. Extra practice counts toward your results and reviews, not your streak.
+- **Courses** has whole subjects, starting with Cyber Security. A course has units, a unit has short lessons and a quiz. Everything is
+  open from the start, and **Continue** takes you to what is next. Questions you miss come back in the course's review.
+- Add the site to your phone's home screen to open it like an app.
 - Answer with the mouse, by touch or from the keyboard: 1-4 to pick, Enter for next, Ctrl+Enter to check a short answer.
 - **Progress** shows results by topic, past days and what is due for review.
 - Progress is saved only in your browser. Export it to a file to keep a copy or move it to another device.

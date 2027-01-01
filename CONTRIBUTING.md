@@ -13,3 +13,21 @@ books, apps or interview prep sites.
 - Short-answer questions list 2-5 `keyPoints` a good answer covers, plus a `sampleAnswer`.
 - Run `npm test` before opening a pull request. The validator catches duplicate ids,
   bad answer indexes and missing fields.
+
+# Adding a course
+
+A course has units, a unit has short lessons and a quiz, and the course can end with tests.
+`src/content/courses/cyber-security` is the example to follow. Its types are in `src/content/courses/types.ts`.
+
+1. Make a folder in `src/content/courses` with one file per unit and an `index.ts` that exports the course.
+2. Add the course to `src/content/courses/catalog.ts` with its counts. Nothing else needs to change: the screens, the progress,
+   the review and the export work for every course in that list, and the course loads only when someone opens it.
+3. Run `npm test`. The validator checks the ids, the counts, the text format, the sources and every question.
+
+- Ids of lessons, tests and questions are never reused or renamed, because progress is stored by them.
+- A lesson is 120 to 700 words of plain language, then at least two questions, then links to its sources.
+- Give each unit a level, and do not let the levels go down from one unit to the next.
+- In `pick`, the right answer comes first. Keep it from being the longest: a test fails if that gives too many answers away.
+- In a security lesson, explain how an attack works so that people can spot and stop it. Leave out working malware and steps
+  for attacking real systems.
+- After writing, answer every question again without looking at the key.

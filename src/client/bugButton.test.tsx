@@ -46,17 +46,17 @@ function write(text: string) {
 const problem = () => dialog()!.querySelector("[role=alert]")!.textContent;
 
 describe("the bug button", () => {
-  it("is once in the header of every screen, left of the Progress button, for people who are signed out", () => {
+  it("is once in the header of every screen, left of the screens, for people who are signed out", () => {
     render(<App />);
     const check = () => {
       expect(buttons()).toHaveLength(1);
       expect(buttons()[0]!.getAttribute("aria-label")).toBe("Report a Bug");
-      expect(document.querySelector(".top .bug")!.nextElementSibling!.classList).toContain("nav");
+      expect(document.querySelector(".top .bug")!.nextElementSibling!.tagName).toBe("NAV");
     };
     check();
     click("Progress");
     check();
-    click("Back to drill");
+    click("Drill");
     click("Start today's drill");
     check();
   });

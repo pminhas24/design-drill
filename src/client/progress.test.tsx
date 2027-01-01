@@ -61,7 +61,7 @@ describe("progress screen", () => {
     const due = screen.getByRole("region", { name: /due for review/i });
     expect(within(due).getByText(prompt("caching-1"))).toBeTruthy();
     expect(within(due).queryByText(prompt("caching-2"))).toBeNull();
-    click("Back to drill");
+    click("Drill");
     expect(screen.getByRole("button", { name: "Start today's drill" })).toBeTruthy();
   });
 
@@ -78,7 +78,7 @@ describe("progress screen", () => {
     click("Start today's drill");
     key("1");
     click("Progress");
-    click("Back to drill");
+    click("Drill");
     expect(screen.getByRole("button", { name: /next/i })).toBeTruthy();
   });
 });

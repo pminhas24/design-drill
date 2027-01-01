@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { COURSES } from "../content/courses/catalog.js";
 import { QUESTIONS } from "../content/questions.js";
 import { topicLabel, type Question } from "../content/types.js";
-import { answer, currentStreak, dayKeyOf, sessionFor, setOpen, type OpenQuestion, type Progress } from "../shared/daily.js";
+import { REVIEW, reviewIds } from "../shared/course.js";
+import { answer, currentStreak, dayKeyOf, sessionFor, setOpen, type DayKey, type OpenQuestion, type Progress } from "../shared/daily.js";
 import { loadProgress, onProgressChange, saveProgress } from "./storage.js";
 import { BugButton } from "./BugButton.js";
 import { AccountPanel } from "./AccountPanel.js";
@@ -9,9 +11,17 @@ import { useAccount } from "./useAccount.js";
 import { useToday } from "./useToday.js";
 import { ProgressScreen } from "./ProgressScreen.js";
 import { useFocusOnMount } from "./useFocusOnMount.js";
+import { CoursesScreen } from "./CoursesScreen.js";
+import { CourseScreen } from "./CourseScreen.js";
+import { ItemScreen } from "./ItemScreen.js";
+import { LookContext, useLook, type Look } from "./look.js";
 import { Mark } from "./Mark.js";
+import { PracticeScreen } from "./PracticeScreen.js";
 import { QuestionCard } from "./QuestionCard.js";
+import { Steps } from "./Steps.js";
 import { topicStyle } from "./topicColors.js";
+import { useCourse } from "./useCourse.js";
+import { useRoute, type Route } from "./useRoute.js";
 
 const byId = new Map(QUESTIONS.map((q) => [q.id, q]));
 
@@ -23,7 +33,9 @@ export function App() {
 
   // Progress just read from storage is not written back, so two open tabs cannot undo each other.
   const loaded = useRef<Progress | null>(null);
-  const [view, setView] = useState<"drill" | "progress">("drill");
+  const [address, go] = useRoute();
+  // What the practice and course screens report about themselves.
+  const [reported, setLook] = useState<Look>({ screen: "courses" });
   useEffect(() => {
     if (progress !== loaded.current) saveProgress(progress);
   }, [progress]);
@@ -79,22 +91,39 @@ export function App() {
     );
   }
 
-  // The header stays one element on every screen, so its button keeps focus. The screen's class colors it.
-  const screen = view === "progress" ? "progress" : done ? "finished" : started ? "question" : "start";
+  // Extra practice opens once the daily drill is done.
+  const route: Route = address.screen === "practice" && !done ? { screen: "drill" } : address;
+  const drill = route.screen === "drill";
+  const drillLook: Look = done ? { screen: "finished" } : started ? { screen: "question", style: topicStyle(current!.topic) } : { screen: "start" };
+  const look = drill ? drillLook : route.screen === "progress" ? { screen: route.screen } : reported;
+  const tab = drill || route.screen === "practice" ? "drill" : route.screen === "progress" ? "progress" : "courses";
+
+  // The header stays one element on every screen, so its buttons keep focus. The screen's class colors it.
   return (
-    <main className={`shell ${screen}`} style={screen === "question" ? topicStyle(current!.topic) : undefined}>
+    <main className={`shell ${look.screen}`} style={look.style}>
       <header className="top">
         <h1>Design Drill</h1>
         <span className="streak">{streak} day streak</span>
-        <BugButton screen={screen} />
-        <button className="nav" onClick={() => setView(view === "drill" ? "progress" : "drill")}>
-          {view === "drill" ? "Progress" : "Back to drill"}
-        </button>
+        <BugButton screen={look.name ?? look.screen} />
+        <nav aria-label="Screens">
+          {(["drill", "courses", "progress"] as const).map((screen) => (
+            <button key={screen} aria-current={tab === screen ? "page" : undefined} onClick={() => go({ screen })}>
+              {screen[0]!.toUpperCase() + screen.slice(1)}
+            </button>
+          ))}
+        </nav>
       </header>
 
-      {view === "progress" && <ProgressScreen progress={progress} today={today} onImport={importProgress} />}
+      <LookContext value={setLook}>
+        {route.screen === "progress" && <ProgressScreen progress={progress} today={today} onImport={importProgress} />}
+        {route.screen === "practice" && <PracticeScreen progress={progress} onChange={setProgress} onLeave={() => go({ screen: "drill" })} />}
+        {route.screen === "courses" && <CoursesScreen progress={progress} today={today} go={go} />}
+        {(route.screen === "course" || route.screen === "item") && (
+          <CourseArea key={route.course} route={route} progress={progress} today={today} onChange={setProgress} go={go} />
+        )}
+      </LookContext>
 
-      {view === "drill" && !started && !done && (
+      {drill && !started && !done && (
         <section className="intro">
           <div className="panel">
             <div className="pitch">
@@ -138,60 +167,69 @@ export function App() {
         </section>
       )}
 
-      {view === "drill" && started && current && (
+      {drill && started && current && (
         <QuestionCard
           key={current.id}
           question={current}
           day={session.day}
-          position={questions.indexOf(current) + 1}
-          total={questions.length}
+          where={`Question ${questions.indexOf(current) + 1} of ${questions.length}, ${topicLabel(current.topic)}`}
           open={open}
           onAnswer={onAnswer}
           onOpen={onOpen}
         >
-          <Steps questions={questions} results={session.results} current={current} />
+          <Steps steps={questions.map((q) => ({ id: q.id, label: topicLabel(q.topic) }))} results={session.results} current={current.id} />
         </QuestionCard>
       )}
 
-      {view === "drill" && done && <Summary progress={progress} questions={questions} today={today} onStartToday={startToday} />}
+      {drill && done && <Summary progress={progress} questions={questions} today={today} onStartToday={startToday} go={go} />}
       <AccountPanel account={account} />
     </main>
   );
 }
 
-type StepsProps = { questions: Question[]; results: Record<string, boolean>; current: Question };
+type CourseAreaProps = {
+  route: Extract<Route, { screen: "course" | "item" }>;
+  progress: Progress;
+  today: DayKey;
+  onChange: (edit: (p: Progress) => Progress) => void;
+  go: (to: Route) => void;
+};
 
-/** One bar per question. The question on screen counts as current until the person moves on. */
-function Steps({ questions, results, current }: StepsProps) {
+/** Loads the course in the address, then shows its contents or one of its lessons. */
+function CourseArea({ route, ...rest }: CourseAreaProps) {
+  const { course, failed } = useCourse(route.course);
+  if (course && route.screen === "item") return <ItemScreen key={route.item} course={course} itemId={route.item} {...rest} />;
+  if (course) return <CourseScreen course={course} {...rest} />;
+  return <Waiting failed={failed} known={COURSES.some((c) => c.id === route.course)} go={rest.go} />;
+}
+
+function Waiting({ failed, known, go }: { failed: boolean; known: boolean; go: (to: Route) => void }) {
+  useLook("courses");
+  if (!failed) {
+    return (
+      <p className="column body" role="status">
+        Opening the course…
+      </p>
+    );
+  }
   return (
-    <ol className="steps" aria-label="Progress in this drill">
-      {questions.map((q) => {
-        const [state, label] =
-          q === current
-            ? ["current", "current"]
-            : results[q.id] === undefined
-              ? ["ahead", "to come"]
-              : results[q.id]
-                ? ["right", "right"]
-                : ["wrong", "missed"];
-        return (
-          <li key={q.id} className={state}>
-            <span className="sr-only">{`${topicLabel(q.topic)}, ${label}`}</span>
-          </li>
-        );
-      })}
-    </ol>
+    <div className="column body page">
+      <p role="alert">{known ? "The course did not load. Check your connection." : "There is no such course."}</p>
+      {/* A new version may have replaced the course's file, so this loads the whole page again. */}
+      <button onClick={() => (known ? location.reload() : go({ screen: "courses" }))}>{known ? "Retry" : "See all courses"}</button>
+    </div>
   );
 }
 
-type SummaryProps = { progress: Progress; questions: Question[]; today: string; onStartToday: () => void };
+type SummaryProps = { progress: Progress; questions: Question[]; today: string; onStartToday: () => void; go: (to: Route) => void };
 
-function Summary({ progress, questions, today, onStartToday }: SummaryProps) {
+function Summary({ progress, questions, today, onStartToday, go }: SummaryProps) {
   const { results, day } = progress.session!;
   const newDay = day !== today;
   const heading = useFocusOnMount<HTMLHeadingElement>();
   const right = questions.filter((q) => results[q.id]).length;
   const missed = questions.filter((q) => results[q.id] === false);
+  const courses = COURSES.map(({ id, title }) => ({ id, title, due: reviewIds(progress, id, today).length })).filter((c) => c.due > 0);
   return (
     <section>
       <div className="panel">
@@ -203,14 +241,25 @@ function Summary({ progress, questions, today, onStartToday }: SummaryProps) {
           <p>
             Streak: {currentStreak(progress, today)} days. {newDay ? "A new drill is ready." : "A new drill is ready tomorrow."}
           </p>
-          {newDay && (
-            <button className="primary" onClick={onStartToday}>
-              Start today's drill
+          <div className="row">
+            {newDay && (
+              <button className="primary" onClick={onStartToday}>
+                Start today's drill
+              </button>
+            )}
+            <button className={newDay ? undefined : "primary"} onClick={() => go({ screen: "practice" })}>
+              Keep practicing
             </button>
-          )}
+          </div>
         </div>
       </div>
       <div className="column body">
+        {courses.map(({ id, title, due }) => (
+          <div key={id} className="confirm review">
+            <p>{`${title}: ${due} ${due === 1 ? "question" : "questions"} to review.`}</p>
+            <button onClick={() => go({ screen: "item", course: id, item: REVIEW })}>Review now</button>
+          </div>
+        ))}
         {missed.length > 0 ? (
           <>
             <p>{newDay ? "These come back for review:" : "These come back for review tomorrow:"}</p>

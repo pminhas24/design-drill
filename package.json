@@ -2,7 +2,7 @@
   "name": "design-drill",
   "version": "0.1.0",
   "private": true,
-  "description": "A short daily system design quiz for job seekers. Original questions and explanations.",
+  "description": "Learn tech subjects in short lessons, and keep them fresh with daily practice. Original lessons and questions.",
   "license": "MIT",
   "type": "module",
   "engines": {

@@ -17,5 +17,12 @@ export const TOPIC_COLORS: Record<Topic, string> = {
   storage: "#DCC6A2",
 };
 
+const styles = Object.fromEntries(Object.entries(TOPIC_COLORS).map(([t, color]) => [t, { "--topic": color } as CSSProperties])) as Record<Topic, CSSProperties>;
+
 /** Hands a topic's color to the stylesheet as --topic. */
-export const topicStyle = (topic: Topic) => ({ "--topic": TOPIC_COLORS[topic] }) as CSSProperties;
+export const topicStyle = (topic: Topic) => styles[topic];
+
+const PALETTE = Object.values(styles);
+
+/** The same colors for the units of a course, in turn. */
+export const unitStyle = (index: number) => PALETTE[index % PALETTE.length]!;

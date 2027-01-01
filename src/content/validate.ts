@@ -1,9 +1,19 @@
-import { TOPICS, type Question } from "./types.js";
+import { TOPICS, type Question, type QuestionBody } from "./types.js";
 
 export type Problem = { id: string; message: string };
 
-/** Checks the question bank for mistakes that would break the quiz. Returns [] when all is well. */
+/** Checks the daily question bank for mistakes that would break the quiz. Returns [] when all is well. */
 export function validateQuestions(questions: Question[]): Problem[] {
+  const problems = validateBodies(questions);
+  for (const q of questions) {
+    if (!(TOPICS as readonly string[]).includes(q.topic)) problems.push({ id: q.id, message: `unknown topic ${q.topic}` });
+    if (!new RegExp(`^${q.topic}-\\d+$`).test(q.id)) problems.push({ id: q.id, message: "id must be <topic>-<number>" });
+  }
+  return problems;
+}
+
+/** The checks that hold for every question, in the daily bank and in courses. */
+export function validateBodies(questions: QuestionBody[]): Problem[] {
   const problems: Problem[] = [];
   const seen = new Set<string>();
   const add = (id: string, message: string) => problems.push({ id, message });
@@ -12,8 +22,6 @@ export function validateQuestions(questions: Question[]): Problem[] {
     if (seen.has(q.id)) add(q.id, "duplicate id");
     seen.add(q.id);
 
-    if (!(TOPICS as readonly string[]).includes(q.topic)) add(q.id, `unknown topic ${q.topic}`);
-    if (!new RegExp(`^${q.topic}-\\d+$`).test(q.id)) add(q.id, "id must be <topic>-<number>");
     if (![1, 2, 3].includes(q.difficulty)) add(q.id, "difficulty must be 1, 2 or 3");
     if (q.prompt.trim().length < 15) add(q.id, "prompt is too short");
     if (q.explanation.trim().length < 30) add(q.id, "explanation is too short");
