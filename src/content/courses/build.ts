@@ -25,7 +25,7 @@ export function questionsFor(course: string) {
       explanation,
     }),
     /** A command to type. The first of `accept` is shown afterwards, with `output` as what it might print. */
-    command: (id: string, difficulty: Difficulty, prompt: string, accept: string | string[], output: string, explanation: string): CommandBody => ({
+    command: (id: string, difficulty: Difficulty, prompt: string, accept: string | string[], output: string, explanation: string, at?: "home"): CommandBody => ({
       id: `${course}/${id}`,
       difficulty,
       kind: "command",
@@ -33,6 +33,7 @@ export function questionsFor(course: string) {
       accept: [accept].flat(),
       output,
       explanation,
+      ...(at === "home" && { home: true }),
     }),
   };
 }

@@ -7,7 +7,7 @@ describe("glossary", () => {
   it.each(COURSES)("links each term of $id to a lesson that uses it", async (info) => {
     const lessons = new Map((await info.load()).units.flatMap((u) => u.lessons.map((l) => [l.id, `${l.title} ${l.body.join(" ")}`.toLowerCase()] as const)));
     const terms = TERMS.filter((t) => t.course === info.id);
-    expect(terms.length).toBeGreaterThan(50);
+    expect(terms.length).toBeGreaterThan(30);
     const wrong = terms.filter((t) => ![t.term, ...t.also].some((name) => lessons.get(t.lesson)?.includes(name.toLowerCase())));
     expect(wrong.map((t) => `${t.term} in ${t.lesson}`)).toEqual([]);
   });

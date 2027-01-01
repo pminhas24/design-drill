@@ -22,4 +22,14 @@ export const COURSES: CourseInfo[] = [
     questions: 270,
     load: () => import("./system-design/index.js").then((m) => m.systemDesign),
   },
+  {
+    id: "linux",
+    title: "Linux and the Command Line",
+    summary: "How to work on a Linux computer by typing, from the first command to repairing a server. It starts from zero, and new units are being added.",
+    levels: "Beginner",
+    units: 3,
+    items: 18,
+    questions: 69,
+    load: () => import("./linux/index.js").then((m) => m.linux),
+  },
 ];

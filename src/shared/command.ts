@@ -213,8 +213,9 @@ function closing(line: string, open: number): number {
   return -1;
 }
 
+/** A path in its shortest form. The lessons are about someone called noor, so /home/noor is the home folder. */
 const path = (word: string): string => {
-  let w = word.replace(/^\$(?:HOME\b|\{HOME\})/, "~");
+  let w = word.replace(/^(?:\$HOME\b|\$\{HOME\}|\/home\/noor(?=\/|$))/, "~");
   if (w.length > 1) w = w.replace(/\/+$/, "") || "/";
   return w.replace(/^(?:\.\/+)+(?=.)/, "");
 };
@@ -343,13 +344,19 @@ export function readCommand(line: string): Reading {
   return { ok: true, key: commands.map((c) => `${c.before}${keyOf(c)}`).join("") };
 }
 
+/** In the home folder, "~/notes.txt" and "notes.txt" are the same file. */
+const fromHome = (key: string) => key.replace(/"~\/(?=[^"])/g, '"').replace(/([<>] )~\/(?=[^"])/g, "$1");
+
 export type Checked = { correct: boolean; /** Why it is not accepted, when that is easy to say. */ hint?: string };
 
-/** Whether a typed command is one of the accepted ones. Ask `readCommand` first whether it can be read at all. */
-export function checkCommand(typed: string, accept: string[]): Checked {
+/**
+ * Whether a typed command is one of the accepted ones. Ask `readCommand` first whether it can be read at all.
+ * `home` says that the person is in their home folder.
+ */
+export function checkCommand(typed: string, accept: string[], home = false): Checked {
   const key = (line: string) => {
     const r = readCommand(line);
-    return r.ok ? r.key : null;
+    return r.ok ? (home ? fromHome(r.key) : r.key) : null;
   };
   const mine = key(typed);
   const keys = accept.map(key);
