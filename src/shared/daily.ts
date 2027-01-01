@@ -107,9 +107,14 @@ export type Progress = {
   history: Record<DayKey, { correct: number; total: number }>;
   /** Today's drill, frozen when it starts so answering does not change the set. */
   session: Session | null;
+  /** What the person chose for the daily drill. Missing until they choose, and in older progress. */
+  drill?: DrillChoice;
   /** By course id. Answers to course questions are in `attempts`, like all others. */
   courses: Record<string, CourseProgress>;
 };
+
+/** The subjects of the drill, or null for "choose for me", and when that was decided. */
+export type DrillChoice = { subjects: string[] | null; at: number };
 
 export type Session = {
   day: DayKey;
@@ -119,6 +124,8 @@ export type Session = {
   open?: OpenQuestion;
   /** In a lesson: missed questions that come back at the end until they are answered right, the next one first. */
   again?: string[];
+  /** In the daily drill: what it was drawn from (see `drillKey`). Missing for the system design drill. */
+  from?: string;
 };
 
 /** The question on screen, saved so a reload shows it exactly as it was left. */
@@ -160,13 +167,13 @@ function isUnderway(s: Session): boolean {
 export const canBePicked = (q: QuestionBody, picked: number) => (q.kind === "choice" ? picked < q.choices.length : q.kind === "command");
 
 /** Whether the question on screen can still be shown: it is in the bank, and any pick is one of its choices. */
-function fitsBank(open: OpenQuestion, questions: Question[]): boolean {
+function fitsBank(open: OpenQuestion, questions: QuestionBody[]): boolean {
   const q = questions.find((x) => x.id === open.id);
   return q !== undefined && (open.picked === undefined || canBePicked(q, open.picked));
 }
 
 /** Drops what no longer matches the bank, so a saved session never waits for a question that cannot be shown. */
-function fitToBank(p: Progress, questions: Question[]): Progress {
+function fitToBank(p: Progress, questions: QuestionBody[]): Progress {
   const s = p.session;
   const known = new Set(questions.map((q) => q.id));
   if (!s) return p;
@@ -181,13 +188,19 @@ function fitToBank(p: Progress, questions: Question[]): Progress {
   return completeDay(next, s.day, Object.values(results).filter(Boolean).length, ids.length);
 }
 
-/** The session to show on `day`: that day's, or one left unfinished the day before, or else a new one. */
-export function sessionFor(saved: Progress, questions: Question[], day: DayKey): Progress {
+/** How to draw a new drill. `from` says what it is drawn from, and `hold` keeps one that is on the screen. */
+export type Draw = { pick: (p: Progress) => string[]; from?: string; hold?: boolean };
+
+/**
+ * The session to show on `day`: that day's, or one left unfinished the day before, or else a new one. One that nobody has
+ * begun is drawn again when it would now come from something else. `questions` must hold all that a saved session may ask.
+ */
+export function sessionFor(saved: Progress, questions: QuestionBody[], day: DayKey, draw: Draw = { pick: (p) => pickDaily(questions, p, day).map((q) => q.id) }): Progress {
   const p = fitToBank(saved, questions);
   const s = p.session;
-  if (s && (s.day === day || (isUnderway(s) && addDays(s.day, 1) === day))) return p;
-  const ids = pickDaily(questions, p, day).map((q) => q.id);
-  return { ...p, session: { day, ids, results: {} } };
+  if (s && (isUnderway(s) || (draw.hold && !isFinished(s))) && (s.day === day || addDays(s.day, 1) === day)) return p;
+  if (s?.day === day && (isFinished(s) || s.from === draw.from)) return p;
+  return { ...p, session: { day, ids: draw.pick(p), results: {}, ...(draw.from === undefined ? {} : { from: draw.from }) } };
 }
 
 /**
@@ -198,7 +211,7 @@ export function sessionFor(saved: Progress, questions: Question[], day: DayKey):
 export function answer(p: Progress, id: string, correct: boolean, day: DayKey, pick?: Picked): Progress {
   const session = p.session && answerIn(p.session, id, correct, pick);
   if (!session) return p;
-  const next: Progress = { ...recordAnswer(p, id, correct, day, undefined, pick?.spot), session };
+  const next: Progress = { ...recordPractice(p, id, correct, day, undefined, pick?.spot), session };
   return isFinished(session) ? completeDay(next, session.day, rightIn(session), session.ids.length) : next;
 }
 
@@ -261,6 +274,9 @@ function isOpen(v: unknown, results: Fields, again: unknown[]): v is OpenQuestio
   );
 }
 
+const isDrillChoice = (v: unknown): v is DrillChoice =>
+  isObject(v) && isCount(v.at) && (v.subjects === null || (Array.isArray(v.subjects) && v.subjects.every((s) => typeof s === "string")));
+
 const isOrder = (v: unknown): v is number[] => Array.isArray(v) && v.every(isCount) && new Set(v).size === v.length;
 
 function isSession(v: unknown): v is Session {
@@ -274,6 +290,7 @@ function isSession(v: unknown): v is Session {
     Array.isArray(again) &&
     new Set(again).size === again.length &&
     again.every((id) => typeof id === "string" && results[id] === false) &&
+    (v.from === undefined || typeof v.from === "string") &&
     (open === undefined || (isOpen(open, results, again) && ids.includes(open.id)))
   );
 }
@@ -298,6 +315,8 @@ export function readProgress(value: unknown): { progress: Progress; damaged: boo
   else damaged = true;
   if (isSession(value.session)) progress.session = value.session;
   else if (value.session !== null) damaged = true;
+  if (isDrillChoice(value.drill)) progress.drill = value.drill;
+  else if (value.drill !== undefined) damaged = true;
   // Progress saved before courses existed has none, and that is not damage.
   if (value.courses !== undefined) {
     for (const [id, c] of Object.entries(entries<Fields>(value.courses, (_, x) => isObject(x)))) {
@@ -334,7 +353,7 @@ export function recordAnswer(p: Progress, id: string, correct: boolean, day: Day
 }
 
 /**
- * Records an answer given outside the daily drill: extra practice or a course. It counts like any other, except that a right
+ * Records an answer given in the drill, in extra practice or in a course. A right
  * answer before its review date leaves the date alone. Otherwise a few rounds on one evening would push a question weeks away.
  */
 export function recordPractice(p: Progress, id: string, correct: boolean, day: DayKey, at = Date.now(), spot?: number): Progress {
@@ -371,7 +390,7 @@ export const MAX_REVIEWS = 2;
  * Today's drill: up to two questions due for review, then new questions, then older ones.
  * The same day and progress always give the same set.
  */
-export function pickDaily(questions: Question[], p: Progress, day: DayKey, size = DAILY_SIZE): Question[] {
+export function pickDaily<Q extends QuestionBody>(questions: Q[], p: Progress, day: DayKey, size = DAILY_SIZE): Q[] {
   const rand = seededRandom(`daily:${day}`);
   const byId = new Map(questions.map((q) => [q.id, q]));
 

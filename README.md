@@ -20,7 +20,10 @@ Early MVP, live at https://design-drill.onrender.com and built in small pull req
 
 ## Using it
 
-- **Drill** is five system design questions a day. It keeps your streak. When it is done, **Keep practicing** gives you as many more
+- **Drill** is five questions a day, and it keeps your streak. It asks about lessons you have finished in any course: first what you
+  missed, then what is due for review, then a mix. If that is not enough, the first unit of your current course fills it up. Until you
+  start a course, it is five system design questions. **Choose subjects** lets you decide what it asks about.
+- When the drill is done, **Keep practicing** gives you as many more system design questions
   as you like, from all topics or one you pick. Extra practice counts toward your results and reviews, not your streak.
 - **Courses** has whole subjects. A course has units, a unit has short lessons and a quiz. Everything is open from the start, and
   **Continue** takes you to what is next. In a lesson, questions you miss come back at the end until you get them right, and the score

@@ -18,6 +18,8 @@ export function mergeProgress(a: Progress, b: Progress): Progress {
     session: mergeSessions(a.session, b.session),
     courses: {},
   };
+  const drill = a.drill && b.drill ? (a.drill.at > b.drill.at ? a.drill : b.drill) : (b.drill ?? a.drill);
+  if (drill) merged.drill = drill;
   merged.streak = mergeStreaks(a, b, merged.history);
   for (const id of new Set([...Object.keys(a.courses), ...Object.keys(b.courses)])) {
     const [x, y] = [a.courses[id], b.courses[id]];
@@ -143,6 +145,7 @@ export function forAccount(p: Progress, now: number): Progress {
     streak: ahead ? emptyProgress().streak : { count: p.streak.count, lastDay: p.streak.lastDay },
     history: keep(p.history, ({ correct, total }, day) => (day <= tomorrow ? { correct, total } : null)),
     session: p.session && session(p.session),
+    ...(p.drill ? { drill: { subjects: p.drill.subjects?.filter(isId).slice(0, 50) ?? null, at: time(p.drill.at) } } : {}),
     courses: keep(p.courses, (c) => ({
       lessons: keep(c.lessons, time),
       tests: keep(c.tests, ({ correct, total, at }) => ({ correct, total, at: time(at) })),
