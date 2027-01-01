@@ -43,7 +43,7 @@ export type ChoiceBody = Base & {
 
 export type ShortBody = Base & {
   kind: "short";
-  /** Points a good answer covers. Used for self-check now and AI feedback later. */
+  /** Points a good answer covers. Used for the self-check and for AI feedback. */
   keyPoints: string[];
   sampleAnswer: string;
 };

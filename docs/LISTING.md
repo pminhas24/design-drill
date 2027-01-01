@@ -30,7 +30,10 @@ and keeps the text.
 | `license` | MIT |
 | `outputType` | `hosted_web` |
 | `openWebUrl` | https://design-drill.onrender.com |
-| `publikApi.enabled` | `false`. The app calls no AI model, so it needs no credit reason. |
+| `publikApi.enabled` | `true`, since AI help was added. Change it on the dashboard: see below. |
+| `publikApi.products` | `ai.chat` |
+| `publikApi.creditReason.why` (240 at most) | Lessons, questions and the drill need no credit. When you ask for another explanation or for feedback on a written answer, a paid AI model writes it. |
+| `publikApi.creditReason.features` (80 each at most) | "Another explanation of any question" and "Feedback on a written answer" |
 
 `about` (1,500 characters at most, no links):
 
@@ -39,22 +42,18 @@ and keeps the text.
 Design Drill is a place to learn a tech subject properly and keep it fresh with daily practice. Lessons are short and in plain language, and questions with explanations follow right after.
 
 ## What you can do
-- Take the Cyber Security course, from the basics to an advanced level: 51 lessons and 262 questions
-- Take the System Design course, from opening a website to designing a chat app: 52 lessons and 270 questions
-- Take the Linux course, from your first command to repairing a server: 50 lessons and 265 questions. You type many of the commands yourself
-- Finish each with a final test and a capstone
-- Look up 250 terms in a plain-language glossary
+- Take the Cyber Security, System Design and Linux courses, from the basics to an advanced level: 153 lessons and 797 questions, and in Linux you type many commands yourself
 - Answer five questions a day from lessons you finished, and keep your streak
-- Test out of units you know, and practice your weakest ones
-- See questions you missed again, spaced out over days
+- See questions you missed again, spaced out over days, and practice your weakest units
+- Ask an AI to explain a question another way, or for feedback on a written answer. This uses your publik credit, and everything else works without it
 - Learn on your phone and your laptop with the same progress
 
 ## How to set it up
-1. Press the button on this page to open Design Drill in your browser. There is nothing to install, but you can add it to your home screen.
+1. Press the button on this page to open Design Drill in your browser. There is nothing to install.
 2. Press Sign in with publik and sign in. You need a publik account.
 3. Pick a course and press Start.
 
-The first visit after a quiet time can take about a minute to load. Your progress is saved in your browser and to your account on Design Drill's server. You can export or delete it on the Progress screen. What you type in short answers stays in your browser. A bug report sends only what its page shows you.
+The first visit after a quiet time can take about a minute to load. Your progress is saved in your browser and to your account on Design Drill's server. You can export or delete it on the Progress screen. A short answer stays in your browser unless you press Get feedback, which sends it to an AI through publik. AI can be wrong, and it never changes your score. A bug report sends only what its page shows you.
 ```
 <!-- about:end -->
 
@@ -73,7 +72,21 @@ The first visit after a quiet time can take about a minute to load. Your progres
 - [ ] publik clears the listing. It was held for the sign-in, before the slug was in the code.
 - [ ] The checks against the real publik listed in [pull request #6](https://github.com/pminhas24/design-drill/pull/6)
 
-The text above was updated on January 1, 2027, when the drill began to follow the courses. The listing on publik still has an earlier
-text, without the System Design and Linux courses.
+The text above was updated on January 1, 2027, when AI help was added. The listing on publik still has an earlier text, which says that
+answers stay in the browser.
+
+## What to change on publik for AI help
+
+On the publik dashboard, open the app:
+
+1. **API** > **Change publik API**: switch it on, choose AI chat (`ai.chat`), and paste the credit reason from the table above.
+2. **API** > **First credit for new users**: leave it off. It is the one setting there that is paid from your side, out of a publik
+   fellowship grant if you have one.
+3. **Listing** > **Edit listing** > **About**: paste the text above.
+
+People pay for their own AI requests, from their own publik trial, plan or pack. That is how publik describes it in its guides for the
+[API](https://publikhq.com/skills/api.md) and [pricing](https://publikhq.com/pricing), read on January 1, 2027. A new publik account can
+also get $0.10 from publik when it links its first app. If you have a fellowship grant, publik takes that from the grant. It comes with
+the sign-in, and AI help does not change it.
 
 To change the text, open the publik dashboard, then the app > **Listing** > **Edit listing**.

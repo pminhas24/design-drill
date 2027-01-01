@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import type { CommandBody } from "../content/types.js";
 import { checkCommand, readCommand } from "../shared/command.js";
+import { AiHelp } from "./AiHelp.js";
 import { Inline } from "./Blocks.js";
 import { Feedback } from "./Feedback.js";
 import type { Props } from "./QuestionCard.js";
@@ -56,7 +57,7 @@ export function Command({ question, open, onAnswer, onOpen }: Pick<Props, "open"
           <span className="sr-only">You typed: </span>
           <code>{text}</code>
         </p>
-        <Feedback title={correct ? "Correct" : "Not quite"} explanation={question.explanation} onNext={next}>
+        <Feedback title={correct ? "Correct" : "Not quite"} explanation={question.explanation} onNext={next} help={<AiHelp question={question} />}>
           {hint && <p><Inline text={hint} /></p>}
           {text.trim() !== shown && <Sample label={correct ? "Another way to write it" : "This works"} text={shown} wrap />}
           {question.output ? <Sample label="Sample output" text={question.output} /> : <div className="sample"><p className="muted">It prints nothing when it works.</p></div>}

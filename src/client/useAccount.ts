@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { AccountStatus, SignInStart } from "../shared/account.js";
+import { saveOwnKey } from "./ownKey.js";
 import { loadPublik } from "./publikFrame.js";
 
 const CHECK_EVERY_MS = 10 * 60_000;
@@ -35,6 +36,7 @@ export function useAccount() {
     setFailed(next === null);
     if (next) setStatus(next);
     if (next?.enabled && next.state === "expired") {
+      saveOwnKey(null);
       setNotice({ text: "Your publik session ended. Sign in again when you like. Your progress is still in this browser.", focus: false });
     }
     return next;
@@ -95,6 +97,7 @@ export function useAccount() {
   const signOut = () =>
     run(async () => {
       await call("sign-out", {});
+      saveOwnKey(null);
       latest.current++;
       setStatus((s) => (s?.enabled ? { ...s, state: "signed_out", handle: null } : s));
       return "Signed out of Design Drill. publik may still show this app as linked to your account. Your progress is still in this browser.";

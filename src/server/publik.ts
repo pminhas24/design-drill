@@ -3,6 +3,7 @@
 // publik is contacted only after someone presses the button, and only a clear answer from publik ends a session:
 // it rejected the key, or it says the person is no longer linked.
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import type { PlanAnswer } from "../shared/ai.js";
 import type { AccountStatus, SignInStart } from "../shared/account.js";
 import { connectDatabase, databaseUrl, postgresStore } from "./postgresStore.js";
 import { postgresProgressStore, type ProgressStore } from "./progressStore.js";
@@ -35,7 +36,7 @@ type Config = {
   timeoutMs?: number;
 };
 
-type Wallet = { claim_state: string; embed_url?: unknown; claim_url?: unknown; account?: { handle?: unknown } | null };
+type Wallet = { claim_state: string; embed_url?: unknown; claim_url?: unknown; plan_embed_url?: unknown; top_up_url?: unknown; account?: { handle?: unknown } | null };
 type WalletAnswer = { kind: "ok"; wallet: Wallet } | { kind: "rejected" } | { kind: "down" };
 
 export type Publik = ReturnType<typeof createPublik>;
@@ -176,6 +177,25 @@ export function createPublik(config: Config) {
 
   return {
     required,
+    origin,
+
+    /** The publik key of a signed-in person, for calls from this server only. Null for everyone else. */
+    async keyOf(id: string): Promise<string | null> {
+      const { state, session } = await check(id);
+      return state === "signed_in" && session ? session.key : null;
+    },
+
+    /** Where this person can get a plan. The address holds a ticket for 30 minutes, so it is read when they ask and never kept. */
+    async plan(id: string): Promise<PlanAnswer> {
+      const session = await store.get(id);
+      const answer = session && (await readWallet(session.key));
+      const wallet = answer?.kind === "ok" ? answer.wallet : null;
+      return {
+        insideUrl: publikPage(wallet?.plan_embed_url, ["/embed/plan/"]) ?? publikPage(wallet?.embed_url, ["/embed/claim/"]),
+        url: publikPage(wallet?.top_up_url, ["/"]),
+        scriptUrl: `${origin}/embed.js`,
+      };
+    },
 
     /** Whether this server made the session ID in a cookie. Others are turned away before the store is asked. */
     isOurs: (id: string) => isSessionId(installSecret, id),

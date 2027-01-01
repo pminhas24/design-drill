@@ -16,7 +16,12 @@ type Reply = { status: number; body?: unknown };
 export async function startFakePublik(port = 0) {
   const installs: Install[] = [];
   const events: { key: string; body: Record<string, unknown> }[] = [];
+  const chats: { key: string; body: { model?: string; messages: { role: string; content: string }[] } }[] = [];
   const control = {
+    /** False: AI calls answer 402 until someone presses the button on the page with the plans. */
+    credit: true,
+    /** Sent for AI calls in place of the usual answer. */
+    chatReply: null as null | Reply,
     /** "hang" never answers. A reply is sent for every API call. */
     outage: null as null | "hang" | Reply,
     walletCalls: 0,
@@ -38,6 +43,8 @@ export async function startFakePublik(port = 0) {
     embed_url: i.claimed ? null : `${origin}/embed/claim/${i.code}`,
   });
 
+  const plans = () => ({ plan_embed_url: `${origin}/embed/plan/ticket`, top_up_url: `${origin}/wallet` });
+
   app.post("/api/v1/installs", (req, res) => {
     const b = req.body as Record<string, unknown>;
     if (b.app_token !== FAKE.appToken) return void res.status(401).json({ error: { type: "invalid_app_token", message: "Wrong app token." } });
@@ -54,7 +61,7 @@ export async function startFakePublik(port = 0) {
     control.walletCalls++;
     const i = byKey(req.headers.authorization);
     if (!i || i.revoked) return void res.status(401).json({ error: { type: i ? "key_revoked" : "invalid_api_key", message: "Key rejected." } });
-    res.json({ claim_state: i.claimed ? "claimed" : "anonymous", ...urls(i), account: i.claimed ? { handle: "fake-person" } : null });
+    res.json({ claim_state: i.claimed ? "claimed" : "anonymous", ...urls(i), ...(i.claimed && plans()), account: i.claimed ? { handle: "fake-person" } : null });
   });
   app.get("/api/v1/apps/:slug/installs", (req, res) => {
     control.listCalls++;
@@ -72,6 +79,27 @@ export async function startFakePublik(port = 0) {
     res.status(204).end();
   });
 
+  app.post("/api/v1/chat/completions", (req, res) => {
+    const i = byKey(req.headers.authorization);
+    if (!i || i.revoked) return void res.status(401).json({ error: { type: "invalid_api_key", message: "Key rejected." } });
+    const body = req.body as (typeof chats)[number]["body"];
+    chats.push({ key: i.key, body });
+    if (control.chatReply) return void res.status(control.chatReply.status).send(control.chatReply.body ?? "<html>busy</html>");
+    if (!control.credit) {
+      const error = { type: "insufficient_credit", message: "You have no publik credit left.", why: "Each explanation runs on a paid AI model.", features: ["Another explanation of a question"], ...plans() };
+      return void res.status(402).json({ error });
+    }
+    const content = body.messages[1]!.content.includes("learnerAnswer")
+      ? JSON.stringify({ good: "Fake AI: you named the main idea.", missing: "You did not say what happens when it fails.", improve: "Add one sentence about `failure`." })
+      : "Fake AI: think of a library. The books people ask for most are kept at the desk.\n\nA cache does the same for `data`.";
+    res.json({ object: "chat.completion", choices: [{ index: 0, message: { role: "assistant", content }, finish_reason: "stop" }] });
+  });
+
+  app.get("/embed/plan/ticket", (_req, res) => void res.type("html").send(PLAN_PAGE));
+  app.post("/embed/plan/ticket", (_req, res) => {
+    control.credit = true;
+    res.status(204).end();
+  });
   app.get("/embed.js", (_req, res) => void res.type("js").send(EMBED_SCRIPT));
   app.get(["/embed/claim/:code", "/claim/:code"], (_req, res) => void res.type("html").send(CLAIM_PAGE));
   app.post("/embed/claim/:code", (req, res) => {
@@ -88,6 +116,7 @@ export async function startFakePublik(port = 0) {
     origin,
     installs,
     events,
+    chats,
     control,
     close: () => {
       server.closeAllConnections();
@@ -108,6 +137,16 @@ document.getElementById("in").onclick = async () => {
   if (parent === window && back) location.assign(back); else say("done", true);
 };
 document.getElementById("no").onclick = () => say("close");
+</script>`;
+
+const PLAN_PAGE = `<!doctype html><meta charset="utf-8"><title>Fake plans</title>
+<body style="font-family:system-ui;padding:3rem 1.5rem;color:#111;background:#fff"><h1>Fake plans</h1>
+<button id="get">Get fake credit</button>
+<script>
+document.getElementById("get").onclick = async () => {
+  await fetch(location.pathname, { method: "POST" });
+  parent.postMessage({ source: "publik", type: "done", signed_in: true }, "*");
+};
 </script>`;
 
 const EMBED_SCRIPT = `window.Publik = { signIn: ({ embedUrl }) => new Promise((resolve) => {

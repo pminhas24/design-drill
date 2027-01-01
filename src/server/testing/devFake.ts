@@ -9,6 +9,8 @@ import { fileStore } from "../store.js";
 import { FAKE, startFakePublik } from "./fakePublik.js";
 
 const fake = await startFakePublik();
+// FAKE_CREDIT=0: shows what a person without publik credit sees.
+fake.control.credit = process.env.FAKE_CREDIT !== "0";
 const publik = createPublik({
   ...FAKE,
   store: fileStore(path.join(mkdtempSync(path.join(tmpdir(), "design-drill-")), "sessions.json")),

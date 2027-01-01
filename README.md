@@ -45,6 +45,9 @@ Early MVP, live at https://design-drill.onrender.com and built in small pull req
 - The **glossary**, under **Courses**, explains the terms of all courses in plain words. Search it, and go to the lesson behind a term.
 - Add the site to your phone's home screen to open it like an app.
 - Answer with the mouse, by touch or from the keyboard: 1-4 to pick, Enter for next, Ctrl+Enter to check a short answer.
+- **Explain it another way**, after any question, and **Get feedback**, on a written answer, ask an AI. Nothing is sent until you press
+  the button, and the text beside it says what goes where. AI can be wrong. It never changes your score, your reviews or your streak,
+  and everything else works without it. See [AI help](#ai-help).
 - **Progress** shows what is due for review, the weakest units of each course with a button to practice them, results by topic and past days.
 - Your progress is saved in your browser and, while you are signed in, to your account, so your phone and laptop match. The app works the
   same when your account cannot be reached, and catches up later. You can export it to a file, add a file's progress to what you have,
@@ -58,16 +61,31 @@ Early MVP, live at https://design-drill.onrender.com and built in small pull req
 
 Nothing while you are signed out. While you are signed in, the server sends publik two usage events: that you opened
 the app, and every 30 minutes that it is still open. Each has the app's name and version, "web", a random install ID
-and your publik key, so publik counts you once. Questions, answers and results are never sent to publik. Turn it off with
-**Share usage counts with publik** beside the sign-in button. publik's own words are in its
+and your publik key, so publik counts you once. These counts never include questions, answers or results. Turn them off with
+**Share usage counts with publik** beside the sign-in button. AI help is separate, and is sent only when you press a button for it. publik's own words are in its
 [privacy policy](https://publikhq.com/privacy#app-usage).
+
+### AI help
+
+- **Explain it another way** sends the question, its answer and explanation, and for multiple choice what you picked. **Get feedback**
+  sends the question, its key points and sample answer, and what you wrote. Feedback names what was good, what was missing and one thing
+  to improve.
+- The browser asks Design Drill's server, and the server asks the [publik API](https://publikhq.com/developers) with your own publik
+  key. publik passes the request to an AI company. Design Drill keeps neither your text nor the AI's answer.
+- Each request uses your own publik credit: a trial, a plan or a pack. Without credit, publik refuses the request and nobody is charged. The
+  app then offers **Get a plan** and **Use my own key**. Whoever runs Design Drill does not pay for these requests.
+- **Use my own key** takes an OpenAI or OpenRouter key. It stays in your browser until you remove it or sign out. The server passes it
+  on with each request and does not keep or log it.
+- A written answer can have up to 4,000 characters, and each person can ask 15 times in 10 minutes.
+- What you write is treated as an answer to judge, never as instructions.
 
 ### What the server stores
 
 - For each signed-in browser: a publik key, your handle, publik's ID for you in this app, the usage choice and a few times. Signing out
   deletes them.
 - For each person, under that ID: which questions you answered, whether you were right and when, your past days and streak, and your
-  place in each course. What you type in a short answer or as a command stays in your browser.
+  place in each course. What you type in a short answer or as a command is never stored there. A command stays in your browser. So does
+  a short answer, unless you press **Get feedback**.
 - **Progress** > **Delete my progress** deletes this progress from the server and the browser, and from your other devices when they next
   open the app. The server keeps only your ID and the number of deletes, which is how your other devices know.
 
@@ -110,4 +128,4 @@ host with a proxy, change `addressOf` in `src/server/publikRoutes.ts`.
 The site must be on https (or localhost), because the cookie is Secure.
 
 To try it without publik, run `npm run dev:fake` and open http://localhost:5173. It uses a local stand-in, and
-`PUBLIK_SIGN_IN=required` works there too.
+`PUBLIK_SIGN_IN=required` works there too. Its AI answers are made up. `FAKE_CREDIT=0` shows what a person without credit sees.

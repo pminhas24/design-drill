@@ -7,6 +7,7 @@ import { answer, currentStreak, dayKeyOf, setOpen, type DayKey, type OpenQuestio
 import { loadProgress, onProgressChange, saveProgress } from "./storage.js";
 import { Inline } from "./Blocks.js";
 import { BugButton } from "./BugButton.js";
+import { AiContext } from "./AiHelp.js";
 import { AccountPanel } from "./AccountPanel.js";
 import { useAccount } from "./useAccount.js";
 import { useSync } from "./useSync.js";
@@ -112,116 +113,118 @@ export function App() {
 
   // The header stays one element on every screen, so its buttons keep focus. The screen's class colors it.
   return (
-    <main className={`shell ${look.screen}`} style={look.style}>
-      <header className="top">
-        <h1>Design Drill</h1>
-        <span className="streak">{streak} day streak</span>
-        <BugButton screen={look.name ?? look.screen} />
-        <nav aria-label="Screens">
-          {(["home", "drill", "courses", "progress"] as const).map((screen) => (
-            <button key={screen} aria-current={tab === screen ? "page" : undefined} onClick={() => go({ screen })}>
-              {screen[0]!.toUpperCase() + screen.slice(1)}
-            </button>
-          ))}
-        </nav>
-      </header>
+    <AiContext value={account.signedIn}>
+      <main className={`shell ${look.screen}`} style={look.style}>
+        <header className="top">
+          <h1>Design Drill</h1>
+          <span className="streak">{streak} day streak</span>
+          <BugButton screen={look.name ?? look.screen} />
+          <nav aria-label="Screens">
+            {(["home", "drill", "courses", "progress"] as const).map((screen) => (
+              <button key={screen} aria-current={tab === screen ? "page" : undefined} onClick={() => go({ screen })}>
+                {screen[0]!.toUpperCase() + screen.slice(1)}
+              </button>
+            ))}
+          </nav>
+        </header>
 
-      <LookContext value={setLook}>
-        {route.screen === "home" && (
-          <HomeScreen
-            progress={progress}
-            today={today}
-            drill={{
-              answered: !session ? null : done && session.day !== today ? 0 : answered,
-              total: items.length,
-              right: items.filter((i) => session!.results[i.question.id]).length,
-              done: done && session.day === today,
-              yesterday: session !== null && !done && session.day !== today,
-            }}
-            onDrill={openDrill}
-            go={go}
-          />
-        )}
-        {route.screen === "progress" && <ProgressScreen progress={progress} today={today} onImport={importProgress} sync={sync} go={go} />}
-        {route.screen === "practice" && <PracticeScreen progress={progress} onChange={setProgress} onLeave={() => go({ screen: "drill" })} />}
-        {route.screen === "subjects" && <SubjectsScreen progress={progress} today={today} onChange={setProgress} onDone={() => go({ screen: "drill" })} />}
-        {route.screen === "courses" && <CoursesScreen progress={progress} today={today} go={go} />}
-        {route.screen === "glossary" && <GlossaryScreen go={go} />}
-        {(route.screen === "course" || route.screen === "item") && (
-          <CourseArea key={route.course} route={route} progress={progress} today={today} onChange={setProgress} go={go} />
-        )}
-      </LookContext>
+        <LookContext value={setLook}>
+          {route.screen === "home" && (
+            <HomeScreen
+              progress={progress}
+              today={today}
+              drill={{
+                answered: !session ? null : done && session.day !== today ? 0 : answered,
+                total: items.length,
+                right: items.filter((i) => session!.results[i.question.id]).length,
+                done: done && session.day === today,
+                yesterday: session !== null && !done && session.day !== today,
+              }}
+              onDrill={openDrill}
+              go={go}
+            />
+          )}
+          {route.screen === "progress" && <ProgressScreen progress={progress} today={today} onImport={importProgress} sync={sync} go={go} />}
+          {route.screen === "practice" && <PracticeScreen progress={progress} onChange={setProgress} onLeave={() => go({ screen: "drill" })} />}
+          {route.screen === "subjects" && <SubjectsScreen progress={progress} today={today} onChange={setProgress} onDone={() => go({ screen: "drill" })} />}
+          {route.screen === "courses" && <CoursesScreen progress={progress} today={today} go={go} />}
+          {route.screen === "glossary" && <GlossaryScreen go={go} />}
+          {(route.screen === "course" || route.screen === "item") && (
+            <CourseArea key={route.course} route={route} progress={progress} today={today} onChange={setProgress} go={go} />
+          )}
+        </LookContext>
 
-      {drill && !session && <DrillWaiting failed={failed} />}
-      {drill && session && !started && !done && (
-        <section className="intro">
-          <div className="panel">
-            <div className="pitch">
-              <h2>
-                {session.day !== today
-                  ? "Your last drill isn't finished"
-                  : answered === 0
-                    ? "Today's drill is ready"
-                    : "Today's drill is under way"}
-              </h2>
-              <p className="tagline">
-                {subjects.every((s) => s === null)
-                  ? "Five system design questions a day, each with a short explanation."
-                  : `Five questions a day from your courses, each with a short explanation. Today: ${listed(subjects.map((s) => s ?? "the system design drill"))}.`}
-              </p>
-              {answered > 0 && (
-                <p>
+        {drill && !session && <DrillWaiting failed={failed} />}
+        {drill && session && !started && !done && (
+          <section className="intro">
+            <div className="panel">
+              <div className="pitch">
+                <h2>
                   {session.day !== today
-                    ? `You've answered ${answered} of ${items.length} in yesterday's drill. Finish it, then start today's.`
-                    : `You've answered ${answered} of ${items.length} today.`}
+                    ? "Your last drill isn't finished"
+                    : answered === 0
+                      ? "Today's drill is ready"
+                      : "Today's drill is under way"}
+                </h2>
+                <p className="tagline">
+                  {subjects.every((s) => s === null)
+                    ? "Five system design questions a day, each with a short explanation."
+                    : `Five questions a day from your courses, each with a short explanation. Today: ${listed(subjects.map((s) => s ?? "the system design drill"))}.`}
                 </p>
-              )}
+                {answered > 0 && (
+                  <p>
+                    {session.day !== today
+                      ? `You've answered ${answered} of ${items.length} in yesterday's drill. Finish it, then start today's.`
+                      : `You've answered ${answered} of ${items.length} today.`}
+                  </p>
+                )}
+              </div>
+              <button className="primary" onClick={() => setStarted(true)}>
+                {answered === 0 ? "Start today's drill" : "Keep going"}
+              </button>
+              <button className="link choose" onClick={() => go({ screen: "subjects" })}>
+                Choose subjects
+              </button>
             </div>
-            <button className="primary" onClick={() => setStarted(true)}>
-              {answered === 0 ? "Start today's drill" : "Keep going"}
-            </button>
-            <button className="link choose" onClick={() => go({ screen: "subjects" })}>
-              Choose subjects
-            </button>
-          </div>
-          <ol className="topics" aria-label="Topics in this drill">
-            {items.map(({ question, label, style }, i) => {
-              const result = session.results[question.id];
-              return (
-                <li key={question.id} style={style}>
-                  <span className="tile">{i + 1}</span>
-                  <span className="name">{label}</span>
-                  {result !== undefined && (
-                    <span className={`result ${result ? "right" : "wrong"}`}>
-                      <Mark right={result} />
-                      {result ? "Right" : "Missed"}
-                    </span>
-                  )}
-                </li>
-              );
-            })}
-          </ol>
-        </section>
-      )}
+            <ol className="topics" aria-label="Topics in this drill">
+              {items.map(({ question, label, style }, i) => {
+                const result = session.results[question.id];
+                return (
+                  <li key={question.id} style={style}>
+                    <span className="tile">{i + 1}</span>
+                    <span className="name">{label}</span>
+                    {result !== undefined && (
+                      <span className={`result ${result ? "right" : "wrong"}`}>
+                        <Mark right={result} />
+                        {result ? "Right" : "Missed"}
+                      </span>
+                    )}
+                  </li>
+                );
+              })}
+            </ol>
+          </section>
+        )}
 
-      {drill && session && started && current && (
-        <QuestionCard
-          key={current.question.id}
-          question={current.question}
-          day={session.day}
-          last={progress.attempts[current.question.id]}
-          where={`Question ${items.indexOf(current) + 1} of ${items.length}, ${current.label}`}
-          open={open}
-          onAnswer={onAnswer}
-          onOpen={onOpen}
-        >
-          <Steps steps={items.map((i) => ({ id: i.question.id, label: i.label }))} results={session.results} current={current.question.id} />
-        </QuestionCard>
-      )}
+        {drill && session && started && current && (
+          <QuestionCard
+            key={current.question.id}
+            question={current.question}
+            day={session.day}
+            last={progress.attempts[current.question.id]}
+            where={`Question ${items.indexOf(current) + 1} of ${items.length}, ${current.label}`}
+            open={open}
+            onAnswer={onAnswer}
+            onOpen={onOpen}
+          >
+            <Steps steps={items.map((i) => ({ id: i.question.id, label: i.label }))} results={session.results} current={current.question.id} />
+          </QuestionCard>
+        )}
 
-      {drill && done && <Summary progress={progress} items={items} today={today} onStartToday={startToday} go={go} />}
-      <AccountPanel account={account} />
-    </main>
+        {drill && done && <Summary progress={progress} items={items} today={today} onStartToday={startToday} go={go} />}
+        <AccountPanel account={account} />
+      </main>
+    </AiContext>
   );
 }
 

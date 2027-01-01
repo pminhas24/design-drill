@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { AiHelp } from "./AiHelp.js";
 import { Inline } from "./Blocks.js";
 import { Command } from "./Command.js";
 import { Feedback } from "./Feedback.js";
@@ -98,6 +99,7 @@ function Choice({
           title={picked === shown.answer ? "Correct" : "Not quite"}
           explanation={question.explanation}
           onNext={next}
+          help={<AiHelp question={question} picked={open!.picked} />}
         />
       )}
     </>
@@ -151,7 +153,8 @@ function Short({
           <h3>Sample answer</h3>
           <p><Inline text={question.sampleAnswer} /></p>
           <p className="muted"><Inline text={question.explanation} /></p>
-          <p>Did your answer cover the main points?</p>
+          <AiHelp question={question} written={text} />
+          <p className="judge">Did your answer cover the main points?</p>
           <div className="row">
             <button className="primary" onClick={() => onAnswer(question.id, true)}>
               Yes, mostly

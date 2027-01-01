@@ -148,7 +148,24 @@ button.primary { border-color: transparent; background: var(--main); color: var(
 .feedback li::marker { color: var(--quiet); }
 .feedback h3 + p { margin-top: 6px; }
 .feedback .muted { margin-top: 12px; font-size: 17px; }
-.feedback .muted + p { margin: 28px 0 14px; padding-top: 24px; border-top: 1px solid var(--line); font-weight: 600; }
+.feedback .judge { margin: 28px 0 14px; padding-top: 24px; border-top: 1px solid var(--line); font-weight: 600; }
+
+/* Help from AI */
+.ai { margin-top: 28px; }
+.ai .small, .ai-setting .small { margin-top: 12px; color: var(--quiet); font-size: 15px; }
+.ai .confirm p + p, .ai .confirm ul + p { margin-top: 10px; }
+.ai .confirm .row, .ai .confirm > button, .ai .note-line { margin-top: 14px; }
+.ai .confirm ul { margin: 6px 0 0; }
+.reply { margin-bottom: 20px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 10px; overflow-wrap: break-word; }
+.reply p { margin-top: 10px; }
+.reply dl { margin: 0; }
+.reply dt { margin-top: 12px; font-weight: 600; }
+.reply dd { margin: 2px 0 0; }
+.own-key { display: grid; gap: 12px; max-width: 460px; margin-top: 16px; }
+.own-key label { display: grid; gap: 4px; font-weight: 500; }
+.own-key input, .own-key select { width: 100%; min-height: 48px; padding: 8px 12px; border: 1px solid var(--control); border-radius: 10px; background: var(--page); color: var(--text); font: inherit; font-size: 16px; }
+.own-key button { justify-self: start; }
+.ai-setting { margin-block: 4px; }
 
 /* A command to type */
 .command { display: flex; align-items: center; gap: 10px; padding-left: 16px; border: 1px solid var(--control); border-radius: 10px; font-family: ui-monospace, Consolas, Menlo, monospace; }

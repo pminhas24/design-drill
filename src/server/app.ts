@@ -2,6 +2,7 @@ import express from "express";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { health } from "../shared/health.js";
+import { aiRoutes } from "./aiRoutes.js";
 import { progressRoutes } from "./progressRoutes.js";
 import type { ProgressStore } from "./progressStore.js";
 import { APP_VERSION, type Publik } from "./publik.js";
@@ -20,6 +21,8 @@ export function createApp(clientDir?: string, publik: Publik | null = null, prog
     res.json(health(VERSION));
   });
   app.use("/api/publik", publikRoutes(publik, publik !== null && progress !== null));
+
+  if (publik) app.use("/api/ai", aiRoutes(publik));
 
   if (clientDir) {
     let page = readFileSync(path.join(clientDir, "index.html"), "utf8");
