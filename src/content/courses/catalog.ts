@@ -10,6 +10,7 @@ export const COURSES: CourseInfo[] = [
     units: 10,
     items: 63,
     questions: 262,
+    sizes: { basics: 5, passwords: 5, permissions: 5, cryptography: 6, network: 6, web: 7, coding: 6, cloud: 7, threats: 7, response: 7 },
     load: () => import("./cyber-security/index.js").then((m) => m.cyberSecurity),
   },
   {
@@ -20,6 +21,7 @@ export const COURSES: CourseInfo[] = [
     units: 10,
     items: 64,
     questions: 270,
+    sizes: { start: 6, requests: 6, data: 6, scale: 6, cache: 7, copies: 7, queues: 6, reliable: 6, links: 6, feeds: 6 },
     load: () => import("./system-design/index.js").then((m) => m.systemDesign),
   },
   {
@@ -30,6 +32,7 @@ export const COURSES: CourseInfo[] = [
     units: 10,
     items: 62,
     questions: 265,
+    sizes: { start: 6, files: 6, text: 6, pipes: 6, permissions: 6, services: 6, network: 6, scripts: 6, disks: 6, rescue: 6 },
     load: () => import("./linux/index.js").then((m) => m.linux),
   },
 ];

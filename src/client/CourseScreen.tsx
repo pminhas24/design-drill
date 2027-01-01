@@ -1,6 +1,6 @@
 import type { Course, Lesson, Test, Unit } from "../content/courses/types.js";
 import { itemsOf } from "../content/courses/types.js";
-import { continueItem, courseProgress, isDone, REVIEW, REVIEW_SIZE, reviewIds } from "../shared/course.js";
+import { continueItem, courseProgress, isDone, isTestedOut, needed, REVIEW, REVIEW_SIZE, reviewIds, testOutId, testOutIds } from "../shared/course.js";
 import type { CourseProgress, DayKey, Progress } from "../shared/daily.js";
 import { useLook } from "./look.js";
 import { Mark } from "./Mark.js";
@@ -55,11 +55,12 @@ export function CourseScreen({ course, progress, today, go }: Props) {
               <span className="tile">{i + 1}</span>
               <span className="name">
                 <strong>{unit.title}</strong>
-                <span className="muted">{`${unit.level}, ${unitItems(unit).filter((x) => isDone(c, x.id)).length} of ${unitItems(unit).length} done`}</span>
+                <span className="muted">{`${unit.level}, ${isTestedOut(c, unit.id) ? "tested out" : `${unitItems(unit).filter((x) => isDone(c, x.id)).length} of ${unitItems(unit).length} done`}`}</span>
               </span>
             </summary>
             <p>{unit.summary}</p>
             <Items items={unitItems(unit)} course={course.id} c={c} onOpen={open} />
+            {!unitItems(unit).every((x) => isDone(c, x.id)) && <TestOut unit={unit} c={c} onOpen={open} />}
           </details>
         ))}
         {course.finals.length > 0 && (
@@ -70,6 +71,20 @@ export function CourseScreen({ course, progress, today, go }: Props) {
         )}
       </div>
     </section>
+  );
+}
+
+/** Offers to skip a unit by showing that one knows it. */
+function TestOut({ unit, c, onOpen }: { unit: Unit; c: CourseProgress; onOpen: (item: string) => void }) {
+  const total = testOutIds(unit, 0).length;
+  const best = c.tests[testOutId(unit.id)];
+  return (
+    <div className="confirm review test-out">
+      <p>{`Know this already? Get ${needed(total)} of ${total} questions right, and the unit counts as done.${best ? ` Your best so far: ${best.correct} of ${best.total}.` : ""}`}</p>
+      <button aria-label={`Test out of ${unit.title}`} onClick={() => onOpen(testOutId(unit.id))}>
+        Test out
+      </button>
+    </div>
   );
 }
 
@@ -96,6 +111,8 @@ function Items({ items, course, c, onOpen }: ItemsProps) {
               <span className="name">{item.title}</span>
               {test ? (
                 <span className="result">{`Best ${test.correct} of ${test.total}`}</span>
+              ) : isDone(c, item.id) && !(item.id in c.lessons) ? (
+                <span className="result muted">Tested out</span>
               ) : isDone(c, item.id) ? (
                 <span className="result right">
                   <Mark right />

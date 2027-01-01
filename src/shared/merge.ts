@@ -141,7 +141,7 @@ export function forAccount(p: Progress, now: number): Progress {
   const ahead = p.streak.lastDay !== null && p.streak.lastDay > tomorrow;
   return {
     version: 1,
-    attempts: keep(p.attempts, ({ box, due, lastCorrect, at, spot }) => ({ box, due: due > latest ? latest : due, lastCorrect, ...(at === undefined ? {} : { at: time(at) }), ...(spot === undefined ? {} : { spot }) })),
+    attempts: keep(p.attempts, ({ box, due, lastCorrect, at, missed, spot }) => ({ box, due: due > latest ? latest : due, lastCorrect, ...(at === undefined ? {} : { at: time(at) }), ...(missed ? { missed } : {}), ...(spot === undefined ? {} : { spot }) })),
     streak: ahead ? emptyProgress().streak : { count: p.streak.count, lastDay: p.streak.lastDay },
     history: keep(p.history, ({ correct, total }, day) => (day <= tomorrow ? { correct, total } : null)),
     session: p.session && session(p.session),

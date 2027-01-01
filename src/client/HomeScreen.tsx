@@ -80,7 +80,7 @@ function Returning({ progress, today, drill, onDrill, go, course: id }: Props & 
   return (
     <section>
       <Panel title={info.title}>
-        <Meter done={doneCount(c)} total={info.items} />
+        <Meter done={doneCount(c, info.sizes)} total={info.items} />
         {course && !next ? (
           <>
             <p>You have finished every lesson and test.</p>

@@ -1,13 +1,17 @@
 import { Inline } from "./Blocks.js";
 import { useRef, useState, type ChangeEvent, type ReactNode } from "react";
+import { COURSES } from "../content/courses/catalog.js";
 import { QUESTIONS } from "../content/questions.js";
 import { topicLabel } from "../content/types.js";
 import type { DayKey, Progress } from "../shared/daily.js";
-import { BANK, drillPlan } from "../shared/drill.js";
+import { practiceId, REVIEW, reviewIds, weakUnits } from "../shared/course.js";
+import { BANK, drillPlan, startedCourses } from "../shared/drill.js";
 import { pastDays, reviews, topicResults } from "../shared/stats.js";
 import { exportProgress, importProgress, type ImportResult } from "../shared/transfer.js";
 import type { Sync } from "./useSync.js";
-import { topicStyle } from "./topicColors.js";
+import { topicStyle, unitStyle } from "./topicColors.js";
+import { loadedCourses, useCourses } from "./useCourse.js";
+import type { Route } from "./useRoute.js";
 import { useFocusOnMount } from "./useFocusOnMount.js";
 
 const DAYS_SHOWN = 30;
@@ -18,12 +22,14 @@ type Props = {
   /** Adds a file's progress to what is here. Returns false if the browser could not save it. */
   onImport: (p: Progress) => boolean;
   sync: Sync;
+  go: (to: Route) => void;
 };
 
-export function ProgressScreen({ progress, today, onImport, sync }: Props) {
+export function ProgressScreen({ progress, today, onImport, sync, go }: Props) {
   const heading = useFocusOnMount<HTMLHeadingElement>();
   const days = pastDays(progress);
   const { due, upcoming } = reviews(QUESTIONS, progress, today);
+  const courses = COURSES.map(({ id, title }) => ({ id, title, count: reviewIds(progress, id, today).length })).filter((c) => c.count > 0);
 
   return (
     <div className="column body">
@@ -31,10 +37,25 @@ export function ProgressScreen({ progress, today, onImport, sync }: Props) {
         <h2 id="due-heading" ref={heading} tabIndex={-1}>
           Due for review
         </h2>
-        {due.length === 0 ? (
-          <p>Nothing is due today.</p>
-        ) : (
+        {courses.length > 0 && (
+          <ul className="rows">
+            {courses.map(({ id, title, count }) => (
+              <li key={id}>
+                <div>
+                  <strong>{title}</strong>
+                  <p className="muted">{`${count} ${count === 1 ? "question" : "questions"}`}</p>
+                </div>
+                <button aria-label={`Review ${title}`} onClick={() => go({ screen: "item", course: id, item: REVIEW })}>
+                  Review
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        {due.length === 0 && courses.length === 0 && <p>Nothing is due today.</p>}
+        {due.length > 0 && (
           <>
+            {courses.length > 0 && <h3>System design drill</h3>}
             <p>{drillPlan(progress).subjects.includes(BANK) ? "Your daily drill brings these back, a few at a time." : "These are from the system design drill, which is not among your drill's subjects."}</p>
             <ul>
               {due.map(({ question }) => (
@@ -50,8 +71,10 @@ export function ProgressScreen({ progress, today, onImport, sync }: Props) {
         )}
       </section>
 
+      <WeakSpots progress={progress} go={go} />
+
       <section aria-labelledby="topics-heading">
-        <h2 id="topics-heading">Results by topic</h2>
+        <h2 id="topics-heading">{startedCourses(progress).length > 0 ? "System design drill by topic" : "Results by topic"}</h2>
         <table className="results">
           <thead>
             <tr>
@@ -99,6 +122,52 @@ export function ProgressScreen({ progress, today, onImport, sync }: Props) {
       {sync.on && <SavedProgress sync={sync} />}
       <Transfer progress={progress} today={today} onImport={onImport} sync={sync} />
     </div>
+  );
+}
+
+/** The weakest units of each course the person has started. */
+function WeakSpots({ progress, go }: Pick<Props, "progress" | "go">) {
+  const started = startedCourses(progress);
+  const { ready, failed } = useCourses(started);
+  if (started.length === 0) return null;
+  return (
+    <section aria-labelledby="weak-heading">
+      <h2 id="weak-heading">Weak spots</h2>
+      {!ready ? (
+        <p role="status">{failed ? "Your courses did not load. Check your connection." : "Opening your courses…"}</p>
+      ) : (
+        <>
+          <p>The units with the largest share of missed questions. A question leaves this count once you get it right on a later day.</p>
+          {started.map((id) => {
+            const course = loadedCourses([id])!.get(id)!;
+            const weak = weakUnits(course, progress);
+            return (
+              <div key={id} className="weak">
+                <h3>{course.title}</h3>
+                {weak.length === 0 ? (
+                  <p className="muted">No weak units so far.</p>
+                ) : (
+                  <ul className="rows">
+                    {weak.map(({ unit, index, answered, missed }) => (
+                      <li key={unit.id} style={unitStyle(index)}>
+                        <span className="tile">{index + 1}</span>
+                        <div>
+                          <strong>{unit.title}</strong>
+                          <p className="muted">{`${missed} of ${answered} answered questions missed`}</p>
+                        </div>
+                        <button aria-label={`Practice ${unit.title}`} onClick={() => go({ screen: "item", course: id, item: practiceId(unit.id) })}>
+                          Practice
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            );
+          })}
+        </>
+      )}
+    </section>
   );
 }
 
@@ -169,7 +238,7 @@ function SavedProgress({ sync }: { sync: Sync }) {
   );
 }
 
-function Transfer({ progress, today, onImport, sync }: Props) {
+function Transfer({ progress, today, onImport, sync }: Omit<Props, "go">) {
   const [result, setResult] = useState<ImportResult | null>(null);
   const [imported, setImported] = useState<"saved" | "unsaved" | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);

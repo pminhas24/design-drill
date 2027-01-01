@@ -30,6 +30,8 @@ Early MVP, live at https://design-drill.onrender.com and built in small pull req
 - **Courses** has whole subjects. A course has units, a unit has short lessons and a quiz. Everything is open from the start, and
   **Continue** takes you to what is next. In a lesson, questions you miss come back at the end until you get them right, and the score
   counts your first try. They also come back in the course's review.
+- **Test out** in a unit you know already: two questions from each of its lessons, and with 80% right the whole unit counts as done. If
+  you get fewer right, you see which lessons to take.
 - When a question comes back, its answers are in a new order, and the right one is never where it was last time.
 - The **Cyber Security** course goes from the basics to an advanced level in 10 units and 51 lessons. It ends with a final test and a
   capstone, where you find the weaknesses in a realistic system and choose the fixes. Each lesson links its sources.
@@ -43,7 +45,7 @@ Early MVP, live at https://design-drill.onrender.com and built in small pull req
 - The **glossary**, under **Courses**, explains the terms of all courses in plain words. Search it, and go to the lesson behind a term.
 - Add the site to your phone's home screen to open it like an app.
 - Answer with the mouse, by touch or from the keyboard: 1-4 to pick, Enter for next, Ctrl+Enter to check a short answer.
-- **Progress** shows results by topic, past days and what is due for review.
+- **Progress** shows what is due for review, the weakest units of each course with a button to practice them, results by topic and past days.
 - Your progress is saved in your browser and, while you are signed in, to your account, so your phone and laptop match. The app works the
   same when your account cannot be reached, and catches up later. You can export it to a file, add a file's progress to what you have,
   and delete all of it under **Progress**.
