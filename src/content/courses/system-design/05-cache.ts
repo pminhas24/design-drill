@@ -48,7 +48,7 @@ export const cache: Unit = {
         "> Delete on change, set a TTL as a safety net, and read the source when it really matters.",
       ],
       questions: [
-        drill("cache-2/1", "caching-1", "Page views do not write anything, so write-through has nothing to do. Rare changes are a reason for a cache, not against one, and a browser can hold neither everyone's data nor keep it private."),
+        drill("cache-2/1", "caching-1", "Page views do not write anything, so write-through has nothing to do. Rare changes are a reason for a cache, not against one, and write-back would risk losing changes to speed up writes that hardly ever happen."),
         drill("cache-2/2", "caching-8", "Waiting for the database describes write-through. Readers of this cache get the newest value, and the database gets fewer writes, because many are combined."),
         pick("cache-2/3", 3, "With cache-aside, the app should write to the database first and delete the cached entry afterwards. What can go wrong in the other order?", ["A reader in between puts the old value back into the cache", "A reader in between gets an error, as the entry has been removed", "The delete also removes the row that is about to be changed", "The database refuses a write when the cache has no such entry"], "The entry is gone, a reader misses, loads the old value and stores it, and only then does the write happen. Now the cache is stale until its TTL runs out. A miss is no error, and the two stores know nothing about each other, so neither deletes from the other or waits for it."),
       ],
@@ -98,7 +98,7 @@ export const cache: Unit = {
       questions: [
         drill("cache-4/1", "networking-6", "Visitors cannot be asked on every release, switching the CDN off does not clear browsers, and a long life under the same name makes it worse."),
         pick("cache-4/2", 2, "A CDN stored the page \"My account\" of one customer and showed it to others. Which header on that page would have prevented this?", ["`Cache-Control: private`", "`Cache-Control: public`", "`Cache-Control: max-age=60`", "`Cache-Control: immutable`"], "`private` keeps an answer out of shared caches, and only the customer's own browser may store it. `public` invites the mistake, a life of 60 seconds makes it last a minute, and `immutable` only says that the content will not change."),
-        drill("cache-4/3", "networking-1", "A CDN does not always shrink images, it stores copies of files and not your data, and it works with HTTPS."),
+        drill("cache-4/3", "networking-1", "There are now more copies and not fewer, and after a change the old ones stay until they expire or are cleared."),
       ],
       sources: [mdn("HTTP caching", "Web/HTTP/Guides/Caching"), mdn("Cache-Control", "Web/HTTP/Reference/Headers/Cache-Control")],
     },
@@ -144,7 +144,7 @@ export const cache: Unit = {
       questions: [
         drill("cache-6/1", "storage-2", "Logs do use disk space, indexes are still needed, and reads are not what the log is for."),
         drill("cache-6/2", "storage-6", "Accepting the loss wastes the log that you have, and a log is played forward from the backup, not backwards."),
-        drill("cache-6/3", "storage-4", "Size, users and a shorter gap are worth thinking about, but none of them tells you whether the files can be read."),
+        drill("cache-6/3", "storage-4", "A second copy, a shorter gap and a message that the job has finished are all useful, but none of them tells you whether the files can be read."),
       ],
       sources: [pg("Write-ahead logging", "wal-intro"), pg("Point-in-time recovery", "continuous-archiving"), link("RocksDB: Compaction", "https://github.com/facebook/rocksdb/wiki/Compaction"), sre("Data integrity", "sre-book/data-integrity")],
     },
