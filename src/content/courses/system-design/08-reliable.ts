@@ -49,7 +49,7 @@ export const reliable: Unit = {
       ],
       questions: [
         drill("reliable-2/1", "reliability-8", "3 counts only one layer, 6 adds where you should multiply, and 27 would need a third layer that retries."),
-        drill("reliable-2/2", "reliability-2"),
+        drill("reliable-2/2", "reliability-2", "It changes when a retry is sent, not what it does, so a repeated request can still be carried out twice."),
         pick("reliable-2/3", 2, "A circuit breaker opened 30 seconds ago, because the payment service returned only errors. What should it do now?", ["Let a few calls through, and close again only if they work", "Let all calls through, as 30 seconds are enough for a restart", "Stay open until someone on the team has closed it by hand", "Send each call twice, so that at least one of them gets through"], "A few test calls show whether the service has recovered, without flooding it. All calls at once could knock it over again. Waiting for a person makes a short problem long, and doubled calls are the last thing that a weak service needs."),
       ],
       sources: [builders("Timeouts, retries, and backoff with jitter", "timeouts-retries-and-backoff-with-jitter"), azure("Circuit Breaker pattern", "patterns/circuit-breaker"), sre("Addressing cascading failures", "sre-book/addressing-cascading-failures")],

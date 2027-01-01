@@ -17,7 +17,7 @@ export const QUESTIONS: Question[] = [
       "Cache-aside: read from the cache, and on a miss load from the database and store it",
       "Write-through for every page view",
       "No cache, because profiles can change",
-      "Cache the whole database in the browser",
+      "Write-back: change the cache, and save to the database once an hour",
     ],
     answer: 0,
     explanation:
@@ -184,13 +184,13 @@ export const QUESTIONS: Question[] = [
     prompt: "What does a load balancer's health check let it do?",
     choices: [
       "Stop sending traffic to servers that are failing",
-      "Encrypt traffic between servers",
-      "Compress responses",
-      "Store user sessions",
+      "Restart a server that has stopped answering",
+      "Add servers when the traffic grows",
+      "Send each user to the server that is nearest",
     ],
     answer: 0,
     explanation:
-      "The balancer probes each backend on a schedule. When a backend stops answering correctly, it is taken out of rotation until it recovers.",
+      "The balancer probes each backend on a schedule. When a backend stops answering correctly, it is taken out of rotation until it recovers. Restarting it or adding more is the job of other tools, such as autoscaling.",
   },
   {
     id: "load-balancing-2",
@@ -212,9 +212,9 @@ export const QUESTIONS: Question[] = [
     prompt: "What is the main downside of sticky sessions?",
     choices: [
       "Load can become uneven, and a server failure loses the sessions pinned to it",
-      "They make HTTPS impossible",
-      "They double database writes",
-      "They only work with UDP",
+      "Every server has to hold the sessions of all users",
+      "Users are signed out each time a server is added",
+      "Each request waits while the balancer asks every server",
     ],
     answer: 0,
     explanation:
@@ -368,9 +368,9 @@ export const QUESTIONS: Question[] = [
     prompt: "What is the cost of adding many indexes to a table?",
     choices: [
       "Writes get slower and storage grows, because every index must be updated",
-      "Reads always get slower",
-      "The table can no longer have a primary key",
-      "Transactions stop working",
+      "Reads have to go through every index before they find a row",
+      "The rows are sorted again on disk each time an index is added",
+      "Only one transaction at a time can use the table",
     ],
     answer: 0,
     explanation:
@@ -542,9 +542,9 @@ export const QUESTIONS: Question[] = [
     prompt: "What does synchronous replication give you that asynchronous replication does not?",
     choices: [
       "A confirmed write already exists on the replica, so a primary crash loses nothing acknowledged",
-      "Faster writes",
-      "No need for a primary",
-      "Unlimited write throughput",
+      "Faster writes, as two machines share the work of each one",
+      "Writes on any machine, as all of them are equal",
+      "Writes that go on even when the replica is unreachable",
     ],
     answer: 0,
     explanation:
@@ -571,9 +571,9 @@ export const QUESTIONS: Question[] = [
       "Why can read replicas not fix a database that is overloaded by writes?",
     choices: [
       "Every replica has to apply every write as well",
-      "Replicas cannot store the same tables as the primary",
+      "Each replica holds only a part of the tables",
       "Replicas refuse connections while the primary is busy",
-      "Reads and writes always use the same network cable",
+      "Writes go to the replicas first and then to the primary",
     ],
     answer: 0,
     explanation:
@@ -588,9 +588,9 @@ export const QUESTIONS: Question[] = [
       "A teammate runs DELETE without a WHERE clause on the primary database. Why do the replicas not save you?",
     choices: [
       "They copy the delete too, usually within moments",
-      "They only store indexes",
-      "They stop working when the primary changes",
-      "They keep every old version of each row forever",
+      "They hold only the rows that were read lately",
+      "They refuse reads until the primary has its rows back",
+      "They keep the rows, but can never become the primary",
     ],
     answer: 0,
     explanation:
@@ -695,12 +695,12 @@ export const QUESTIONS: Question[] = [
     choices: [
       "The data or write load is too large for one machine",
       "To make every query faster automatically",
-      "To avoid needing backups",
-      "To remove the need for indexes",
+      "To have a full copy ready when a machine fails",
+      "To make transactions across many customers simpler",
     ],
     answer: 0,
     explanation:
-      "Sharding splits data across machines so each holds part of it. It adds capacity for storage and writes, but queries that span shards get harder.",
+      "Sharding splits data across machines so each holds part of it. It adds capacity for storage and writes, but queries and transactions that span shards get harder. Full copies are what replicas are for.",
   },
   {
     id: "partitioning-2",
@@ -713,7 +713,7 @@ export const QUESTIONS: Question[] = [
       "Hot shards, because letters are not evenly common",
       "Messages arrive out of order everywhere",
       "Usernames can no longer be unique",
-      "Indexes stop working",
+      "Each message has to be stored on every shard",
     ],
     answer: 0,
     explanation:
@@ -1038,7 +1038,7 @@ export const QUESTIONS: Question[] = [
       "Put an email job on a queue and let a worker send it",
       "Send the email before creating the account",
       "Retry the email in a loop inside the request",
-      "Skip the email",
+      "Give the email service a time limit of 3 seconds",
     ],
     answer: 0,
     explanation:
@@ -1054,8 +1054,8 @@ export const QUESTIONS: Question[] = [
     choices: [
       "Make processing idempotent, for example by recording each message id it has handled",
       "Acknowledge before processing",
-      "Use a bigger queue",
-      "Process messages in random order",
+      "Run a single consumer, so that no two can take the same message",
+      "Have the queue deliver the messages in strict order",
     ],
     answer: 0,
     explanation:
@@ -1069,9 +1069,9 @@ export const QUESTIONS: Question[] = [
     prompt: "What is a dead-letter queue for?",
     choices: [
       "Holding messages that keep failing so they stop blocking the main queue",
-      "Storing deleted user accounts",
-      "Speeding up message delivery",
-      "Encrypting messages at rest",
+      "Holding urgent messages so that they are handled before the others",
+      "Keeping a copy of every message so that the queue can be replayed",
+      "Holding new messages for as long as no worker is running",
     ],
     answer: 0,
     explanation:
@@ -1207,10 +1207,10 @@ export const QUESTIONS: Question[] = [
     difficulty: 1,
     kind: "choice",
     prompt: "An endpoint returns a user's entire order history in one response. What should you add first?",
-    choices: ["Pagination", "A second database", "WebSockets", "A larger timeout"],
+    choices: ["Pagination", "A cache in front of the endpoint", "Compression of the response", "A larger timeout"],
     answer: 0,
     explanation:
-      "Unbounded lists grow until responses are slow and huge. Pagination returns a page at a time, and cursor-based pages stay stable while new orders arrive.",
+      "Unbounded lists grow until responses are slow and huge. Pagination returns a page at a time, and cursor-based pages stay stable while new orders arrive. Compression and caching make a huge response cheaper to send, but it goes on growing.",
   },
   {
     id: "api-design-2",
@@ -1390,9 +1390,9 @@ export const QUESTIONS: Question[] = [
     prompt: "Why add random jitter to retry backoff?",
     choices: [
       "So many clients do not retry at the same instant and overload the server again",
-      "To make retries faster",
-      "To encrypt retry traffic",
-      "To guarantee every retry succeeds",
+      "To bring the first retry forward for most clients",
+      "To let the server tell a retry from a new request",
+      "To make sure that no request is carried out twice",
     ],
     answer: 0,
     explanation:
@@ -1707,13 +1707,13 @@ export const QUESTIONS: Question[] = [
     prompt: "What is the main benefit of serving images through a CDN?",
     choices: [
       "Files come from a server near the user, which cuts latency and load on your origin",
-      "Images become smaller automatically in every case",
-      "It replaces your database",
-      "It removes the need for HTTPS",
+      "Your origin no longer has to store the images at all",
+      "A changed image reaches every visitor at the same moment",
+      "Each image is stored only once, which makes storage cheaper",
     ],
     answer: 0,
     explanation:
-      "A CDN keeps copies of static files at edge locations around the world. Users download from a nearby edge instead of your origin, which is faster and spares your servers.",
+      "A CDN keeps copies of static files at edge locations around the world. Users download from a nearby edge instead of your origin, which is faster and spares your servers. The origin still keeps the originals.",
   },
   {
     id: "networking-2",
@@ -1721,10 +1721,10 @@ export const QUESTIONS: Question[] = [
     difficulty: 2,
     kind: "choice",
     prompt: "A chat app needs the server to push new messages to clients instantly. Which is the usual choice?",
-    choices: ["WebSockets", "Polling every 10 minutes", "Email", "A nightly batch job"],
+    choices: ["WebSockets", "Polling once a minute", "A webhook to each phone", "A short cache time on the chat page"],
     answer: 0,
     explanation:
-      "WebSockets keep a two-way connection open, so the server can send a message the moment it arrives. Server-sent events are an option for one-way pushes.",
+      "WebSockets keep a two-way connection open, so the server can send a message the moment it arrives. Server-sent events are an option for one-way pushes. A webhook needs an address that the server can call, and phones and browsers do not have one.",
   },
   {
     id: "networking-3",
@@ -1875,7 +1875,7 @@ export const QUESTIONS: Question[] = [
     prompt: "Where should a video-sharing app store the video files themselves?",
     choices: [
       "Object storage, with the database holding metadata and the file's location",
-      "A text column in the main relational table",
+      "A binary column in the main relational table",
       "In each web server's local memory",
       "In the cache only",
     ],
@@ -1925,8 +1925,8 @@ export const QUESTIONS: Question[] = [
       "Your database is backed up every night. What else do you need before you can trust those backups?",
     choices: [
       "Regular test restores",
-      "A bigger backup file",
-      "A second database user",
+      "A message each night that the backup job has finished",
+      "A second copy of each backup on another disk",
       "A shorter gap between the backups",
     ],
     answer: 0,
