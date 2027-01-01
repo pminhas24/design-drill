@@ -40,7 +40,7 @@ export function Command({ question, open, onAnswer, onOpen }: Pick<Props, "open"
   };
   const check = () => {
     const read = readCommand(text);
-    if (read.ok) onAnswer(question.id, checkCommand(text, question.accept).correct, { picked: 0, text });
+    if (read.ok) onAnswer(question.id, checkCommand(text, question.accept, question.home).correct, { picked: 0, text });
     else {
       setProblem(read.problem);
       input.current?.focus();
@@ -48,7 +48,7 @@ export function Command({ question, open, onAnswer, onOpen }: Pick<Props, "open"
   };
 
   if (checked) {
-    const { correct, hint } = checkCommand(text, question.accept);
+    const { correct, hint } = checkCommand(text, question.accept, question.home);
     const shown = question.accept[0]!;
     return (
       <>

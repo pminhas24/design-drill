@@ -77,6 +77,13 @@ describe("commands that differ", () => {
     ["cmd 2>&1 >f", "cmd >f 2>&1"],
   ])("%s is not %s", (typed, accepted) => expect(ok(typed, accepted)).toBe(false));
 
+  it("takes ~/ and the folder one is in as the same only at home", () => {
+    expect(checkCommand("cat ~/notes.txt > /home/noor/b.txt", ["cat notes.txt > b.txt"], true).correct).toBe(true);
+    expect(checkCommand("cat notes.txt", ["cat ~/notes.txt"], true).correct).toBe(true);
+    expect(checkCommand("cat ~/notes.txt", ["cat notes.txt"]).correct).toBe(false);
+    expect(checkCommand("ls ~", ["ls /"], true).correct).toBe(false);
+  });
+
   it("accepts any of the listed ways", () => {
     expect(ok("chmod +x a.sh", "chmod u+x a.sh", "chmod +x a.sh")).toBe(true);
   });

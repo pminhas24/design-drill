@@ -56,6 +56,8 @@ export type CommandBody = Base & {
    * care of (see `readCommand`), so list only ways that differ in more than that.
    */
   accept: string[];
+  /** True when the question says that the person is in their home folder: `~/notes.txt` is then the same as `notes.txt`. */
+  home?: boolean;
   /** What the shown command might print. Empty when it prints nothing. */
   output: string;
 };
