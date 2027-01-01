@@ -2,7 +2,6 @@
 
 The third course: 10 units with about 50 short lessons. Each unit ends with a quiz of eight questions. The course ends with a final
 test and a capstone. About half of the questions ask for a typed command.
-Units 1 to 9 are in the app. The rest follows in pull requests of about three units.
 
 | Unit | Level | Lessons |
 |---|---|---|

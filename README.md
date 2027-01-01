@@ -15,7 +15,7 @@ Early MVP, live at https://design-drill.onrender.com and built in small pull req
 3. Daily quiz flow with streaks, spaced review of missed questions and extra practice
 4. Sign in with publik (**required** on the live site)
 5. Free deploy on Render and Neon ([steps](docs/DEPLOY.md)) and the publik listing ([text and status](docs/LISTING.md), submitted)
-6. Courses: Cyber Security, System Design, and Linux in the making ([how to add one](CONTRIBUTING.md#adding-a-course))
+6. Courses: Cyber Security, System Design, and Linux and the Command Line ([how to add one](CONTRIBUTING.md#adding-a-course))
 7. AI explanations and short-answer feedback through the publik API
 
 ## Using it
@@ -33,7 +33,8 @@ Early MVP, live at https://design-drill.onrender.com and built in small pull req
   streaming. It ends with a final test and a capstone, where you choose a design, find its weak points and prepare it for ten times
   the traffic. Here is the [outline](docs/SYSTEM_DESIGN.md).
 - The **Linux and the Command Line** course starts from zero as well. In many of its questions you type the command yourself. It is only
-  compared with the right ones, never run. Its first units are here, and the [outline](docs/LINUX.md) shows what follows.
+  compared with the right ones, never run. It has 10 units, 50 lessons and 265 questions, and ends with a broken server that you diagnose
+  and repair step by step. The [outline](docs/LINUX.md) lists everything.
 - The **glossary**, under **Courses**, explains the terms of all courses in plain words. Search it, and go to the lesson behind a term.
 - Add the site to your phone's home screen to open it like an app.
 - Answer with the mouse, by touch or from the keyboard: 1-4 to pick, Enter for next, Ctrl+Enter to check a short answer.
