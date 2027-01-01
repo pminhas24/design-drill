@@ -25,11 +25,11 @@ export const COURSES: CourseInfo[] = [
   {
     id: "linux",
     title: "Linux and the Command Line",
-    summary: "How to work on a Linux computer by typing, from the first command to repairing a server. It starts from zero, and new units are being added.",
+    summary: "How to work on a Linux computer by typing, from the first command to repairing a server. It starts from zero and ends with a broken server that you repair.",
     levels: "Beginner to advanced",
-    units: 9,
-    items: 54,
-    questions: 207,
+    units: 10,
+    items: 62,
+    questions: 265,
     load: () => import("./linux/index.js").then((m) => m.linux),
   },
 ];

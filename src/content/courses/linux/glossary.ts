@@ -89,4 +89,10 @@ export const glossary: Entry[] = [
   ["fstab", "The file /etc/fstab. It lists what is mounted when the machine starts.", "disks-4"],
   ["tar", "Packs many files into one archive and unpacks them again.", "disks-5"],
   ["3-2-1 rule", "Three copies, on two kinds of storage, one of them in another place.", "disks-5", ["3-2-1"]],
+  ["Unattended upgrades", "The program on Ubuntu and Debian that installs security updates by itself.", "rescue-1", ["unattended-upgrades"]],
+  ["Firewall (Linux)", "Decides which ports of a machine can be reached. On Ubuntu you set it with `ufw`.", "rescue-2", ["firewall"]],
+  ["ufw", "The simple firewall tool of Ubuntu. Allow SSH before you enable it.", "rescue-2"],
+  ["Swap", "Space on the disk that is used when memory runs short. It is far slower than memory.", "rescue-4"],
+  ["OOM killer", "The part of the kernel that ends a process when no memory is left.", "rescue-4"],
+  ["502 Bad Gateway", "The web server works, but it gets no proper answer from the program behind it.", "rescue-5", ["502"]],
 ];
