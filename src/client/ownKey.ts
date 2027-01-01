@@ -36,7 +36,7 @@ const subscribe = (l: () => void) => {
 
 /** The person's own key for AI help, kept in this browser only. Null while they use their publik credit. */
 export function useOwnKey(): OwnKey | null {
-  const raw = useSyncExternalStore(subscribe, read);
+  const raw = useSyncExternalStore(subscribe, read, () => null);
   try {
     const own: unknown = JSON.parse(raw ?? "null");
     return isOwnKey(own) ? own : null;

@@ -248,6 +248,46 @@ describe("required sign-in", () => {
     expect(button("Progress")).toBeNull();
   });
 
+  it("opens at once for someone who was signed in at the last visit, also without a connection", async () => {
+    mark();
+    answers.status = { ...signedIn, required: true };
+    await open();
+    cleanup();
+    answers.status = "fail";
+    render(<App />);
+    expect(button("Start today's drill")).not.toBeNull();
+    await settle();
+    expect(button("Start today's drill")).not.toBeNull();
+    expect(screen.getByText("Signed in with publik as @sam.")).toBeTruthy();
+  });
+
+  it("closes again as soon as the server says that the sign-in is over, and stays closed without a connection", async () => {
+    mark();
+    answers.status = { ...signedIn, required: true };
+    await open();
+    cleanup();
+    answers.status = { ...out, required: true, state: "expired" };
+    await open();
+    expect(button("Start today's drill")).toBeNull();
+    cleanup();
+    answers.status = "fail";
+    await open();
+    expect(button("Start today's drill")).toBeNull();
+  });
+
+  it("asks for a sign-in after signing out, also without a connection", async () => {
+    mark();
+    answers.status = { ...signedIn, required: true };
+    await open();
+    fireEvent.click(button("Sign out")!);
+    await waitFor(() => expect(button(NAME)).not.toBeNull());
+    cleanup();
+    answers.status = "fail";
+    await open();
+    expect(button("Start today's drill")).toBeNull();
+    expect(button("Retry")).not.toBeNull();
+  });
+
   it("does not open when the server cannot be reached, and offers Retry", async () => {
     mark();
     answers.status = "fail";

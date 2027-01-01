@@ -97,7 +97,7 @@ Do not set `NODE_ENV`, `PORT` or `RENDER`: Render sets them.
 
 | Limit | What it means here |
 |---|---|
-| Render stops the app after 15 minutes without visitors | The next visitor waits about a minute. Files on its disk are lost, which is why sign-ins are in Neon. |
+| Render stops the app after 15 minutes without visitors | A first-time visitor waits about a minute. Others open the copy in their browser at once. Files on its disk are lost, which is why sign-ins are in Neon. |
 | Render: 750 hours a month for the workspace | Enough for one app that never sleeps. |
 | Render Hobby: 5 GB of traffic a month | Without a card, Render suspends free services for the rest of the month instead of charging. |
 | Neon: 100 compute hours a month, asleep after 5 minutes without queries | About 400 hours awake at the smallest size. |

@@ -7,6 +7,8 @@ import { parseRoute } from "./useRoute.js";
 
 /** Long enough that a free database can sleep between visits, short enough that two devices feel like one. */
 const EVERY_MS = 5 * 60_000;
+/** After a save that failed. */
+const RETRY_MS = 60_000;
 /** Browsers finish a request after the page closes only if it is smaller than 64 KB. */
 const KEEPALIVE_MAX = 60_000;
 
@@ -30,6 +32,8 @@ export function useSync(on: boolean, progress: Progress, show: (p: Progress) => 
   latest.current = { on, progress, show };
   const [saved, setSaved] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
+  /** Counts failures, so that each one sets the timer for the next try. */
+  const [failures, setFailures] = useState(0);
   const lastTry = useRef(0);
   const savedRef = useRef<string | null>(null);
   const running = useRef<Promise<void> | null>(null);
@@ -72,6 +76,7 @@ export function useSync(on: boolean, progress: Progress, show: (p: Progress) => 
       setFailed(false);
     } catch {
       setFailed(true);
+      setFailures((n) => n + 1);
     }
   };
   const now = useCallback((): Promise<void> => {
@@ -93,9 +98,9 @@ export function useSync(on: boolean, progress: Progress, show: (p: Progress) => 
 
   useEffect(() => {
     if (!on || !dirty) return;
-    const timer = setTimeout(() => void now(), Math.max(1000, lastTry.current + EVERY_MS - Date.now()));
+    const timer = setTimeout(() => void now(), Math.max(1000, lastTry.current + (failed ? RETRY_MS : EVERY_MS) - Date.now()));
     return () => clearTimeout(timer);
-  }, [on, dirty, failed, now]);
+  }, [on, dirty, failed, failures, now]);
 
   useEffect(() => {
     const onChange = () => {

@@ -19,7 +19,7 @@ type Kind = AiRequest["kind"];
 type Done = Partial<Record<Kind, Extract<AiAnswer, { state: "ok" }>>>;
 
 const SAY: Record<Exclude<AiAnswer["state"], "ok" | "no_credit" | "used_up">, string> = {
-  failed: "The AI did not answer. Try again in a moment.",
+  failed: "The AI did not answer. It needs a connection. Try again in a moment.",
   too_many: "That was a lot of questions for the AI. Wait 10 minutes, then try again.",
   signed_out: "Sign in with publik again to ask the AI.",
   bad_request: "This question cannot be sent to the AI.",

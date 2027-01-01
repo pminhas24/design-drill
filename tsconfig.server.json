@@ -12,5 +12,5 @@
     "rootDir": "src",
     "types": ["node"]
   },
-  "include": ["src/server", "src/shared", "src/content"]
+  "include": ["src/server", "src/shared", "src/content", "src/offline"]
 }
