@@ -64,7 +64,7 @@ export const passwords: Unit = {
         "OWASP's first choice is Argon2id with at least 19 MiB of memory, 2 iterations and 1 degree of parallelism.",
         "## Salt",
         "A **salt** is a random value, different for each account and stored next to the hash. Without it, everyone with the same password has the same hash, so one guess checks every account at once, and tables worked out in advance do the job even faster. With it, each account must be attacked on its own. A salt is not a secret. Modern libraries add one for you.",
-        "```\nstored = \"$argon2id$v=19$m=19456,t=2,p=1$<salt>$<hash>\"\nok     = argon2.verify(stored, typedPassword)\n```",
+        "```\nstored = \"$argon2id$v=19\"\n       + \"$m=19456,t=2,p=1\"\n       + \"$<salt>$<hash>\"\n\nok = argon2.verify(stored,\n                   typedPassword)\n```",
         "> Use a well-known password library with its recommended settings. Do not invent your own mix.",
       ],
       questions: [

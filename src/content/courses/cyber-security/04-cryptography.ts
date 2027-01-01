@@ -40,7 +40,7 @@ export const cryptography: Unit = {
         "**ECB** mode encrypts each block on its own, so equal blocks give equal output. Encrypt a picture of a logo that way and you can still see the logo. Never use ECB for data.",
         "## The nonce rule",
         "GCM takes a **nonce**, a number used once. It is not secret, but it must never repeat with the same key. If it repeats, an attacker can learn how the two messages relate and may be able to forge new ones. Let your library create it, and change the key before you have encrypted a very large number of messages.",
-        "```\nnonce      = new random 12 bytes     // for every message\nciphertext = aes_gcm_encrypt(key, nonce, data, context)\nstore(nonce, ciphertext)\n```",
+        "```\n// for every message\nnonce = new random 12 bytes\nciphertext = aes_gcm_encrypt(\n  key, nonce, data, context)\nstore(nonce, ciphertext)\n```",
         "The **context** is extra data that is checked but not hidden, such as the customer's ID. With it, someone who can write to the database cannot move Ana's encrypted record into Ben's row without being noticed.",
         "## Random means random",
         "Keys and nonces must come from a cryptographic random generator. The ordinary `random()` of a language is made for games, and its output can be predicted.",

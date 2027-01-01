@@ -1,7 +1,7 @@
 # Design Drill
 
 A place to learn a tech subject properly and keep it fresh with daily practice. Courses teach a subject from the basics up in
-short lessons with questions. The daily drill keeps system design sharp in a few minutes. Every lesson, question and
+short lessons with questions. The daily drill brings back what you learned in a few minutes. Every lesson, question and
 explanation in this repository is original work.
 
 Design Drill is built to be listed on [publik](https://publikhq.com), and it is open source under the MIT license.

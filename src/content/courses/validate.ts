@@ -2,6 +2,9 @@ import { problemsInMarks } from "../marks.js";
 import { validateBodies, type Problem } from "../validate.js";
 import { itemsOf, LEVELS, type Block, type Course, type CourseInfo } from "./types.js";
 
+/** What fits on a phone without scrolling sideways. */
+const MAX_CODE_WIDTH = 36;
+
 /** Checks a course for mistakes that would break it or lose someone's place. Returns [] when all is well. */
 export function validateCourse(course: Course, info: CourseInfo): Problem[] {
   const items = itemsOf(course);
@@ -58,7 +61,10 @@ export function validateCourse(course: Course, info: CourseInfo): Problem[] {
 
 /** Mistakes in the small text format of a block, which would show up as stray marks on the page. */
 function problemsIn(block: Block): string[] {
-  if (block.startsWith("```")) return /^```\n[\s\S]+\n```$/.test(block) ? [] : ["code sample must start and end with ``` on lines of their own"];
+  if (block.startsWith("```")) {
+    if (!/^```\n[\s\S]+\n```$/.test(block)) return ["code sample must start and end with ``` on lines of their own"];
+    return block.split("\n").some((line) => line.length > MAX_CODE_WIDTH) ? [`code sample is wider than ${MAX_CODE_WIDTH} characters, and would scroll on a phone`] : [];
+  }
   const out: string[] = [];
   if (block.trim() === "" || block !== block.trim()) out.push("empty block, or spaces around it");
   for (const line of block.split("\n")) out.push(...problemsInMarks(line.replace(/^- /, "")));

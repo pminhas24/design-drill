@@ -18,7 +18,7 @@ export const response: Unit = {
         "## What to record",
         "For each event: **who, what, on which item, when, from where, and whether it worked**.",
         "- Sign-ins, successful *and* failed, and changes to passwords and second factors.\n- Refused requests. Somebody who is refused 300 times is looking for something.\n- Changes to rights, settings and the logs themselves.\n- Reading or exporting sensitive data.\n- Administrator actions and calls to the cloud's control plane.",
-        "```\n{ \"time\": \"2026-03-04T09:14:07Z\", \"event\": \"export\",\n  \"user\": \"u_481\", \"item\": \"customers\", \"rows\": 52110,\n  \"ip\": \"203.0.113.7\", \"ok\": true, \"request\": \"r_9f2\" }\n```",
+        "```\n{\n  \"time\": \"2026-03-04T09:14:07Z\",\n  \"event\": \"export\",\n  \"user\": \"u_481\",\n  \"item\": \"customers\",\n  \"rows\": 52110,\n  \"ip\": \"203.0.113.7\",\n  \"ok\": true,\n  \"request\": \"r_9f2\"\n}\n```",
         "Use fields rather than sentences, so that you can search. Use one time zone, UTC, and synchronized clocks. A request ID that is passed between services lets you follow one action across all of them.",
         "## What to leave out",
         "No passwords, tokens, session IDs or card numbers, and as little personal data as you can. Watch out for line breaks in user input, which can be used to fake entries. Structured logging takes care of that.",
