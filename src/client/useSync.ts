@@ -147,10 +147,10 @@ function textOf(p: Progress): string {
   return JSON.stringify({ ...rest, session: session && Object.keys(session.results).length > 0 ? session : null }, sorted);
 }
 
-/** Changes when a drill, lesson or test is finished. */
+/** Changes when a drill, lesson or test is finished, or the subjects of the drill change. */
 function finishedIn(p: Progress): string {
   const courses = Object.values(p.courses).flatMap((c) => [...Object.values(c.lessons), ...Object.values(c.tests).map((t) => t.at)]);
-  return [Object.keys(p.history).length, ...courses].join();
+  return [Object.keys(p.history).length, p.drill?.at, ...courses].join();
 }
 
 async function call(action: "sync" | "delete", request: SyncRequest | object): Promise<SyncAnswer> {

@@ -14,6 +14,8 @@ const change = (p: Progress, course: string, edit: (c: CourseProgress) => Course
   courses: { ...p.courses, [course]: edit(courseProgress(p, course)) },
 });
 
+/** Whether any of its questions have been begun. */
+export const isStarted = (c: CourseProgress) => c.last !== null || doneCount(c) > 0;
 export const isDone = (c: CourseProgress, item: string) => item in c.lessons || item in c.tests;
 /** How many lessons and tests have been finished. Works without loading the course. */
 export const doneCount = (c: CourseProgress) => Object.keys(c.lessons).length + Object.keys(c.tests).length;

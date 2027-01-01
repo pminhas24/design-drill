@@ -3,6 +3,7 @@ import { useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import { QUESTIONS } from "../content/questions.js";
 import { topicLabel } from "../content/types.js";
 import type { DayKey, Progress } from "../shared/daily.js";
+import { BANK, drillPlan } from "../shared/drill.js";
 import { pastDays, reviews, topicResults } from "../shared/stats.js";
 import { exportProgress, importProgress, type ImportResult } from "../shared/transfer.js";
 import type { Sync } from "./useSync.js";
@@ -34,7 +35,7 @@ export function ProgressScreen({ progress, today, onImport, sync }: Props) {
           <p>Nothing is due today.</p>
         ) : (
           <>
-            <p>Each daily drill brings back up to two of these.</p>
+            <p>{drillPlan(progress).subjects.includes(BANK) ? "Your daily drill brings these back, a few at a time." : "These are from the system design drill, which is not among your drill's subjects."}</p>
             <ul>
               {due.map(({ question }) => (
                 <li key={question.id}><Inline text={question.prompt} /></li>

@@ -1,10 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { COURSES } from "../content/courses/catalog.js";
-import { QUESTIONS } from "../content/questions.js";
-import { topicLabel, type Question } from "../content/types.js";
 import { REVIEW, reviewIds } from "../shared/course.js";
 import { mergeProgress } from "../shared/merge.js";
-import { answer, currentStreak, dayKeyOf, sessionFor, setOpen, type DayKey, type OpenQuestion, type Picked, type Progress } from "../shared/daily.js";
+import { drillCourses, drillKey } from "../shared/drill.js";
+import { answer, currentStreak, dayKeyOf, setOpen, type DayKey, type OpenQuestion, type Picked, type Progress } from "../shared/daily.js";
 import { loadProgress, onProgressChange, saveProgress } from "./storage.js";
 import { Inline } from "./Blocks.js";
 import { BugButton } from "./BugButton.js";
@@ -23,17 +22,16 @@ import { Mark } from "./Mark.js";
 import { PracticeScreen } from "./PracticeScreen.js";
 import { QuestionCard } from "./QuestionCard.js";
 import { Steps } from "./Steps.js";
-import { topicStyle } from "./topicColors.js";
-import { useCourse } from "./useCourse.js";
+import { drillItem, listed, withDrill, type DrillItem } from "./drillItems.js";
+import { SubjectsScreen } from "./SubjectsScreen.js";
+import { useCourse, useCourses } from "./useCourse.js";
 import { useRoute, type Route } from "./useRoute.js";
-
-const byId = new Map(QUESTIONS.map((q) => [q.id, q]));
 
 export function App() {
   const today = useToday();
-  const [progress, setProgress] = useState<Progress>(() => sessionFor(loadProgress(), QUESTIONS, today));
+  const [progress, setProgress] = useState<Progress>(() => withDrill(loadProgress(), today));
   // Go straight back to a question that was on screen when the page was closed.
-  const [started, setStarted] = useState(() => Boolean(progress.session!.open));
+  const [started, setStarted] = useState(() => Boolean(progress.session?.open));
 
   // Progress just read from storage is not written back, so two open tabs cannot undo each other.
   const loaded = useRef<Progress | null>(null);
@@ -47,42 +45,43 @@ export function App() {
     () =>
       onProgressChange(() => {
         loaded.current = loadProgress();
-        setProgress(sessionFor(loaded.current, QUESTIONS, dayKeyOf(new Date())));
+        setProgress(withDrill(loaded.current, dayKeyOf(new Date())));
       }),
     [],
   );
 
-  const session = progress.session!;
-  const questions = useMemo(
-    () => session.ids.map((id) => byId.get(id)).filter((q): q is Question => Boolean(q)),
-    [session.ids],
-  );
-  const open = questions.some((q) => q.id === session.open?.id) ? session.open : undefined;
-  const current = questions.find((q) => (open ? q.id === open.id : !(q.id in session.results)));
-  const answered = questions.filter((q) => q.id in session.results).length;
-  const done = !current;
+  // The questions of a course come with the course, so a drill that asks any waits until it has loaded.
+  const { ready, failed } = useCourses(drillCourses(progress));
+  const session = ready ? progress.session : null;
+  const items = useMemo(() => (session?.ids ?? []).map(drillItem).filter((i) => i !== undefined), [session?.ids]);
+  const open = items.some((i) => i.question.id === session?.open?.id) ? session?.open : undefined;
+  const current = items.find(({ question: { id } }) => (open ? id === open.id : !(id in session!.results)));
+  const answered = items.filter((i) => i.question.id in session!.results).length;
+  const done = session !== null && !current;
   const streak = currentStreak(progress, today);
 
   // At midnight, a drill nobody has started gives way to the new day's. One on screen stays until it is finished.
-  useEffect(() => {
-    if (!started && !done) setProgress((p) => sessionFor(p, QUESTIONS, today));
-  }, [today, started, done]);
+  // One nobody has started also follows what it is drawn from, such as a newly finished lesson.
+  const from = drillKey(progress);
+  useLayoutEffect(() => {
+    if (ready && !done) setProgress((p) => withDrill(p, today, started));
+  }, [ready, from, today, started, done]);
 
   const onAnswer = (id: string, correct: boolean, pick?: Picked) =>
     setProgress((p) => answer(p, id, correct, dayKeyOf(new Date()), pick));
   const onOpen = (next: OpenQuestion | undefined) => setProgress((p) => setOpen(p, next));
   const importProgress = (imported: Progress) => {
-    const next = sessionFor(mergeProgress(imported, progress), QUESTIONS, today);
+    const next = withDrill(mergeProgress(imported, progress), today, started);
     setProgress(next);
     return saveProgress(next);
   };
   const startToday = () => {
-    setProgress((p) => sessionFor(p, QUESTIONS, today));
+    setProgress((p) => withDrill(p, today));
     setStarted(true);
   };
 
   const account = useAccount();
-  const sync = useSync(account.syncs, progress, (next) => setProgress(sessionFor(next, QUESTIONS, dayKeyOf(new Date()))));
+  const sync = useSync(account.syncs, progress, (next) => setProgress(withDrill(next, dayKeyOf(new Date()), started)));
   if (account.locked) {
     return (
       <main className="shell locked">
@@ -98,9 +97,10 @@ export function App() {
   // Extra practice opens once the daily drill is done.
   const route: Route = address.screen === "practice" && !done ? { screen: "drill" } : address;
   const drill = route.screen === "drill";
-  const drillLook: Look = done ? { screen: "finished" } : started ? { screen: "question", style: topicStyle(current!.topic) } : { screen: "start" };
+  const drillLook: Look = done ? { screen: "finished" } : !current ? { screen: "courses" } : started ? { screen: "question", style: current.style } : { screen: "start" };
+  const subjects = [...new Set(items.map((i) => i.course))];
   const look = drill ? drillLook : route.screen === "progress" ? { screen: route.screen } : reported;
-  const tab = drill || route.screen === "practice" ? "drill" : route.screen === "progress" ? "progress" : "courses";
+  const tab = drill || route.screen === "practice" || route.screen === "subjects" ? "drill" : route.screen === "progress" ? "progress" : "courses";
 
   // The header stays one element on every screen, so its buttons keep focus. The screen's class colors it.
   return (
@@ -121,6 +121,7 @@ export function App() {
       <LookContext value={setLook}>
         {route.screen === "progress" && <ProgressScreen progress={progress} today={today} onImport={importProgress} sync={sync} />}
         {route.screen === "practice" && <PracticeScreen progress={progress} onChange={setProgress} onLeave={() => go({ screen: "drill" })} />}
+        {route.screen === "subjects" && <SubjectsScreen progress={progress} today={today} onChange={setProgress} onDone={() => go({ screen: "drill" })} />}
         {route.screen === "courses" && <CoursesScreen progress={progress} today={today} go={go} />}
         {route.screen === "glossary" && <GlossaryScreen go={go} />}
         {(route.screen === "course" || route.screen === "item") && (
@@ -128,7 +129,8 @@ export function App() {
         )}
       </LookContext>
 
-      {drill && !started && !done && (
+      {drill && !session && <DrillWaiting failed={failed} />}
+      {drill && session && !started && !done && (
         <section className="intro">
           <div className="panel">
             <div className="pitch">
@@ -139,26 +141,33 @@ export function App() {
                     ? "Today's drill is ready"
                     : "Today's drill is under way"}
               </h2>
-              <p className="tagline">Five system design questions a day, each with a short explanation.</p>
+              <p className="tagline">
+                {subjects.every((s) => s === null)
+                  ? "Five system design questions a day, each with a short explanation."
+                  : `Five questions a day from your courses, each with a short explanation. Today: ${listed(subjects.map((s) => s ?? "the system design drill"))}.`}
+              </p>
               {answered > 0 && (
                 <p>
                   {session.day !== today
-                    ? `You've answered ${answered} of ${questions.length} in yesterday's drill. Finish it, then start today's.`
-                    : `You've answered ${answered} of ${questions.length} today.`}
+                    ? `You've answered ${answered} of ${items.length} in yesterday's drill. Finish it, then start today's.`
+                    : `You've answered ${answered} of ${items.length} today.`}
                 </p>
               )}
             </div>
             <button className="primary" onClick={() => setStarted(true)}>
               {answered === 0 ? "Start today's drill" : "Keep going"}
             </button>
+            <button className="link choose" onClick={() => go({ screen: "subjects" })}>
+              Choose subjects
+            </button>
           </div>
           <ol className="topics" aria-label="Topics in this drill">
-            {questions.map((q, i) => {
-              const result = session.results[q.id];
+            {items.map(({ question, label, style }, i) => {
+              const result = session.results[question.id];
               return (
-                <li key={q.id} style={topicStyle(q.topic)}>
+                <li key={question.id} style={style}>
                   <span className="tile">{i + 1}</span>
-                  <span className="name">{topicLabel(q.topic)}</span>
+                  <span className="name">{label}</span>
                   {result !== undefined && (
                     <span className={`result ${result ? "right" : "wrong"}`}>
                       <Mark right={result} />
@@ -172,24 +181,39 @@ export function App() {
         </section>
       )}
 
-      {drill && started && current && (
+      {drill && session && started && current && (
         <QuestionCard
-          key={current.id}
-          question={current}
+          key={current.question.id}
+          question={current.question}
           day={session.day}
-          last={progress.attempts[current.id]}
-          where={`Question ${questions.indexOf(current) + 1} of ${questions.length}, ${topicLabel(current.topic)}`}
+          last={progress.attempts[current.question.id]}
+          where={`Question ${items.indexOf(current) + 1} of ${items.length}, ${current.label}`}
           open={open}
           onAnswer={onAnswer}
           onOpen={onOpen}
         >
-          <Steps steps={questions.map((q) => ({ id: q.id, label: topicLabel(q.topic) }))} results={session.results} current={current.id} />
+          <Steps steps={items.map((i) => ({ id: i.question.id, label: i.label }))} results={session.results} current={current.question.id} />
         </QuestionCard>
       )}
 
-      {drill && done && <Summary progress={progress} questions={questions} today={today} onStartToday={startToday} go={go} />}
+      {drill && done && <Summary progress={progress} items={items} today={today} onStartToday={startToday} go={go} />}
       <AccountPanel account={account} />
     </main>
+  );
+}
+
+function DrillWaiting({ failed }: { failed: boolean }) {
+  return (
+    <div className="column body page">
+      {failed ? (
+        <>
+          <p role="alert">Your drill did not load. Check your connection.</p>
+          <button onClick={() => location.reload()}>Retry</button>
+        </>
+      ) : (
+        <p role="status">Opening your drill…</p>
+      )}
+    </div>
   );
 }
 
@@ -227,14 +251,14 @@ function Waiting({ failed, known, go }: { failed: boolean; known: boolean; go: (
   );
 }
 
-type SummaryProps = { progress: Progress; questions: Question[]; today: string; onStartToday: () => void; go: (to: Route) => void };
+type SummaryProps = { progress: Progress; items: DrillItem[]; today: string; onStartToday: () => void; go: (to: Route) => void };
 
-function Summary({ progress, questions, today, onStartToday, go }: SummaryProps) {
+function Summary({ progress, items, today, onStartToday, go }: SummaryProps) {
   const { results, day } = progress.session!;
   const newDay = day !== today;
   const heading = useFocusOnMount<HTMLHeadingElement>();
-  const right = questions.filter((q) => results[q.id]).length;
-  const missed = questions.filter((q) => results[q.id] === false);
+  const right = items.filter((i) => results[i.question.id]).length;
+  const missed = items.filter((i) => results[i.question.id] === false);
   const courses = COURSES.map(({ id, title }) => ({ id, title, due: reviewIds(progress, id, today).length })).filter((c) => c.due > 0);
   return (
     <section>
@@ -242,7 +266,7 @@ function Summary({ progress, questions, today, onStartToday, go }: SummaryProps)
         <div className="column">
           <h2 ref={heading} tabIndex={-1}>
             <span className="lead">{newDay ? "Drill finished" : "Done for today"}: </span>
-            <span className="score">{`${right} of ${questions.length}`}</span>
+            <span className="score">{`${right} of ${items.length}`}</span>
           </h2>
           <p>
             Streak: {currentStreak(progress, today)} days. {newDay ? "A new drill is ready." : "A new drill is ready tomorrow."}
@@ -256,6 +280,7 @@ function Summary({ progress, questions, today, onStartToday, go }: SummaryProps)
             <button className={newDay ? undefined : "primary"} onClick={() => go({ screen: "practice" })}>
               Keep practicing
             </button>
+            <button onClick={() => go({ screen: "subjects" })}>Choose subjects</button>
           </div>
         </div>
       </div>
@@ -270,12 +295,12 @@ function Summary({ progress, questions, today, onStartToday, go }: SummaryProps)
           <>
             <p>{newDay ? "These come back for review:" : "These come back for review tomorrow:"}</p>
             <ul className="missed">
-              {missed.map((q) => (
-                <li key={q.id} style={topicStyle(q.topic)}>
-                  <span className="tile">{questions.indexOf(q) + 1}</span>
+              {missed.map((i) => (
+                <li key={i.question.id} style={i.style}>
+                  <span className="tile">{items.indexOf(i) + 1}</span>
                   <div>
-                    <p className="muted">{topicLabel(q.topic)}</p>
-                    <p><Inline text={q.prompt} /></p>
+                    <p className="muted">{i.label}</p>
+                    <p><Inline text={i.question.prompt} /></p>
                   </div>
                 </li>
               ))}
