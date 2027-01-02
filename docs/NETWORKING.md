@@ -2,7 +2,7 @@
 
 The fourth course: 10 units with about 50 short lessons. Each unit ends with a quiz of eight questions. The course ends with a final
 test and a capstone. Some questions ask for a typed command.
-Units 1 to 4 are in the app. The rest follows in pull requests of about three units.
+Units 1 to 7 are in the app. The rest follows in pull requests of about three units.
 
 | Unit | Level | Lessons |
 |---|---|---|
