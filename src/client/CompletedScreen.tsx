@@ -28,9 +28,13 @@ export default function CompletedScreen({ course, progress, go }: Props) {
         <div className="panel">
           <div className="column">
             <h2 ref={heading} tabIndex={-1}>Not finished yet</h2>
-            <p>{`Your certificate waits here until every unit, the final test and the capstone of ${course.title} are done. ${missing.length === 1 ? "One is" : `${missing.length} lessons and tests are`} left.`}</p>
+            <p>
+              {course.finals.length === 0
+                ? `${course.title} is still being written. Its certificate comes with the final test and the capstone.`
+                : `Your certificate waits here until every unit, the final test and the capstone of ${course.title} are done. ${missing.length === 1 ? "One is" : `${missing.length} lessons and tests are`} left.`}
+            </p>
             <div className="row">
-              <button className="primary" onClick={() => go({ screen: "item", course: course.id, item: missing[0]!.id })}>{`Next: ${missing[0]!.title}`}</button>
+              {missing[0] && <button className="primary" onClick={() => go({ screen: "item", course: course.id, item: missing[0]!.id })}>{`Next: ${missing[0].title}`}</button>}
               {back}
             </div>
           </div>

@@ -16,6 +16,15 @@ describe.each(COURSES)("course $id", (info) => {
     expect(QUESTIONS.filter((q) => q.id.startsWith(`${info.id}/`))).toEqual([]);
   });
 
+  it("points to lessons of other courses that exist, by their right title", async () => {
+    const related = (await info.load()).units.flatMap((u) => u.lessons.flatMap((l) => l.related ?? []));
+    for (const r of related) {
+      expect(r.course).not.toBe(info.id);
+      const lessons = (await COURSES.find((c) => c.id === r.course)!.load()).units.flatMap((u) => u.lessons);
+      expect(lessons.find((l) => l.id === r.lesson)?.title, `${r.course}/${r.lesson}`).toBe(r.title);
+    }
+  });
+
   it("does not repeat a prompt", async () => {
     const prompts = itemsOf(await info.load()).flatMap((i) => i.questions.map((q) => q.prompt));
     expect(prompts.filter((p, i) => prompts.indexOf(p) !== i)).toEqual([]);

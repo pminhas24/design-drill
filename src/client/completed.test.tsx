@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { COURSES } from "../content/courses/catalog.js";
 import { itemsOf, type Course } from "../content/courses/types.js";
-import { answerRun, finishedAt, startRun, testOutId } from "../shared/course.js";
+import { answerRun, finishedAt, missingItems, startRun, testOutId } from "../shared/course.js";
 import { emptyProgress, parseProgress, type CourseProgress, type Progress } from "../shared/daily.js";
 import { forAccount, mergeProgress } from "../shared/merge.js";
 import { exportProgress } from "../shared/transfer.js";
@@ -49,6 +49,14 @@ describe("when a course is finished", () => {
     const skipped = without(c, unit.quiz.id);
     expect(finishedAt(linux, skipped)).toBeNull();
     expect(finishedAt(linux, { ...skipped, tests: { ...skipped.tests, [testOutId(unit.id)]: { correct: 9, total: 10, at: MAY + DAY } } })).toBe(MAY + DAY);
+  });
+  it("waits for the final tests of a course that is still being written", () => {
+    const early = { ...linux, units: linux.units.slice(0, 1), finals: [] };
+    expect(missingItems(early, all(early))).toEqual([]);
+    expect(finishedAt(early, all(early))).toBeNull();
+    const ids = early.units[0]!.lessons[0]!.questions.map((q) => q.id);
+    const taken = ids.reduce((q, id) => answerRun(q, early, "start-1", id, true, "2027-01-05", undefined, MAY), startRun(withCourse(all(early)), "linux", "start-1", ids, "2027-01-05"));
+    expect(taken.courses.linux!.finished).toBeUndefined();
   });
   it("does not depend on labs", () => expect(all(linux).labs).toBeUndefined());
   it("survives export, the account and joining two devices, where the first date counts", () => {
