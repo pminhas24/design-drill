@@ -2,7 +2,7 @@
 
 The fourth course: 10 units with about 50 short lessons. Each unit ends with a quiz of eight questions. The course ends with a final
 test and a capstone. Some questions ask for a typed command.
-Unit 1 is in the app. The rest follows in pull requests of about three units.
+Units 1 to 4 are in the app. The rest follows in pull requests of about three units.
 
 | Unit | Level | Lessons |
 |---|---|---|
@@ -28,5 +28,5 @@ mix-up; a broken padlock; a cloud network; and a site that won't load. Everythin
 
 ## How facts and numbers are checked
 
-Each lesson links its sources, mostly the RFCs. Every address, mask and number of hosts in the questions is worked out by a script, which
-comes with unit 3.
+Each lesson links its sources, mostly the RFCs. Every address, mask and number of hosts in the questions is worked out by
+`src/content/courses/networks/subnets.test.ts`.
