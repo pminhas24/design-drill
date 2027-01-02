@@ -101,7 +101,7 @@ export const disks: Unit = {
         "## At each start: /etc/fstab",
         "```\nUUID=3f1c... /srv/archive ext4\n  defaults,nofail 0 2\n```",
         "(All on one line.)",
-        "`lsblk -f` or `blkid` shows the UUID, which never changes. **Careful:** a mistake in this file can keep the machine from starting. Keep a copy, use `nofail` for extra disks, and test *before* the restart with `sudo findmnt --verify` and `sudo mount -a`.",
+        "`lsblk -f` or `blkid` shows the UUID. It stays the same until someone creates a new file system there. **Careful:** a mistake in this file can keep the machine from starting. Keep a copy, use `nofail` for extra disks, and test *before* the restart with `sudo findmnt --verify` and `sudo mount -a`.",
         "> Right before `mkfs` and `dd`: `lsblk`, read the size, breathe, then type.",
       ],
       questions: [

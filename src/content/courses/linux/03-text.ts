@@ -115,7 +115,7 @@ export const text: Unit = {
         "`grep` looks *into* files. `find` looks *for* files. It goes through a folder and everything below it.",
         "```\nfind /var/log -name '*.log'\n     where    what\n```",
         "Here the place comes first. Then follow the tests, and all of them have to be true:",
-        "- `-name '*.log'`: by name. `-iname` ignores capitals.\n- `-type f` for files, `-type d` for directories\n- `-size +100M`: larger than 100 megabytes\n- `-mtime -1`: changed less than a day ago, `-mtime +30`: more than 30 days ago\n- `-user noor`: by owner",
+        "- `-name '*.log'`: by name. `-iname` ignores capitals.\n- `-type f` for files, `-type d` for directories\n- `-size +100M`: larger than 100 megabytes\n- `-mtime -1`: changed less than a day ago, `-mtime +30`: at least 31 days ago, as only full days count\n- `-user noor`: by owner",
         "Put the pattern in quotes. Otherwise the shell replaces the star with names from the folder you are in, and `find` gets something you did not mean.",
         "## Messages you can ignore",
         "As an ordinary user you will see many lines with \"Permission denied\". Add `2>/dev/null` to hide them. Unit 4 explains why this works.",

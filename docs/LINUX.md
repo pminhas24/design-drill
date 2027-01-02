@@ -19,7 +19,8 @@ test and a capstone. About half of the questions ask for a typed command.
 | Capstone | | A broken server, to diagnose and repair step by step |
 
 The lessons use Ubuntu 24.04 and say where a Mac or another distribution differs. **Careful** marks commands that can delete data or
-lock you out. The commands that can be run safely were run in a throwaway Ubuntu 24.04 container.
+lock you out. The commands that can be run safely were run in a throwaway Ubuntu 24.04 container. Most were run in
+Ubuntu 26.04 too, and the lessons say where it differs, such as `wtmpdb last` instead of `last`.
 
 ## Labs
 
