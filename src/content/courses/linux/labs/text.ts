@@ -81,7 +81,7 @@ export const missingPages: TerminalLab = {
   recap: [
     "- Look at a few lines first, and count the columns.\n- Searching for `404` anywhere finds too much. Test the column you mean.\n- `sort | uniq -c | sort -rn | head` answers \"what comes most often?\" for any list.\n- `uniq` only joins lines that stand next to each other, so `sort` comes before it.",
   ],
-  sources: [coreutils("uniq", "uniq-invocation"), link("Apache HTTP Server: Log files", "https://httpd.apache.org/docs/2.4/logs.html"), man("awk")],
+  sources: [coreutils("uniq", "uniq-invocation"), link("Apache HTTP Server: Log files", "https://httpd.apache.org/docs/2.4/logs.html"), link("POSIX manual: awk(1p)", "https://man7.org/linux/man-pages/man1/awk.1p.html")],
 };
 
 export const guestList: TerminalLab = {

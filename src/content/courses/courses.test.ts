@@ -45,7 +45,9 @@ describe("a drill question asked in a course", () => {
 describe("validateCourse", () => {
   const info = COURSES[0]!;
   const broken = async (edit: (c: Course) => void, change: Partial<CourseInfo> = {}) => {
-    const course = structuredClone(await info.load());
+    // The checks of labs are functions, which cannot be copied, and nothing here changes them.
+    const { labs, ...rest } = await info.load();
+    const course: Course = { ...structuredClone(rest), labs };
     edit(course);
     return validateCourse(course, { ...info, ...change }).map((p) => p.message).join("\n");
   };

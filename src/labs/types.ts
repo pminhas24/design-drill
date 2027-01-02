@@ -33,4 +33,36 @@ export type TerminalLab = LabText & {
   otherWays: string[][];
 };
 
-export type Lab = TerminalLab;
+/** Code in long options and in lines may use the marks of lessons. */
+export type Option = { id: string; text: string };
+export type Part =
+  | { kind: "text"; title: string; blocks: Block[] }
+  /** Lines to mark, such as those of a log. `mono` is for code and logs. */
+  | { kind: "lines"; id: string; title: string; note?: string; mono?: true; lines: Option[] }
+  /** One choice for each field. `long` shows the options below each other, with their marks. */
+  | { kind: "choose"; title: string; note?: string; fields: { id: string; label: string; options: Option[]; start: string; long?: true }[] }
+  /** The same options in each cell. A cell is the field "<row>.<column>". */
+  | { kind: "table"; title: string; note?: string; rows: Option[]; columns: Option[]; options: Option[]; start: Record<string, string> }
+  | { kind: "order"; id: string; title: string; note?: string; items: Option[] };
+
+export type BoardState = {
+  /** The choice in a field, or the order of a list as ids with commas. */
+  get: (field: string) => string;
+  /** The ids of the marked lines. */
+  marked: (lines: string) => string[];
+  /** Whether `a` comes before `b` in a list. */
+  before: (order: string, a: string, b: string) => boolean;
+};
+/** A choice in one field. A marked line is the field "<lines>/<line>" with "1". */
+export type Settings = Record<string, string>;
+export type BoardLab = LabText & {
+  kind: "board";
+  parts: Part[];
+  /** What happens with the choices as they are now. `good`: as it should be. */
+  preview?: { title: string; run: (state: BoardState) => { text: string; good: boolean }[] };
+  goals: Goal<BoardState>[];
+  solution: { set: Settings; say: string }[];
+  otherWays: Settings[];
+};
+
+export type Lab = TerminalLab | BoardLab;

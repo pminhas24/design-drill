@@ -49,6 +49,8 @@ Early MVP, live at https://design-drill.onrender.com and built in small pull req
 - The ten **Linux labs** run in a practice terminal: a small pretend computer, written for this app, with its own files, users,
   permissions and services. They go from finding a lost file to repairing a broken shop. Nothing you type runs on a real computer. Its
   output is compared with a real Ubuntu 24.04 for more than 700 commands, and it says so when it does not know a command.
+- In the nine **Cyber Security labs** you mark, choose and put in order: find the phishing, trace an attack through a log, repair unsafe
+  code, tighten rights. You see at once what your choices lead to. All companies and addresses are made up.
 - The **glossary**, under **Courses**, explains the terms of all courses in plain words. Search it, and go to the lesson behind a term.
 - Add the site to your phone's home screen to open it like an app.
 - After the first visit the app opens at once, and works without a connection: the drill, the glossary, and every course you have opened
@@ -96,8 +98,8 @@ and your publik key, so publik counts you once. These counts never include quest
   deletes them.
 - For each person, under that ID: which questions you answered, whether you were right and when, your past days and streak, and your
   place in each course. What you type in answer to a question is never stored there: a command stays in your browser, and so
-  does a short answer, unless you press **Get feedback**. Labs are different: what you do in one, with the commands and files you type in
-  its practice terminal, is saved there until you finish it or start over, so that you can go on with it on another device.
+  does a short answer, unless you press **Get feedback**. Labs are different: what you do in one, with your choices and the commands and files you type in
+  a practice terminal, is saved there until you finish it or start over, so that you can go on with it on another device.
 - **Progress** > **Delete my progress** deletes this progress from the server and the browser, and from your other devices when they next
   open the app. The server keeps only your ID and the number of deletes, which is how your other devices know.
 
