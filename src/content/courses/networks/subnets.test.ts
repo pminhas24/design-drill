@@ -55,6 +55,11 @@ const RIGHT: Record<string, (choice: string) => boolean> = {
   // One window for each round trip, in megabits per second, to the nearest power of ten.
   "transport-3/1": (c) => Number(c.split(" ")[0]!.replace(",", "")) === 10 ** Math.round(Math.log10((65_536 * 8) / 0.05 / 1e6)),
   "transport-5/3": (c) => c === `${count(1500 - 20 - 20)} bytes`,
+  "secure-1/1": (c) => c.startsWith("It is allowed, as rule 1") === (has(subnetOf("10.1.0.0/16"), "10.1.30.8") && has(subnetOf("10.1.30.0/24"), "10.1.30.8")),
+  // AWS keeps five addresses in each subnet.
+  "secure-5/2": (c) => c === String(2 ** (32 - 26) - 5),
+  "operate-1/2": (c) => c === `${((2_750_000_000 - 2_000_000_000) * 8) / 60 / 1e6} megabits per second`,
+  "operate-quiz/4": (c) => c === `${((6_000_000_000 * 8) / 60 / 1e9) * 100}%`,
   "services-4/2": (c) => c.startsWith("Your provider has a NAT") === has(subnetOf("100.64.0.0/10"), "100.72.14.3"),
 };
 
@@ -80,6 +85,9 @@ describe("subnets in the course", () => {
     // TCP: 64 KB at 100 ms, what fills 100 megabits per second at 100 ms, and the backup in the quiz.
     expect(Math.round((65_536 * 8) / 0.1 / 1e6)).toBe(5);
     expect([(100e6 * 0.1) / 8, (40e6 * 0.12) / 8, (1000e6 * 0.12) / 8]).toEqual([1.25e6, 600e3, 15e6]);
+    // What is left in a cloud subnet, and the counter in the lesson on monitoring.
+    expect([2 ** 8 - 5, 2 ** 4 - 5]).toEqual([251, 11]);
+    expect(((4_600_000_000 - 4_000_000_000) * 8) / 60 / 1e6).toBe(80);
     expect([2 ** (64 - 56), 2 ** (64 - 48)]).toEqual([256, 65_536]);
   });
 
@@ -92,7 +100,7 @@ describe("subnets in the course", () => {
 
 /** Addresses of devices that are written with their prefix. */
 const DEVICES = [
-  "10.0.5.9/22", "10.0.7.200/22", "10.20.30.200/26", "10.3.4.120/25", "10.3.4.130/25", "10.4.7.20/16", "127.0.0.1/8", "172.16.40.5/20",
+  "10.0.5.9/22", "10.0.7.200/22", "10.20.30.200/26", "10.3.4.120/25", "10.3.4.130/25", "10.4.7.20/16", "10.9.0.1/30", "127.0.0.1/8", "172.16.40.5/20",
   "192.168.1.20/24", "192.168.10.5/24", "192.168.10.77/27", "192.168.20.15/24",
 ].sort();
 
