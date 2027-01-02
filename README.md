@@ -15,7 +15,7 @@ Early MVP, live at https://design-drill.onrender.com and built in small pull req
 3. Daily quiz flow with streaks, spaced review of missed questions and extra practice
 4. Sign in with publik (**required** on the live site)
 5. Free deploy on Render and Neon ([steps](docs/DEPLOY.md)) and the publik listing ([text and status](docs/LISTING.md), submitted)
-6. Courses: Cyber Security, System Design, and Linux and the Command Line ([how to add one](CONTRIBUTING.md#adding-a-course))
+6. Courses: Cyber Security, System Design, Linux and the Command Line, and Networking ([how to add one](CONTRIBUTING.md#adding-a-course))
 7. AI explanations and short-answer feedback through the publik API
 8. Hands-on labs ([how to add one](CONTRIBUTING.md#adding-a-lab))
 9. A page and a certificate for a finished course
@@ -44,6 +44,10 @@ Early MVP, live at https://design-drill.onrender.com and built in small pull req
 - The **Linux and the Command Line** course starts from zero as well. In many of its questions you type the command yourself. It is only
   compared with the right ones, never run. It has 10 units, 50 lessons and 265 questions, and ends with a broken server that you diagnose
   and repair step by step. The [outline](docs/LINUX.md) lists everything.
+- The **Networking** course starts with what happens between pressing Enter and seeing a page, and goes on to home networks, subnets,
+  routing, firewalls and cloud networks. It has 10 units, 52 lessons and 281 questions, some of them typed commands. Every subnet answer
+  is worked out by a test. It ends with a final test and a capstone, where you connect two offices and repair what goes wrong. Here is
+  the [outline](docs/NETWORKING.md).
 - **Labs**, at the end of a course's page, are real tasks to try out what you learned. Do them in any order that makes sense: **Check my
   work** looks at the result, not at how you got there. Hints open one at a time, **Show solution** is always there, and a short recap
   follows. Labs are optional, and change no score, streak or finished course. They work offline and are saved like lessons.
@@ -54,6 +58,8 @@ Early MVP, live at https://design-drill.onrender.com and built in small pull req
   code, tighten rights. You see at once what your choices lead to. All companies and addresses are made up.
 - In the seven **System Design labs** you choose and connect parts, such as web servers, a cache and a queue. Then you raise the traffic or
   let a part fail, and see what happens. The model behind it is simple, and its rules are shown in each lab.
+- In the ten **Networking labs** you plan subnets, repair routing tables, read a recording of packets, and find out why a site won't
+  load. The way of each packet is worked out in your browser, and nothing is sent over a real network.
 - **Finish a course**, with every unit, the final test and the capstone, and a page shows what you learned. Type your name there to
   download a certificate as an image. It is made in your browser, and your name stays on that device. The certificate is from Design
   Drill and is not an official certification. Units you tested out of count, and labs are not needed.
