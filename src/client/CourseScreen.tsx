@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { Course, Lesson, Test, Unit } from "../content/courses/types.js";
 import { itemsOf } from "../content/courses/types.js";
-import { continueItem, courseProgress, isDone, isTestedOut, needed, REVIEW, REVIEW_SIZE, reviewIds, testOutId, testOutIds } from "../shared/course.js";
+import { COMPLETED, continueItem, courseProgress, finishedAt, isDone, isTestedOut, needed, REVIEW, REVIEW_SIZE, reviewIds, testOutId, testOutIds } from "../shared/course.js";
 import type { Lab } from "../labs/types.js";
 import { isLabDone, isLabStarted } from "../shared/labs.js";
 import type { CourseProgress, DayKey, Progress } from "../shared/daily.js";
@@ -43,6 +43,11 @@ export function CourseScreen({ course, progress, today, go }: Props) {
             <p>You have finished every lesson and test. Come back to keep it fresh.</p>
           )}
           {next && <p id="next-item">{`${c.last === null ? "First" : "Next"}: ${next.title}`}</p>}
+          {finishedAt(course, c) !== null && (
+            <button className={next ? undefined : "primary"} onClick={() => open(COMPLETED)}>
+              See your certificate
+            </button>
+          )}
         </div>
       </div>
       <div className="column body">

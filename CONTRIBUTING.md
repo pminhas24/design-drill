@@ -41,6 +41,10 @@ A course has units, a unit has short lessons and a quiz, and the course can end 
   for attacking real systems.
 - After writing, answer every question again without looking at the key.
 
+A finished course gets its completion page and certificate without extra work: they use the title of the course, and the title and
+`summary` of each unit. So write a summary that also reads well as "what you learned". The id `completed` is taken by that page. The
+date is saved when the last lesson or test is done, and a course with a saved date stays finished when you add lessons to it.
+
 # Adding a lab
 
 A lab gives a realistic task, lets people try things in any sensible order, and checks the result instead of one exact answer.

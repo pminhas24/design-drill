@@ -31,6 +31,7 @@ export function validateCourse(course: Course, info: CourseInfo): Problem[] {
   const ids = items.map((i) => i.id);
   for (const id of ids.filter((x, i) => ids.indexOf(x) !== i)) add(id, "duplicate lesson or test id");
   if (ids.includes("review")) add("review", "this id is taken by the review");
+  if (ids.includes("completed")) add("completed", "this id is taken by the page for a finished course");
 
   let level = 0;
   for (const unit of course.units) {

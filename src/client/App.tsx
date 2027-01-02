@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { COURSES } from "../content/courses/catalog.js";
-import { REVIEW, reviewIds } from "../shared/course.js";
+import { COMPLETED, REVIEW, reviewIds } from "../shared/course.js";
 import { mergeProgress } from "../shared/merge.js";
 import { drillCourses, drillKey } from "../shared/drill.js";
 import { answer, currentStreak, dayKeyOf, setOpen, type DayKey, type OpenQuestion, type Picked, type Progress } from "../shared/daily.js";
@@ -245,6 +245,7 @@ function DrillWaiting({ failed }: { failed: boolean }) {
 
 /** The labs bring a pretend computer with them, which only loads when one is opened. */
 const LabScreen = lazy(() => import("./labs/LabScreen.js"));
+const CompletedScreen = lazy(() => import("./CompletedScreen.js"));
 
 type CourseAreaProps = {
   route: Extract<Route, { screen: "course" | "item" }>;
@@ -262,6 +263,13 @@ function CourseArea({ route, ...rest }: CourseAreaProps) {
     return (
       <Suspense fallback={<Opening what="lab" />}>
         <LabScreen key={lab.id} course={course} lab={lab} progress={rest.progress} onChange={rest.onChange} go={rest.go} />
+      </Suspense>
+    );
+  }
+  if (course && route.screen === "item" && route.item === COMPLETED) {
+    return (
+      <Suspense fallback={<Opening what="page" />}>
+        <CompletedScreen course={course} progress={rest.progress} go={rest.go} />
       </Suspense>
     );
   }

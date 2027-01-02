@@ -68,6 +68,24 @@ export function saveProgress(p: Progress): boolean {
   return write(KEY, JSON.stringify(p));
 }
 
+/** The name on certificates. It never leaves this device: it is in no export and no account. */
+const NAME_KEY = "design-drill:certificate-name:v1";
+export function loadName(): string {
+  try {
+    return localStorage.getItem(NAME_KEY) ?? "";
+  } catch {
+    return "";
+  }
+}
+export function saveName(name: string): void {
+  if (name !== "") return void write(NAME_KEY, name);
+  try {
+    localStorage.removeItem(NAME_KEY);
+  } catch {
+    // Storage is blocked, so there is nothing to remove.
+  }
+}
+
 function write(key: string, value: string): boolean {
   try {
     localStorage.setItem(key, value);

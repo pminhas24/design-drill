@@ -18,6 +18,7 @@ Early MVP, live at https://design-drill.onrender.com and built in small pull req
 6. Courses: Cyber Security, System Design, and Linux and the Command Line ([how to add one](CONTRIBUTING.md#adding-a-course))
 7. AI explanations and short-answer feedback through the publik API
 8. Hands-on labs ([how to add one](CONTRIBUTING.md#adding-a-lab))
+9. A page and a certificate for a finished course
 
 ## Using it
 
@@ -53,6 +54,9 @@ Early MVP, live at https://design-drill.onrender.com and built in small pull req
   code, tighten rights. You see at once what your choices lead to. All companies and addresses are made up.
 - In the seven **System Design labs** you choose and connect parts, such as web servers, a cache and a queue. Then you raise the traffic or
   let a part fail, and see what happens. The model behind it is simple, and its rules are shown in each lab.
+- **Finish a course**, with every unit, the final test and the capstone, and a page shows what you learned. Type your name there to
+  download a certificate as an image. It is made in your browser, and your name stays on that device. The certificate is from Design
+  Drill and is not an official certification. Units you tested out of count, and labs are not needed.
 - The **glossary**, under **Courses**, explains the terms of all courses in plain words. Search it, and go to the lesson behind a term.
 - Add the site to your phone's home screen to open it like an app.
 - After the first visit the app opens at once, and works without a connection: the drill, the glossary, and every course you have opened
@@ -99,7 +103,7 @@ and your publik key, so publik counts you once. These counts never include quest
 - For each signed-in browser: a publik key, your handle, publik's ID for you in this app, the usage choice and a few times. Signing out
   deletes them.
 - For each person, under that ID: which questions you answered, whether you were right and when, your past days and streak, and your
-  place in each course. What you type in answer to a question is never stored there: a command stays in your browser, and so
+  place in each course, with the day you finished it. What you type in answer to a question is never stored there: a command stays in your browser, and so
   does a short answer, unless you press **Get feedback**. Labs are different: what you do in one, with your choices, your designs, and the commands and files you type in
   a practice terminal, is saved there until you finish it or start over, so that you can go on with it on another device.
 - **Progress** > **Delete my progress** deletes this progress from the server and the browser, and from your other devices when they next
@@ -107,7 +111,8 @@ and your publik key, so publik counts you once. These counts never include quest
 
 ### What the browser keeps
 
-Your progress, the app's own files (`src/offline/sw.js`), and who signed in last. So someone who was signed in gets in without a
+Your progress, the app's own files (`src/offline/sw.js`), the name you typed for a certificate, and who signed in last. That name is
+never sent to the server and is not in an exported file. Empty its field to remove it. So someone who was signed in gets in without a
 connection, and the server decides as soon as it answers. Nobody gets in without a connection after signing out, or in a new browser.
 
 ## Run it locally
