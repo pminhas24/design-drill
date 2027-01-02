@@ -38,4 +38,16 @@ export const COURSES: CourseInfo[] = [
     sizes: { start: 6, files: 6, text: 6, pipes: 6, permissions: 6, services: 6, network: 6, scripts: 6, disks: 6, rescue: 6 },
     load: () => import("./linux/index.js").then((m) => m.linux),
   },
+  {
+    id: "networks",
+    title: "Networking",
+    summary: "How data gets from one computer to another, at home, in an office and in the cloud, and how to find the fault when it does not. It starts from zero, and new units are being added.",
+    levels: "Beginner",
+    units: 1,
+    items: 6,
+    questions: 23,
+    labs: 0,
+    sizes: { start: 6 },
+    load: () => import("./networks/index.js").then((m) => m.networking),
+  },
 ];

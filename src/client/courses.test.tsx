@@ -253,6 +253,15 @@ describe("courses", () => {
     expect(screen.queryByRole("button", { name: "Review now" })).toBeNull();
   });
 
+  it("leads from a lesson to one of another course", async () => {
+    location.hash = "#/courses/networks/start-1";
+    render(<App />);
+    await waitFor(() => expect(heading()).toBe("Half a second after Enter"));
+    fireEvent.click(screen.getByRole("link", { name: "Connecting: TCP, TLS and HTTP (System Design)" }));
+    await waitFor(() => expect(heading()).toBe("Connecting: TCP, TLS and HTTP"));
+    expect(location.hash).toBe("#/courses/system-design/start-3");
+  });
+
   it("keeps the best quiz result", async () => {
     render(<App />);
     await openCourse();

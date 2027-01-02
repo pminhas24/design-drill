@@ -6,6 +6,9 @@ export type Level = (typeof LEVELS)[number];
 
 export type Source = { title: string; url: string };
 
+/** A lesson of another course that explains more. The title is written out, so that the other course need not be loaded. */
+export type Related = { course: string; lesson: string; title: string };
+
 /**
  * One block of a lesson's text. Its first characters say what it is:
  * "## " a heading, "- " a list (one line per item), "1. " numbered steps, "> " a note to remember,
@@ -19,6 +22,8 @@ export type Lesson = {
   title: string;
   body: Block[];
   questions: QuestionBody[];
+  /** Lessons of other courses to go on with, instead of repeating them here. */
+  related?: Related[];
   sources: Source[];
 };
 

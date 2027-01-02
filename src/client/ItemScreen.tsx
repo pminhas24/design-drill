@@ -1,5 +1,6 @@
 import { useLayoutEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
-import { itemsOf, type Course, type Lesson, type Test, type Unit } from "../content/courses/types.js";
+import { COURSES } from "../content/courses/catalog.js";
+import { itemsOf, type Course, type Lesson, type Related, type Test, type Unit } from "../content/courses/types.js";
 import type { QuestionBody } from "../content/types.js";
 import {
   answerRun, COMPLETED, courseProgress, finishedAt, isTestedOut, lessonsToTake, needed, nextItem, openInRun, passes, practiceId, practiceIds, REVIEW, REVIEW_SIZE, reviewIds, runOf, startRun,
@@ -185,6 +186,7 @@ export function ItemScreen({ course, itemId, progress, today, onChange, go }: Pr
             )}
             <button onClick={back}>Back to {course.title}</button>
           </div>
+          {item && "related" in item && item.related && <RelatedLessons related={item.related} go={go} />}
           {item?.sources && item.sources.length > 0 && <Sources item={item} />}
         </div>
       </article>
@@ -216,6 +218,33 @@ function NotYet({ run, unit, course, lessons, still, go }: NotYetProps) {
         ))}
       </ul>
     </>
+  );
+}
+
+function RelatedLessons({ related, go }: { related: Related[]; go: (to: Route) => void }) {
+  return (
+    <section className="sources" aria-labelledby="related-heading">
+      <h3 id="related-heading">In other courses</h3>
+      <ul>
+        {related.map(({ course, lesson, title }) => {
+          const to: Route = { screen: "item", course, item: lesson };
+          return (
+            <li key={`${course}/${lesson}`}>
+              <a
+                href={hrefOf(to)}
+                onClick={(e) => {
+                  if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+                  e.preventDefault();
+                  go(to);
+                }}
+              >
+                {title} <span className="muted">{`(${COURSES.find((c) => c.id === course)?.title})`}</span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
 

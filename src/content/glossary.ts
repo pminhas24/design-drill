@@ -1,5 +1,6 @@
 import { glossary as cyberSecurity } from "./courses/cyber-security/glossary.js";
 import { glossary as linux } from "./courses/linux/glossary.js";
+import { glossary as networking } from "./courses/networks/glossary.js";
 import { glossary as systemDesign } from "./courses/system-design/glossary.js";
 
 /** A term, what it means in plain words, the lesson that explains it, and other words the lesson uses for it. */
@@ -8,7 +9,7 @@ export type Entry = [term: string, meaning: string, lesson: string, also?: strin
 export type Term = { term: string; meaning: string; course: string; lesson: string; also: string[] };
 
 /** The terms of each course, by course id. Loaded only when someone opens the glossary. */
-const BY_COURSE: Record<string, Entry[]> = { "cyber-security": cyberSecurity, "system-design": systemDesign, linux };
+const BY_COURSE: Record<string, Entry[]> = { "cyber-security": cyberSecurity, "system-design": systemDesign, linux, networks: networking };
 
 /** All terms from A to Z. */
 export const TERMS: Term[] = Object.entries(BY_COURSE)

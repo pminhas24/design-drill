@@ -38,13 +38,15 @@ export const isDone = (c: CourseProgress, item: string) => item in c.lessons || 
 export const COMPLETED = "completed";
 /** The lessons and tests that are not done yet. */
 export const missingItems = (course: Course, c: CourseProgress): (Lesson | Test)[] => itemsOf(course).filter((i) => !isDone(c, i.id));
+/** Whether everything is done. A course without its final tests is still being written, and cannot be finished yet. */
+const isComplete = (course: Course, c: CourseProgress) => course.finals.length > 0 && missingItems(course, c).length === 0;
 /**
  * When the course was finished: every unit, the final test and the capstone. Null if it is not. Older progress has no date of its
  * own, so the newest of its lessons and tests counts. Once finished, a course stays so, also when it gets new lessons.
  */
 export function finishedAt(course: Course, c: CourseProgress): number | null {
   if (c.finished !== undefined) return c.finished;
-  if (missingItems(course, c).length > 0) return null;
+  if (!isComplete(course, c)) return null;
   return Math.max(...Object.values(c.lessons), ...Object.values(c.tests).map((t) => t.at));
 }
 /**
@@ -137,7 +139,7 @@ export function answerRun(p: Progress, course: Course, item: string, id: string,
   return change(recordPractice(p, id, correct, day, at, pick?.spot), course.id, (c) => {
     const before = finishedAt(course, c);
     const dated = (now: CourseProgress): CourseProgress => {
-      const finished = before ?? (missingItems(course, now).length === 0 ? at : null);
+      const finished = before ?? (isComplete(course, now) ? at : null);
       return finished === null ? now : { ...now, finished };
     };
     const next = { ...c, runs: { ...c.runs, [item]: run }, last: isAside(item) || isTestOut(item) ? c.last : item };
