@@ -2,7 +2,7 @@
 
 The fourth course: 10 units with about 50 short lessons. Each unit ends with a quiz of eight questions. The course ends with a final
 test and a capstone. Some questions ask for a typed command.
-All ten units and the labs are in the app. The final test and the capstone follow.
+The course is complete: ten units, 52 lessons, 281 questions, ten labs, a final test and a capstone.
 
 | Unit | Level | Lessons |
 |---|---|---|

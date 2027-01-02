@@ -55,6 +55,11 @@ const RIGHT: Record<string, (choice: string) => boolean> = {
   // One window for each round trip, in megabits per second, to the nearest power of ten.
   "transport-3/1": (c) => Number(c.split(" ")[0]!.replace(",", "")) === 10 ** Math.round(Math.log10((65_536 * 8) / 0.05 / 1e6)),
   "transport-5/3": (c) => c === `${count(1500 - 20 - 20)} bytes`,
+  // The smallest one that is large enough, and the network of an address.
+  "final/1": (c) => hostsIn(Number(c.slice(1))) >= 300 && hostsIn(Number(c.slice(1)) + 1) < 300,
+  "final/2": (c) => c === `\`${nameOf(subnetOf("172.20.37.200/21"))}\``,
+  "final/5": (c) => c === `To ${routeTo([{ to: "default", via: "A" }, { to: "10.0.0.0/9", via: "B" }, { to: "10.64.0.0/10", via: "C" }, { to: "10.96.0.0/12", via: "D" }], "10.100.3.4")!.via}`,
+  "capstone/2": (c) => hostsIn(Number(c.slice(1))) >= 120 && hostsIn(Number(c.slice(1)) + 1) < 120,
   "secure-1/1": (c) => c.startsWith("It is allowed, as rule 1") === (has(subnetOf("10.1.0.0/16"), "10.1.30.8") && has(subnetOf("10.1.30.0/24"), "10.1.30.8")),
   // AWS keeps five addresses in each subnet.
   "secure-5/2": (c) => c === String(2 ** (32 - 26) - 5),
@@ -100,7 +105,7 @@ describe("subnets in the course", () => {
 
 /** Addresses of devices that are written with their prefix. */
 const DEVICES = [
-  "10.0.5.9/22", "10.0.7.200/22", "10.20.30.200/26", "10.3.4.120/25", "10.3.4.130/25", "10.4.7.20/16", "10.9.0.1/30", "127.0.0.1/8", "172.16.40.5/20",
+  "10.0.5.9/22", "10.0.7.200/22", "10.20.30.200/26", "10.3.4.120/25", "10.3.4.130/25", "10.4.7.20/16", "10.9.0.1/30", "127.0.0.1/8", "172.16.40.5/20", "172.20.37.200/21",
   "192.168.1.20/24", "192.168.10.5/24", "192.168.10.77/27", "192.168.20.15/24",
 ].sort();
 

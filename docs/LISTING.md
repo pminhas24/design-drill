@@ -24,7 +24,7 @@ and keeps the text.
 | Field | Value |
 |---|---|
 | `name` (18 characters at most) | Design Drill |
-| `summary` (80 at most) | Learn cyber security, system design and Linux from zero, with a daily drill. |
+| `summary` (80 at most) | Learn cyber security, system design, Linux and networking with a daily drill. |
 | `category` | Study. The choices are AI, Productivity, Creative, Health, Study and Lifestyle. |
 | `alternativeTo` | Leave empty. If you name a paid app, publik also needs its square logo. |
 | `license` | MIT |
@@ -42,8 +42,8 @@ and keeps the text.
 Design Drill is a place to learn a tech subject properly and keep it fresh with daily practice. Short lessons in plain language, with questions right after.
 
 ## What you can do
-- Take the Cyber Security, System Design and Linux courses, from zero to advanced: 153 lessons and 797 questions, and in Linux you type commands yourself
-- Try hands-on labs, such as repairing a server or growing a design
+- Take the Cyber Security, System Design, Linux and Networking courses, from zero to advanced: 205 lessons and 1,078 questions, some of them typed commands
+- Try hands-on labs, such as repairing a server or a network
 - Answer five questions a day from lessons you finished, and keep your streak
 - See questions you missed again, spaced out over days, and practice your weakest units
 - Ask an AI to explain a question another way, or for feedback on a written answer. This uses your publik credit, and everything else works without it
@@ -74,7 +74,7 @@ The first visit can take about a minute to load. Your progress is saved in your 
 - [ ] publik clears the listing. It was held for the sign-in, before the slug was in the code.
 - [ ] The checks against the real publik listed in [pull request #6](https://github.com/pminhas24/design-drill/pull/6)
 
-The text above was updated on January 1, 2027, for AI help, the labs and the certificate. The listing on publik still has an earlier text, which says that
+The text above was updated on January 1, 2027, for AI help, the labs, the certificate and the Networking course. The listing on publik still has an earlier text, which says that
 answers stay in the browser.
 
 ## What to change on publik for AI help
