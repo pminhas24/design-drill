@@ -21,6 +21,10 @@ const planWorks = (text: string, devices: number[]) => {
 };
 const PRIVATE = ["10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"].map(subnetOf);
 
+const ABC = [{ to: "default", via: "A" }, { to: "10.0.0.0/8", via: "B" }, { to: "10.5.0.0/16", via: "C" }];
+/** The table of the quiz on routing, read from its own text. */
+const QUIZ = [...networking.units.find((u) => u.id === "routing")!.quiz.body[0]!.matchAll(/`(\S+) via (\S+)`/g)].map(([, to, via]) => ({ to: to!, via: via! }));
+
 /** For each question whose answer can be calculated: which choices are right. Exactly the marked one must be. */
 const RIGHT: Record<string, (choice: string) => boolean> = {
   "addresses-1/1": (c) => addressOf(c.replaceAll("`", "")) !== null,
@@ -42,6 +46,16 @@ const RIGHT: Record<string, (choice: string) => boolean> = {
   "addresses-quiz/3": (c) => c === count(hostsIn(23)),
   "addresses-quiz/4": (c) => c === `\`${maskOf(20)}\``,
   "addresses-quiz/5": (c) => planWorks(c, [100, 50, 25]),
+  "routing-1/1": (c) => c === `To ${routeTo(ABC, "10.5.9.1")!.via}`,
+  "routing-1/2": (c) => c === `To ${routeTo(ABC, "10.50.0.1")!.via}`,
+  "routing-4/3": (c) => c.startsWith(routeTo([{ to: "10.2.0.0/16", via: "The static way" }, { to: "10.2.30.0/24", via: "The way learned" }], "10.2.30.7")!.via),
+  "routing-quiz/1": (c) => c === `\`${routeTo(QUIZ, "10.8.6.20")!.via}\``,
+  "routing-quiz/2": (c) => c === `\`${routeTo(QUIZ, "10.8.8.20")!.via}\``,
+  "routing-quiz/3": (c) => c === `\`${routeTo(QUIZ, "172.16.8.4")!.via}\``,
+  // One window for each round trip, in megabits per second, to the nearest power of ten.
+  "transport-3/1": (c) => Number(c.split(" ")[0]!.replace(",", "")) === 10 ** Math.round(Math.log10((65_536 * 8) / 0.05 / 1e6)),
+  "transport-5/3": (c) => c === `${count(1500 - 20 - 20)} bytes`,
+  "services-4/2": (c) => c.startsWith("Your provider has a NAT") === has(subnetOf("100.64.0.0/10"), "100.72.14.3"),
 };
 
 describe("subnets in the course", () => {
@@ -60,6 +74,12 @@ describe("subnets in the course", () => {
     expect([last("192.168.20.0/25"), last("192.168.20.128/26"), last("192.168.20.192/27"), last("192.168.20.224/28")].map((a) => a.split(".")[3])).toEqual(["127", "191", "223", "239"]);
     expect(last("172.16.0.0/12")).toBe("172.31.255.255");
     expect(last("10.0.0.0/22")).toBe("10.0.3.255");
+    const table = [{ to: "default", via: "1" }, { to: "10.1.10.0/24", via: "link" }, { to: "10.2.0.0/16", via: "2" }, { to: "10.2.30.0/24", via: "3" }];
+    expect(["10.2.30.7", "10.2.99.7", "8.8.8.8"].map((a) => routeTo(table, a)!.via)).toEqual(["3", "2", "1"]);
+    expect(last("10.8.4.0/22")).toBe("10.8.7.255");
+    // TCP: 64 KB at 100 ms, what fills 100 megabits per second at 100 ms, and the backup in the quiz.
+    expect(Math.round((65_536 * 8) / 0.1 / 1e6)).toBe(5);
+    expect([(100e6 * 0.1) / 8, (40e6 * 0.12) / 8, (1000e6 * 0.12) / 8]).toEqual([1.25e6, 600e3, 15e6]);
     expect([2 ** (64 - 56), 2 ** (64 - 48)]).toEqual([256, 65_536]);
   });
 
