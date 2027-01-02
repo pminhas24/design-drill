@@ -9,6 +9,7 @@ import { services } from "./07-services.js";
 import { web } from "./08-web.js";
 import { secure } from "./09-secure.js";
 import { operate } from "./10-operate.js";
+import { labs } from "./labs/index.js";
 
 /** Original writing, like everything in Design Drill. Facts were checked against the sources linked in each lesson. */
 export const networking: Course = {
@@ -16,4 +17,5 @@ export const networking: Course = {
   title: "Networking",
   units: [start, home, addresses, local, routing, transport, services, web, secure, operate],
   finals: [],
+  labs,
 };
