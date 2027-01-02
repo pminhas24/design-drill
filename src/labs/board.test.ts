@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { labs } from "../content/courses/cyber-security/labs/index.js";
+import { labs as securityLabs } from "../content/courses/cyber-security/labs/index.js";
+import { labs as networkLabs } from "../content/courses/networks/labs/index.js";
 import { asWork, boardState, choose, settingsOf, startOf } from "./board.js";
 import { goalsOf } from "./goals.js";
 import type { BoardLab } from "./types.js";
 
-const boards = labs.filter((l): l is BoardLab => l.kind === "board");
+const boards = [...securityLabs, ...networkLabs].filter((l): l is BoardLab => l.kind === "board");
 
 describe.each(boards.map((l) => [l.id, l] as const))("%s", (_, lab) => {
   const done = lab.goals.map(() => null);

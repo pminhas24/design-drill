@@ -46,7 +46,7 @@ export const COURSES: CourseInfo[] = [
     units: 10,
     items: 62,
     questions: 247,
-    labs: 0,
+    labs: 10,
     sizes: { start: 6, home: 6, addresses: 7, local: 6, routing: 6, transport: 6, services: 6, web: 6, secure: 7, operate: 6 },
     load: () => import("./networks/index.js").then((m) => m.networking),
   },

@@ -2,7 +2,7 @@
 
 The fourth course: 10 units with about 50 short lessons. Each unit ends with a quiz of eight questions. The course ends with a final
 test and a capstone. Some questions ask for a typed command.
-All ten units are in the app. The labs, the final test and the capstone follow.
+All ten units and the labs are in the app. The final test and the capstone follow.
 
 | Unit | Level | Lessons |
 |---|---|---|
@@ -21,12 +21,25 @@ All ten units are in the app. The labs, the final test and the capstone follow.
 
 What other courses explain already is linked at the end of a lesson, under **In other courses**, and not repeated.
 
-## Labs (planned)
+## Labs
 
-Wi-Fi at home; planning subnets; ports and VLANs; a routing table to repair; reading a packet capture; moving a site in DNS; an address
-mix-up; a broken padlock; a cloud network; and a site that won't load. Everything is worked out in the browser.
+Ten labs, all worked out in the browser. Nothing is sent over a real network.
+
+| Lab | Unit | Task |
+| --- | --- | --- |
+| Better Wi-Fi for a flat | 2 | Choose the place, the channel and the encryption |
+| Cut up a network | 3 | Plan four subnets in one range |
+| One switch, four networks | 4 | Set each port to a VLAN or a trunk |
+| Three sites and a wrong turn | 5 | Repair the routing tables of three routers |
+| The order that never arrives | 6 | Read a packet capture, and find the cause |
+| Move a website without a gap | 7 | Put the steps of a DNS change in order |
+| Who is handing out addresses? | 7 | Find a second DHCP server |
+| The broken padlock | 8 | Set up a certificate that works and stays valid |
+| A shop in the cloud | 9 | Set routes and security groups |
+| The site that won't load | 10 | Repair five faults, from the bottom to the top |
 
 ## How facts and numbers are checked
 
 Each lesson links its sources, mostly the RFCs. Every address, mask and number of hosts in the questions is worked out by
-`src/content/courses/networks/subnets.test.ts`.
+`src/content/courses/networks/subnets.test.ts`. For the labs, `labs/labs.test.ts` tries the settings and compares
+the goals with what the list below each lab shows.
