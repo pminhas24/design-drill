@@ -135,14 +135,17 @@ export function useSync(on: boolean, progress: Progress, show: (p: Progress) => 
   return { on, state: failed ? "failed" : dirty ? "waiting" : "saved", now, remove };
 }
 
-/** Adds what the account has to what is here, without moving the lesson or test that is on screen. */
+/** Adds what the account has to what is here, without moving the lesson, test or lab that is on screen. */
 function bringIn(account: Progress, local: Progress): Progress {
   const next = mergeProgress(account, local);
   const route = parseRoute(location.hash);
-  const run = route.screen === "item" ? local.courses[route.course]?.runs[route.item] : undefined;
-  if (route.screen !== "item" || !run) return next;
+  const here = route.screen === "item" ? local.courses[route.course] : undefined;
+  if (route.screen !== "item" || !here) return next;
   const course = next.courses[route.course]!;
-  return { ...next, courses: { ...next.courses, [route.course]: { ...course, runs: { ...course.runs, [route.item]: run } } } };
+  const [run, lab] = [here.runs[route.item], here.labs?.[route.item]];
+  if (run) return { ...next, courses: { ...next.courses, [route.course]: { ...course, runs: { ...course.runs, [route.item]: run } } } };
+  if (lab) return { ...next, courses: { ...next.courses, [route.course]: { ...course, labs: { ...course.labs, [route.item]: lab } } } };
+  return next;
 }
 
 /** Progress as the account keeps it. A drill nobody has begun is left out: every device proposes its own. */
@@ -152,9 +155,9 @@ function textOf(p: Progress): string {
   return JSON.stringify({ ...rest, session: session && Object.keys(session.results).length > 0 ? session : null }, sorted);
 }
 
-/** Changes when a drill, lesson or test is finished, or the subjects of the drill change. */
+/** Changes when a drill, lesson, test or lab is finished, or the subjects of the drill change. */
 function finishedIn(p: Progress): string {
-  const courses = Object.values(p.courses).flatMap((c) => [...Object.values(c.lessons), ...Object.values(c.tests).map((t) => t.at)]);
+  const courses = Object.values(p.courses).flatMap((c) => [...Object.values(c.lessons), ...Object.values(c.tests).map((t) => t.at), ...Object.values(c.labs ?? {}).map((l) => l.done)]);
   return [Object.keys(p.history).length, p.drill?.at, ...courses].join();
 }
 

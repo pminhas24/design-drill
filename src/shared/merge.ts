@@ -2,6 +2,7 @@ import {
   addDays, completeDay, dayKeyOf, emptyProgress, isFinished, isOver, REVIEW_GAPS, rightIn,
   type Attempt, type CourseProgress, type DayKey, type Progress, type Session, type TestResult,
 } from "./daily.js";
+import { labForAccount, mergeLab } from "./labs.js";
 
 /**
  * Joins the progress of two devices. Nothing either of them has is lost: for each question the newest answer counts, past days
@@ -109,7 +110,8 @@ function mergeCourses(x: CourseProgress, y: CourseProgress, xIsNewer: boolean, a
     const latest = Math.max(0, ...Object.keys(run.results).map((id) => attempts[id]?.at ?? 0));
     if (done !== undefined && !run.open && !isOver(run) && done >= latest) delete runs[item];
   }
-  return { lessons, tests, runs, last: xIsNewer ? (x.last ?? y.last) : (y.last ?? x.last) };
+  const labs = x.labs && y.labs ? mergeMaps(x.labs, y.labs, mergeLab) : (x.labs ?? y.labs);
+  return { lessons, tests, runs, last: xIsNewer ? (x.last ?? y.last) : (y.last ?? x.last), ...(labs && { labs }) };
 }
 
 function betterResult(x: TestResult, y: TestResult): TestResult {
@@ -119,7 +121,7 @@ function betterResult(x: TestResult, y: TestResult): TestResult {
 
 // ---------- what goes to the account ----------
 
-/** A course or topic question, a lesson or a test. */
+/** A course or topic question, a lesson, a test or a lab. */
 const isId = (id: string) => /^[a-z0-9][a-z0-9/-]{0,99}$/.test(id);
 const keep = <T, U>(map: Record<string, T>, edit: (value: T, key: string) => U | null): Record<string, U> =>
   Object.fromEntries(Object.entries(map).flatMap(([key, value]) => {
@@ -151,6 +153,7 @@ export function forAccount(p: Progress, now: number): Progress {
       tests: keep(c.tests, ({ correct, total, at }) => ({ correct, total, at: time(at) })),
       runs: keep(c.runs, (run) => (isOver(run) ? null : session(run))),
       last: c.last !== null && isId(c.last) ? c.last : null,
+      ...(c.labs && { labs: keep(c.labs, (lab) => labForAccount(lab, now)) }),
     })),
   };
 }

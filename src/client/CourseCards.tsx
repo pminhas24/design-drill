@@ -17,7 +17,7 @@ export function CourseCards({ progress, today, go }: { progress: Progress; today
           <li key={course.id} style={unitStyle(i)}>
             <h3>{course.title}</h3>
             <p>{course.summary}</p>
-            <p className="muted">{`${course.levels}. ${course.units} ${course.units === 1 ? "unit" : "units"}, ${course.questions} questions.`}</p>
+            <p className="muted">{`${course.levels}. ${course.units} ${course.units === 1 ? "unit" : "units"}, ${course.questions} questions${course.labs > 0 ? `, ${course.labs} labs` : ""}.`}</p>
             {started && <Meter done={doneCount(c, course.sizes)} total={course.items} />}
             {due > 0 && <p>{`${due} to review.`}</p>}
             <button className="primary" aria-label={`${started ? "Open" : "Start"} ${course.title}`} onClick={() => go({ screen: "course", course: course.id })}>

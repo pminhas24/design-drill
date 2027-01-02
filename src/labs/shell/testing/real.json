@@ -1,0 +1,3836 @@
+{
+ "general": [
+  [
+   {
+    "line": "pwd",
+    "out": "/home/noor\n",
+    "status": 0
+   },
+   {
+    "line": "ls",
+    "out": "empty\nhello.sh\nlatest\nlist.csv\nmore.txt\nmy song.mp3\nnames.txt\nnotes.txt\nphotos\nrun.sh\nsizes.txt\n",
+    "status": 0
+   },
+   {
+    "line": "ls -a",
+    "out": ".\n..\n.hidden\nempty\nhello.sh\nlatest\nlist.csv\nmore.txt\nmy song.mp3\nnames.txt\nnotes.txt\nphotos\nrun.sh\nsizes.txt\n",
+    "status": 0
+   },
+   {
+    "line": "ls -l",
+    "out": "total 44\ndrwxr-xr-x 2 noor noor 4096 Mar  1 10:00 empty\n-rw-r--r-- 1 noor noor   32 Mar  9 10:00 hello.sh\nlrwxrwxrwx 1 noor noor   15 Mar  4 10:00 latest -> photos/team.png\n-rw-r--r-- 1 noor noor   49 Mar  9 10:00 list.csv\n-rw-r--r-- 1 noor noor   14 Jan  5  2025 more.txt\n-rw-r--r-- 1 noor noor 5000 Mar  1 07:00 my song.mp3\n-rw-r--r-- 1 noor noor   29 Mar  9 10:00 names.txt\n-rw-r--r-- 1 noor noor   20 Mar 10 09:15 notes.txt\ndrwxr-xr-x 3 noor noor 4096 Mar  8 10:00 photos\n-rwxr-xr-x 1 noor noor   70 Mar  9 10:00 run.sh\n-rw-r--r-- 1 noor noor   19 Mar  9 10:00 sizes.txt\n",
+    "status": 0
+   },
+   {
+    "line": "ls -la photos/old",
+    "out": "total 12\ndrwxr-xr-x 2 noor noor 4096 Mar  1 10:00 .\ndrwxr-xr-x 3 noor noor 4096 Mar  8 10:00 ..\n-rw-r--r-- 1 noor noor    1 Feb  3 10:00 a.jpg\n",
+    "status": 0
+   },
+   {
+    "line": "ls -lh",
+    "out": "total 44K\ndrwxr-xr-x 2 noor noor 4.0K Mar  1 10:00 empty\n-rw-r--r-- 1 noor noor   32 Mar  9 10:00 hello.sh\nlrwxrwxrwx 1 noor noor   15 Mar  4 10:00 latest -> photos/team.png\n-rw-r--r-- 1 noor noor   49 Mar  9 10:00 list.csv\n-rw-r--r-- 1 noor noor   14 Jan  5  2025 more.txt\n-rw-r--r-- 1 noor noor 4.9K Mar  1 07:00 my song.mp3\n-rw-r--r-- 1 noor noor   29 Mar  9 10:00 names.txt\n-rw-r--r-- 1 noor noor   20 Mar 10 09:15 notes.txt\ndrwxr-xr-x 3 noor noor 4.0K Mar  8 10:00 photos\n-rwxr-xr-x 1 noor noor   70 Mar  9 10:00 run.sh\n-rw-r--r-- 1 noor noor   19 Mar  9 10:00 sizes.txt\n",
+    "status": 0
+   },
+   {
+    "line": "ls -lt",
+    "out": "total 44\n-rw-r--r-- 1 noor noor   20 Mar 10 09:15 notes.txt\n-rw-r--r-- 1 noor noor   32 Mar  9 10:00 hello.sh\n-rw-r--r-- 1 noor noor   49 Mar  9 10:00 list.csv\n-rw-r--r-- 1 noor noor   29 Mar  9 10:00 names.txt\n-rwxr-xr-x 1 noor noor   70 Mar  9 10:00 run.sh\n-rw-r--r-- 1 noor noor   19 Mar  9 10:00 sizes.txt\ndrwxr-xr-x 3 noor noor 4096 Mar  8 10:00 photos\nlrwxrwxrwx 1 noor noor   15 Mar  4 10:00 latest -> photos/team.png\ndrwxr-xr-x 2 noor noor 4096 Mar  1 10:00 empty\n-rw-r--r-- 1 noor noor 5000 Mar  1 07:00 my song.mp3\n-rw-r--r-- 1 noor noor   14 Jan  5  2025 more.txt\n",
+    "status": 0
+   },
+   {
+    "line": "ls -ltr",
+    "out": "total 44\n-rw-r--r-- 1 noor noor   14 Jan  5  2025 more.txt\n-rw-r--r-- 1 noor noor 5000 Mar  1 07:00 my song.mp3\ndrwxr-xr-x 2 noor noor 4096 Mar  1 10:00 empty\nlrwxrwxrwx 1 noor noor   15 Mar  4 10:00 latest -> photos/team.png\ndrwxr-xr-x 3 noor noor 4096 Mar  8 10:00 photos\n-rw-r--r-- 1 noor noor   19 Mar  9 10:00 sizes.txt\n-rwxr-xr-x 1 noor noor   70 Mar  9 10:00 run.sh\n-rw-r--r-- 1 noor noor   29 Mar  9 10:00 names.txt\n-rw-r--r-- 1 noor noor   49 Mar  9 10:00 list.csv\n-rw-r--r-- 1 noor noor   32 Mar  9 10:00 hello.sh\n-rw-r--r-- 1 noor noor   20 Mar 10 09:15 notes.txt\n",
+    "status": 0
+   },
+   {
+    "line": "ls -lS photos",
+    "out": "total 72\n-rw-r--r-- 1 noor noor 64000 Mar  2 10:00 roof.jpg\ndrwxr-xr-x 2 noor noor  4096 Mar  1 10:00 old\n-rw-r--r-- 1 noor noor  1500 Mar  3 10:00 team.png\n",
+    "status": 0
+   },
+   {
+    "line": "ls -R photos",
+    "out": "photos:\nold\nroof.jpg\nteam.png\n\nphotos/old:\na.jpg\n",
+    "status": 0
+   },
+   {
+    "line": "ls -d photos",
+    "out": "photos\n",
+    "status": 0
+   },
+   {
+    "line": "ls -ld photos",
+    "out": "drwxr-xr-x 3 noor noor 4096 Mar  8 10:00 photos\n",
+    "status": 0
+   },
+   {
+    "line": "ls -F",
+    "out": "empty/\nhello.sh\nlatest@\nlist.csv\nmore.txt\nmy song.mp3\nnames.txt\nnotes.txt\nphotos/\nrun.sh*\nsizes.txt\n",
+    "status": 0
+   },
+   {
+    "line": "ls -1 photos",
+    "out": "old\nroof.jpg\nteam.png\n",
+    "status": 0
+   },
+   {
+    "line": "ls -A",
+    "out": ".hidden\nempty\nhello.sh\nlatest\nlist.csv\nmore.txt\nmy song.mp3\nnames.txt\nnotes.txt\nphotos\nrun.sh\nsizes.txt\n",
+    "status": 0
+   }
+  ],
+  [
+   {
+    "line": "ls nope",
+    "out": "ls: cannot access 'nope': No such file or directory\n",
+    "status": 2
+   },
+   {
+    "line": "ls photos notes.txt",
+    "out": "notes.txt\n\nphotos:\nold\nroof.jpg\nteam.png\n",
+    "status": 0
+   },
+   {
+    "line": "ls photos empty",
+    "out": "empty:\n\nphotos:\nold\nroof.jpg\nteam.png\n",
+    "status": 0
+   },
+   {
+    "line": "ls -l notes.txt nope",
+    "out": "ls: cannot access 'nope': No such file or directory\n-rw-r--r-- 1 noor noor 20 Mar 10 09:15 notes.txt\n",
+    "status": 2
+   },
+   {
+    "line": "ls /srv/private",
+    "out": "ls: cannot open directory '/srv/private': Permission denied\n",
+    "status": 2
+   },
+   {
+    "line": "ls -l /srv",
+    "out": "total 16\n-rw-r--r-- 1 root root   459 Mar 11 10:00 access.log\ndrwx------ 2 ana  ana   4096 Mar  1 10:00 private\ndrwxrws--- 2 ana  radio 4096 Mar  1 10:00 radio\n-rw-r--r-- 1 root root    62 Mar 11 10:00 site.conf\n",
+    "status": 0
+   },
+   {
+    "line": "ls *.txt",
+    "out": "more.txt\nnames.txt\nnotes.txt\nsizes.txt\n",
+    "status": 0
+   },
+   {
+    "line": "ls *.xyz",
+    "out": "ls: cannot access '*.xyz': No such file or directory\n",
+    "status": 2
+   },
+   {
+    "line": "ls ph*/*.jpg",
+    "out": "photos/roof.jpg\n",
+    "status": 0
+   },
+   {
+    "line": "ls [mn]*.txt",
+    "out": "more.txt\nnames.txt\nnotes.txt\n",
+    "status": 0
+   },
+   {
+    "line": "ls ?o*.txt",
+    "out": "more.txt\nnotes.txt\n",
+    "status": 0
+   },
+   {
+    "line": "ls -l latest",
+    "out": "lrwxrwxrwx 1 noor noor 15 Mar  4 10:00 latest -> photos/team.png\n",
+    "status": 0
+   },
+   {
+    "line": "ls -l photos/",
+    "out": "total 72\ndrwxr-xr-x 2 noor noor  4096 Mar  1 10:00 old\n-rw-r--r-- 1 noor noor 64000 Mar  2 10:00 roof.jpg\n-rw-r--r-- 1 noor noor  1500 Mar  3 10:00 team.png\n",
+    "status": 0
+   },
+   {
+    "line": "ls -lh photos",
+    "out": "total 72K\ndrwxr-xr-x 2 noor noor 4.0K Mar  1 10:00 old\n-rw-r--r-- 1 noor noor  63K Mar  2 10:00 roof.jpg\n-rw-r--r-- 1 noor noor 1.5K Mar  3 10:00 team.png\n",
+    "status": 0
+   }
+  ],
+  [
+   {
+    "line": "cd photos",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "pwd",
+    "out": "/home/noor/photos\n",
+    "status": 0
+   },
+   {
+    "line": "cd old",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "pwd",
+    "out": "/home/noor/photos/old\n",
+    "status": 0
+   },
+   {
+    "line": "cd ../..",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "pwd",
+    "out": "/home/noor\n",
+    "status": 0
+   },
+   {
+    "line": "cd -",
+    "out": "/home/noor/photos/old\n",
+    "status": 0
+   },
+   {
+    "line": "cd",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "pwd",
+    "out": "/home/noor\n",
+    "status": 0
+   },
+   {
+    "line": "cd nope",
+    "out": "bash: cd: nope: No such file or directory\n",
+    "status": 1
+   },
+   {
+    "line": "cd notes.txt",
+    "out": "bash: cd: notes.txt: Not a directory\n",
+    "status": 1
+   },
+   {
+    "line": "cd /srv/private",
+    "out": "bash: cd: /srv/private: Permission denied\n",
+    "status": 1
+   },
+   {
+    "line": "cd a b",
+    "out": "bash: cd: too many arguments\n",
+    "status": 1
+   },
+   {
+    "line": "cd /srv/../srv/radio/.",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "pwd",
+    "out": "/srv/radio\n",
+    "status": 0
+   },
+   {
+    "line": "cd ~/photos && ls",
+    "out": "old\nroof.jpg\nteam.png\n",
+    "status": 0
+   },
+   {
+    "line": "ls ~",
+    "out": "empty\nhello.sh\nlatest\nlist.csv\nmore.txt\nmy song.mp3\nnames.txt\nnotes.txt\nphotos\nrun.sh\nsizes.txt\n",
+    "status": 0
+   }
+  ],
+  [
+   {
+    "line": "cat notes.txt",
+    "out": "milk\nbread\nCall Ana\n",
+    "status": 0
+   },
+   {
+    "line": "cat -n notes.txt",
+    "out": "     1\tmilk\n     2\tbread\n     3\tCall Ana\n",
+    "status": 0
+   },
+   {
+    "line": "cat notes.txt names.txt",
+    "out": "milk\nbread\nCall Ana\nben\nana\nnoor\nana\nzoe\nben\nana\n",
+    "status": 0
+   },
+   {
+    "line": "cat nope",
+    "out": "cat: nope: No such file or directory\n",
+    "status": 1
+   },
+   {
+    "line": "cat photos",
+    "out": "cat: photos: Is a directory\n",
+    "status": 1
+   },
+   {
+    "line": "cat /srv/private/diary.txt",
+    "out": "cat: /srv/private/diary.txt: Permission denied\n",
+    "status": 1
+   },
+   {
+    "line": "cat /srv/radio/plan.txt",
+    "out": "Monday: news\n",
+    "status": 0
+   },
+   {
+    "line": "cat .hidden",
+    "out": "secret\n",
+    "status": 0
+   },
+   {
+    "line": "cat notes.txt nope names.txt",
+    "out": "milk\nbread\nCall Ana\ncat: nope: No such file or directory\nben\nana\nnoor\nana\nzoe\nben\nana\n",
+    "status": 1
+   },
+   {
+    "line": "cat \"my song.mp3\" | wc -c",
+    "out": "5000\n",
+    "status": 0
+   },
+   {
+    "line": "cat my song.mp3",
+    "out": "cat: my: No such file or directory\ncat: song.mp3: No such file or directory\n",
+    "status": 1
+   }
+  ],
+  [
+   {
+    "line": "head -n 2 names.txt",
+    "out": "ben\nana\n",
+    "status": 0
+   },
+   {
+    "line": "head -3 names.txt",
+    "out": "ben\nana\nnoor\n",
+    "status": 0
+   },
+   {
+    "line": "tail -n 2 names.txt",
+    "out": "ben\nana\n",
+    "status": 0
+   },
+   {
+    "line": "tail -2 names.txt",
+    "out": "ben\nana\n",
+    "status": 0
+   },
+   {
+    "line": "tail -n +6 names.txt",
+    "out": "ben\nana\n",
+    "status": 0
+   },
+   {
+    "line": "head -n -5 names.txt",
+    "out": "ben\nana\n",
+    "status": 0
+   },
+   {
+    "line": "head -n 1 notes.txt names.txt",
+    "out": "==> notes.txt <==\nmilk\n\n==> names.txt <==\nben\n",
+    "status": 0
+   },
+   {
+    "line": "head nope",
+    "out": "head: cannot open 'nope' for reading: No such file or directory\n",
+    "status": 1
+   },
+   {
+    "line": "tail nope",
+    "out": "tail: cannot open 'nope' for reading: No such file or directory\n",
+    "status": 1
+   },
+   {
+    "line": "head photos",
+    "out": "head: error reading 'photos': Is a directory\n",
+    "status": 1
+   },
+   {
+    "line": "head -c 4 notes.txt",
+    "out": "milk",
+    "status": 0
+   },
+   {
+    "line": "head -n x notes.txt",
+    "out": "head: invalid number of lines: ‘x’\n",
+    "status": 1
+   },
+   {
+    "line": "tail -n 1 notes.txt names.txt",
+    "out": "==> notes.txt <==\nCall Ana\n\n==> names.txt <==\nana\n",
+    "status": 0
+   }
+  ],
+  [
+   {
+    "line": "wc notes.txt",
+    "out": " 3  4 20 notes.txt\n",
+    "status": 0
+   },
+   {
+    "line": "wc -l notes.txt",
+    "out": "3 notes.txt\n",
+    "status": 0
+   },
+   {
+    "line": "wc -l notes.txt names.txt",
+    "out": " 3 notes.txt\n 7 names.txt\n10 total\n",
+    "status": 0
+   },
+   {
+    "line": "wc notes.txt names.txt",
+    "out": " 3  4 20 notes.txt\n 7  7 29 names.txt\n10 11 49 total\n",
+    "status": 0
+   },
+   {
+    "line": "wc -w notes.txt",
+    "out": "4 notes.txt\n",
+    "status": 0
+   },
+   {
+    "line": "wc -c notes.txt",
+    "out": "20 notes.txt\n",
+    "status": 0
+   },
+   {
+    "line": "cat notes.txt | wc",
+    "out": "      3       4      20\n",
+    "status": 0
+   },
+   {
+    "line": "cat notes.txt | wc -l",
+    "out": "3\n",
+    "status": 0
+   },
+   {
+    "line": "wc -l < notes.txt",
+    "out": "3\n",
+    "status": 0
+   },
+   {
+    "line": "wc nope",
+    "out": "wc: nope: No such file or directory\n",
+    "status": 1
+   },
+   {
+    "line": "wc -lw notes.txt",
+    "out": " 3  4 notes.txt\n",
+    "status": 0
+   },
+   {
+    "line": "wc photos",
+    "out": "wc: photos: Is a directory\n      0       0       0 photos\n",
+    "status": 1
+   }
+  ],
+  [
+   {
+    "line": "sort names.txt",
+    "out": "ana\nana\nana\nben\nben\nnoor\nzoe\n",
+    "status": 0
+   },
+   {
+    "line": "sort -u names.txt",
+    "out": "ana\nben\nnoor\nzoe\n",
+    "status": 0
+   },
+   {
+    "line": "sort -r names.txt",
+    "out": "zoe\nnoor\nben\nben\nana\nana\nana\n",
+    "status": 0
+   },
+   {
+    "line": "sort names.txt | uniq -c",
+    "out": "      3 ana\n      2 ben\n      1 noor\n      1 zoe\n",
+    "status": 0
+   },
+   {
+    "line": "sort names.txt | uniq -c | sort -rn",
+    "out": "      3 ana\n      2 ben\n      1 zoe\n      1 noor\n",
+    "status": 0
+   },
+   {
+    "line": "sort names.txt | uniq -d",
+    "out": "ana\nben\n",
+    "status": 0
+   },
+   {
+    "line": "sort names.txt | uniq -u",
+    "out": "noor\nzoe\n",
+    "status": 0
+   },
+   {
+    "line": "uniq names.txt",
+    "out": "ben\nana\nnoor\nana\nzoe\nben\nana\n",
+    "status": 0
+   },
+   {
+    "line": "uniq -c names.txt",
+    "out": "      1 ben\n      1 ana\n      1 noor\n      1 ana\n      1 zoe\n      1 ben\n      1 ana\n",
+    "status": 0
+   },
+   {
+    "line": "sort -n sizes.txt",
+    "out": "a 9\nb 10\nc 100\nd 9\n",
+    "status": 0
+   },
+   {
+    "line": "sort -k2 -n sizes.txt",
+    "out": "a 9\nd 9\nb 10\nc 100\n",
+    "status": 0
+   },
+   {
+    "line": "sort -k 2,2n sizes.txt",
+    "out": "a 9\nd 9\nb 10\nc 100\n",
+    "status": 0
+   },
+   {
+    "line": "sort -k2,2nr sizes.txt",
+    "out": "c 100\nb 10\na 9\nd 9\n",
+    "status": 0
+   },
+   {
+    "line": "sort -k2 sizes.txt",
+    "out": "b 10\nc 100\na 9\nd 9\n",
+    "status": 0
+   },
+   {
+    "line": "sort -t, -k3 -n list.csv",
+    "out": "name,city,age\nben,Rome,9\nana,Oslo,31\nzoe,Kyiv,45\n",
+    "status": 0
+   },
+   {
+    "line": "sort -t , -k 2 list.csv",
+    "out": "zoe,Kyiv,45\nana,Oslo,31\nben,Rome,9\nname,city,age\n",
+    "status": 0
+   },
+   {
+    "line": "sort nope",
+    "out": "sort: cannot read: nope: No such file or directory\n",
+    "status": 2
+   },
+   {
+    "line": "sort photos",
+    "out": "sort: read failed: photos: Is a directory\n",
+    "status": 2
+   },
+   {
+    "line": "sort names.txt more.txt",
+    "out": "\nana\nana\nana\nana\nben\nben\ncarl\nnoor\nzoe\nzoe\n",
+    "status": 0
+   },
+   {
+    "line": "sort -u names.txt more.txt",
+    "out": "\nana\nben\ncarl\nnoor\nzoe\n",
+    "status": 0
+   },
+   {
+    "line": "sort names.txt nope",
+    "out": "sort: cannot read: nope: No such file or directory\n",
+    "status": 2
+   }
+  ],
+  [
+   {
+    "line": "cut -d, -f1 list.csv",
+    "out": "name\nana\nben\nzoe\n",
+    "status": 0
+   },
+   {
+    "line": "cut -d , -f 1,3 list.csv",
+    "out": "name,age\nana,31\nben,9\nzoe,45\n",
+    "status": 0
+   },
+   {
+    "line": "cut -d, -f2- list.csv",
+    "out": "city,age\nOslo,31\nRome,9\nKyiv,45\n",
+    "status": 0
+   },
+   {
+    "line": "cut -c1-3 names.txt",
+    "out": "ben\nana\nnoo\nana\nzoe\nben\nana\n",
+    "status": 0
+   },
+   {
+    "line": "cut -f1 list.csv",
+    "out": "name,city,age\nana,Oslo,31\nben,Rome,9\nzoe,Kyiv,45\n",
+    "status": 0
+   },
+   {
+    "line": "cut -d, -f3,1 list.csv",
+    "out": "name,age\nana,31\nben,9\nzoe,45\n",
+    "status": 0
+   },
+   {
+    "line": "cut -d, list.csv",
+    "out": "cut: you must specify a list of bytes, characters, or fields\nTry 'cut --help' for more information.\n",
+    "status": 1
+   },
+   {
+    "line": "cut -d, -f1 nope",
+    "out": "cut: nope: No such file or directory\n",
+    "status": 1
+   },
+   {
+    "line": "cut -d' ' -f1 /srv/access.log",
+    "out": "203.0.113.9\n198.51.100.4\n203.0.113.9\n192.0.2.77\n203.0.113.9\n198.51.100.4\n",
+    "status": 0
+   },
+   {
+    "line": "cut -d' ' -f 9 /srv/access.log",
+    "out": "200\n200\n404\n500\n200\n404\n",
+    "status": 0
+   },
+   {
+    "line": "cut -d, -f0 list.csv",
+    "out": "cut: fields are numbered from 1\nTry 'cut --help' for more information.\n",
+    "status": 1
+   }
+  ],
+  [
+   {
+    "line": "tr a-z A-Z < names.txt",
+    "out": "BEN\nANA\nNOOR\nANA\nZOE\nBEN\nANA\n",
+    "status": 0
+   },
+   {
+    "line": "cat list.csv | tr , ' '",
+    "out": "name city age\nana Oslo 31\nben Rome 9\nzoe Kyiv 45\n",
+    "status": 0
+   },
+   {
+    "line": "tr -d '\\n' < names.txt",
+    "out": "benananooranazoebenana",
+    "status": 0
+   },
+   {
+    "line": "echo 'aabbcc' | tr -s a-z",
+    "out": "abc\n",
+    "status": 0
+   },
+   {
+    "line": "echo hello | tr a-y b-z",
+    "out": "ifmmp\n",
+    "status": 0
+   },
+   {
+    "line": "echo 'Hi 42' | tr -d '[:digit:]'",
+    "out": "Hi \n",
+    "status": 0
+   },
+   {
+    "line": "echo 'Hi 42' | tr -cd '[:digit:]'",
+    "out": "42",
+    "status": 0
+   },
+   {
+    "line": "echo hi | tr a",
+    "out": "tr: missing operand after ‘a’\nTwo strings must be given when translating.\nTry 'tr --help' for more information.\n",
+    "status": 1
+   },
+   {
+    "line": "echo 'a b  c' | tr -s ' ' '\\n'",
+    "out": "a\nb\nc\n",
+    "status": 0
+   },
+   {
+    "line": "echo hello | tr '[:lower:]' '[:upper:]'",
+    "out": "HELLO\n",
+    "status": 0
+   }
+  ],
+  [
+   {
+    "line": "grep ana names.txt",
+    "out": "ana\nana\nana\n",
+    "status": 0
+   },
+   {
+    "line": "grep -c ana names.txt",
+    "out": "3\n",
+    "status": 0
+   },
+   {
+    "line": "grep -n ana names.txt",
+    "out": "2:ana\n4:ana\n7:ana\n",
+    "status": 0
+   },
+   {
+    "line": "grep -i call notes.txt",
+    "out": "Call Ana\n",
+    "status": 0
+   },
+   {
+    "line": "grep -v ana names.txt",
+    "out": "ben\nnoor\nzoe\nben\n",
+    "status": 0
+   },
+   {
+    "line": "grep ana names.txt more.txt",
+    "out": "names.txt:ana\nnames.txt:ana\nnames.txt:ana\nmore.txt:ana\n",
+    "status": 0
+   },
+   {
+    "line": "grep -l ana *.txt",
+    "out": "more.txt\nnames.txt\n",
+    "status": 0
+   },
+   {
+    "line": "grep zzz names.txt",
+    "out": "",
+    "status": 1
+   },
+   {
+    "line": "grep ana nope",
+    "out": "grep: nope: No such file or directory\n",
+    "status": 2
+   },
+   {
+    "line": "grep ana photos",
+    "out": "grep: photos: Is a directory\n",
+    "status": 2
+   },
+   {
+    "line": "grep -r ana .",
+    "out": "./more.txt:ana\n./list.csv:ana,Oslo,31\n./names.txt:ana\n./names.txt:ana\n./names.txt:ana\n",
+    "status": 0
+   },
+   {
+    "line": "grep -rn Monday /srv",
+    "out": "/srv/radio/plan.txt:1:Monday: news\ngrep: /srv/private: Permission denied\n",
+    "status": 2
+   },
+   {
+    "line": "grep -ri news /srv/radio",
+    "out": "/srv/radio/plan.txt:Monday: news\n",
+    "status": 0
+   },
+   {
+    "line": "grep -w an names.txt",
+    "out": "",
+    "status": 1
+   },
+   {
+    "line": "grep -o 'a.a' names.txt",
+    "out": "ana\nana\nana\n",
+    "status": 0
+   },
+   {
+    "line": "grep -E 'ana|ben' names.txt",
+    "out": "ben\nana\nana\nben\nana\n",
+    "status": 0
+   },
+   {
+    "line": "grep 'ana\\|ben' names.txt",
+    "out": "ben\nana\nana\nben\nana\n",
+    "status": 0
+   },
+   {
+    "line": "grep '^a' names.txt",
+    "out": "ana\nana\nana\n",
+    "status": 0
+   },
+   {
+    "line": "grep 'e$' names.txt",
+    "out": "zoe\n",
+    "status": 0
+   },
+   {
+    "line": "grep '^$' more.txt",
+    "out": "\n",
+    "status": 0
+   },
+   {
+    "line": "grep -c '' more.txt",
+    "out": "4\n",
+    "status": 0
+   },
+   {
+    "line": "grep -q ana names.txt",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "grep -A1 noor names.txt",
+    "out": "noor\nana\n",
+    "status": 0
+   },
+   {
+    "line": "grep -B 1 -n noor names.txt",
+    "out": "2-ana\n3:noor\n",
+    "status": 0
+   },
+   {
+    "line": "grep -C1 noor names.txt",
+    "out": "ana\nnoor\nana\n",
+    "status": 0
+   },
+   {
+    "line": "grep -F a. names.txt",
+    "out": "",
+    "status": 1
+   },
+   {
+    "line": "grep '[bz]' names.txt",
+    "out": "ben\nzoe\nben\n",
+    "status": 0
+   },
+   {
+    "line": "grep -x ana names.txt",
+    "out": "ana\nana\nana\n",
+    "status": 0
+   },
+   {
+    "line": "grep -m1 ana names.txt",
+    "out": "ana\n",
+    "status": 0
+   },
+   {
+    "line": "grep -e ana -e zoe names.txt",
+    "out": "ana\nana\nzoe\nana\n",
+    "status": 0
+   },
+   {
+    "line": "grep",
+    "out": "Usage: grep [OPTION]... PATTERNS [FILE]...\nTry 'grep --help' for more information.\n",
+    "status": 2
+   },
+   {
+    "line": "grep -h ana names.txt more.txt",
+    "out": "ana\nana\nana\nana\n",
+    "status": 0
+   },
+   {
+    "line": "grep -L ana *.txt",
+    "out": "notes.txt\nsizes.txt\n",
+    "status": 0
+   }
+  ],
+  [
+   {
+    "line": "grep 404 /srv/access.log",
+    "out": "203.0.113.9 - - [11/Mar/2026:08:02:40 +0000] \"GET /old-page HTTP/1.1\" 404 196\n203.0.113.9 - - [11/Mar/2026:08:03:44 +0000] \"GET /404 HTTP/1.1\" 200 640\n198.51.100.4 - - [11/Mar/2026:08:05:09 +0000] \"GET /old-page HTTP/1.1\" 404 196\n",
+    "status": 0
+   },
+   {
+    "line": "grep ' 404 ' /srv/access.log",
+    "out": "203.0.113.9 - - [11/Mar/2026:08:02:40 +0000] \"GET /old-page HTTP/1.1\" 404 196\n198.51.100.4 - - [11/Mar/2026:08:05:09 +0000] \"GET /old-page HTTP/1.1\" 404 196\n",
+    "status": 0
+   },
+   {
+    "line": "grep -c '\" 404 ' /srv/access.log",
+    "out": "2\n",
+    "status": 0
+   },
+   {
+    "line": "awk '{print $1}' /srv/access.log",
+    "out": "203.0.113.9\n198.51.100.4\n203.0.113.9\n192.0.2.77\n203.0.113.9\n198.51.100.4\n",
+    "status": 0
+   },
+   {
+    "line": "awk '{print $1, $9}' /srv/access.log",
+    "out": "203.0.113.9 200\n198.51.100.4 200\n203.0.113.9 404\n192.0.2.77 500\n203.0.113.9 200\n198.51.100.4 404\n",
+    "status": 0
+   },
+   {
+    "line": "awk '$9 == 404' /srv/access.log",
+    "out": "203.0.113.9 - - [11/Mar/2026:08:02:40 +0000] \"GET /old-page HTTP/1.1\" 404 196\n198.51.100.4 - - [11/Mar/2026:08:05:09 +0000] \"GET /old-page HTTP/1.1\" 404 196\n",
+    "status": 0
+   },
+   {
+    "line": "awk '$9 == 404 {print $7}' /srv/access.log",
+    "out": "/old-page\n/old-page\n",
+    "status": 0
+   },
+   {
+    "line": "awk '$9 >= 400 {n++} END {print n}' /srv/access.log",
+    "out": "3\n",
+    "status": 0
+   },
+   {
+    "line": "awk '/POST/ {print $1}' /srv/access.log",
+    "out": "192.0.2.77\n",
+    "status": 0
+   },
+   {
+    "line": "awk -F, '{print $2}' list.csv",
+    "out": "city\nOslo\nRome\nKyiv\n",
+    "status": 0
+   },
+   {
+    "line": "awk -F, 'NR > 1 {print $1 \" is \" $3}' list.csv",
+    "out": "ana is 31\nben is 9\nzoe is 45\n",
+    "status": 0
+   },
+   {
+    "line": "awk -F, 'NR>1 {s += $3} END {print s, s/3}' list.csv",
+    "out": "85 28.3333\n",
+    "status": 0
+   },
+   {
+    "line": "awk '{c[$1]++} END {for (ip in c) print c[ip], ip}' /srv/access.log | sort -rn",
+    "out": "3 203.0.113.9\n2 198.51.100.4\n1 192.0.2.77\n",
+    "status": 0
+   },
+   {
+    "line": "awk 'END {print NR}' names.txt",
+    "out": "7\n",
+    "status": 0
+   },
+   {
+    "line": "awk '{print NF}' notes.txt",
+    "out": "1\n1\n2\n",
+    "status": 0
+   },
+   {
+    "line": "awk '{print $NF}' notes.txt",
+    "out": "milk\nbread\nAna\n",
+    "status": 0
+   },
+   {
+    "line": "awk '$1 ~ /^a/ {print \"<\" $1 \">\"}' names.txt",
+    "out": "<ana>\n<ana>\n<ana>\n",
+    "status": 0
+   },
+   {
+    "line": "awk 'length($1) > 3' names.txt",
+    "out": "noor\n",
+    "status": 0
+   },
+   {
+    "line": "awk '{if ($2 > 9) print $1; else print \"-\"}' sizes.txt",
+    "out": "b\n-\nc\n-\n",
+    "status": 0
+   },
+   {
+    "line": "awk 'BEGIN {print 2*3+1}'",
+    "out": "7\n",
+    "status": 0
+   },
+   {
+    "line": "cut -d' ' -f1 /srv/access.log | sort | uniq -c | sort -nr | head -n 1",
+    "out": "      3 203.0.113.9\n",
+    "status": 0
+   },
+   {
+    "line": "awk '{print $1}' nope",
+    "out": "awk: cannot open \"nope\" (No such file or directory)\n",
+    "status": 2
+   }
+  ],
+  [
+   {
+    "line": "sed 's/ana/Anna/' names.txt",
+    "out": "ben\nAnna\nnoor\nAnna\nzoe\nben\nAnna\n",
+    "status": 0
+   },
+   {
+    "line": "sed 's/a/A/g' names.txt",
+    "out": "ben\nAnA\nnoor\nAnA\nzoe\nben\nAnA\n",
+    "status": 0
+   },
+   {
+    "line": "sed -n '2p' names.txt",
+    "out": "ana\n",
+    "status": 0
+   },
+   {
+    "line": "sed -n '2,4p' names.txt",
+    "out": "ana\nnoor\nana\n",
+    "status": 0
+   },
+   {
+    "line": "sed '1d' names.txt",
+    "out": "ana\nnoor\nana\nzoe\nben\nana\n",
+    "status": 0
+   },
+   {
+    "line": "sed '/ana/d' names.txt",
+    "out": "ben\nnoor\nzoe\nben\n",
+    "status": 0
+   },
+   {
+    "line": "sed -n '/b/p' names.txt",
+    "out": "ben\nben\n",
+    "status": 0
+   },
+   {
+    "line": "sed '$d' names.txt",
+    "out": "ben\nana\nnoor\nana\nzoe\nben\n",
+    "status": 0
+   },
+   {
+    "line": "sed 's/a/A/2' names.txt",
+    "out": "ben\nanA\nnoor\nanA\nzoe\nben\nanA\n",
+    "status": 0
+   },
+   {
+    "line": "sed -E 's/(a)(n)/\\2\\1/' names.txt",
+    "out": "ben\nnaa\nnoor\nnaa\nzoe\nben\nnaa\n",
+    "status": 0
+   },
+   {
+    "line": "sed 's/\\(a\\)n/[\\1]/' names.txt",
+    "out": "ben\n[a]a\nnoor\n[a]a\nzoe\nben\n[a]a\n",
+    "status": 0
+   },
+   {
+    "line": "sed 's#/srv#/var#' /srv/site.conf",
+    "out": "# settings\nport=80\nname = Radio\nroot=/var/www\nport=80 # again\n",
+    "status": 0
+   },
+   {
+    "line": "sed 's/port=80/port=8080/' /srv/site.conf",
+    "out": "# settings\nport=8080\nname = Radio\nroot=/srv/www\nport=8080 # again\n",
+    "status": 0
+   },
+   {
+    "line": "sed 's/[0-9]*$/&!/' sizes.txt",
+    "out": "b 10!\na 9!\nc 100!\nd 9!\n",
+    "status": 0
+   },
+   {
+    "line": "sed -n '$p' names.txt",
+    "out": "ana\n",
+    "status": 0
+   },
+   {
+    "line": "sed 2q names.txt",
+    "out": "ben\nana\n",
+    "status": 0
+   },
+   {
+    "line": "sed -e 's/a/1/' -e 's/n/2/' names.txt",
+    "out": "be2\n12a\n2oor\n12a\nzoe\nbe2\n12a\n",
+    "status": 0
+   },
+   {
+    "line": "sed '/^#/d; /^$/d' /srv/site.conf",
+    "out": "port=80\nname = Radio\nroot=/srv/www\nport=80 # again\n",
+    "status": 0
+   },
+   {
+    "line": "sed 's/a/b' names.txt",
+    "out": "sed: -e expression #1, char 5: unterminated `s' command\n",
+    "status": 1
+   },
+   {
+    "line": "sed 's/x/y/' nope",
+    "out": "sed: can't read nope: No such file or directory\n",
+    "status": 2
+   },
+   {
+    "line": "sed '2,3s/a/_/' names.txt",
+    "out": "ben\n_na\nnoor\nana\nzoe\nben\nana\n",
+    "status": 0
+   },
+   {
+    "line": "sed -n '/ben/,/noor/p' names.txt",
+    "out": "ben\nana\nnoor\nben\nana\n",
+    "status": 0
+   },
+   {
+    "line": "sed 's/A/x/I' names.txt",
+    "out": "ben\nxna\nnoor\nxna\nzoe\nben\nxna\n",
+    "status": 0
+   }
+  ],
+  [
+   {
+    "line": "sed -i 's/milk/tea/' notes.txt",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "cat notes.txt",
+    "out": "tea\nbread\nCall Ana\n",
+    "status": 0
+   },
+   {
+    "line": "sed -i.bak 's/tea/rice/' notes.txt",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "ls notes*",
+    "out": "notes.txt\nnotes.txt.bak\n",
+    "status": 0
+   },
+   {
+    "line": "diff notes.txt.bak notes.txt",
+    "out": "1c1\n< tea\n---\n> rice\n",
+    "status": 1
+   },
+   {
+    "line": "sed -i 's/x/y/' nope",
+    "out": "sed: can't read nope: No such file or directory\n",
+    "status": 2
+   },
+   {
+    "line": "sed -i 's/80/81/' /srv/site.conf",
+    "out": "sed: couldn't open temporary file /srv/sedXXXXXX: Permission denied\n",
+    "status": 4
+   },
+   {
+    "line": "sudo sed -i 's/port=80$/port=81/' /srv/site.conf",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "cat /srv/site.conf",
+    "out": "# settings\nport=81\nname = Radio\nroot=/srv/www\nport=80 # again\n",
+    "status": 0
+   },
+   {
+    "line": "ls -l /srv/site.conf",
+    "out": "-rw-r--r-- 1 root root 62 <just now> /srv/site.conf\n",
+    "status": 0
+   }
+  ],
+  [
+   {
+    "line": "mkdir new",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "ls -ld new",
+    "out": "drwxrwxr-x 2 noor noor 4096 <just now> new\n",
+    "status": 0
+   },
+   {
+    "line": "mkdir new",
+    "out": "mkdir: cannot create directory ‘new’: File exists\n",
+    "status": 1
+   },
+   {
+    "line": "mkdir a/b",
+    "out": "mkdir: cannot create directory ‘a/b’: No such file or directory\n",
+    "status": 1
+   },
+   {
+    "line": "mkdir -p a/b/c",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "ls a",
+    "out": "b\n",
+    "status": 0
+   },
+   {
+    "line": "mkdir -p a/b/c",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "mkdir /srv/x",
+    "out": "mkdir: cannot create directory ‘/srv/x’: Permission denied\n",
+    "status": 1
+   },
+   {
+    "line": "mkdir",
+    "out": "mkdir: missing operand\nTry 'mkdir --help' for more information.\n",
+    "status": 1
+   },
+   {
+    "line": "mkdir -m 700 safe",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "ls -ld safe",
+    "out": "drwx------ 2 noor noor 4096 <just now> safe\n",
+    "status": 0
+   },
+   {
+    "line": "rmdir new",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "rmdir photos",
+    "out": "rmdir: failed to remove 'photos': Directory not empty\n",
+    "status": 1
+   },
+   {
+    "line": "rmdir nope",
+    "out": "rmdir: failed to remove 'nope': No such file or directory\n",
+    "status": 1
+   },
+   {
+    "line": "rmdir notes.txt",
+    "out": "rmdir: failed to remove 'notes.txt': Not a directory\n",
+    "status": 1
+   },
+   {
+    "line": "touch one two",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "ls -l one",
+    "out": "-rw-rw-r-- 1 noor noor 0 <just now> one\n",
+    "status": 0
+   },
+   {
+    "line": "touch /srv/x",
+    "out": "touch: cannot touch '/srv/x': Permission denied\n",
+    "status": 1
+   },
+   {
+    "line": "touch a/x/y",
+    "out": "touch: cannot touch 'a/x/y': No such file or directory\n",
+    "status": 1
+   },
+   {
+    "line": "mkdir -v v1",
+    "out": "mkdir: created directory 'v1'\n",
+    "status": 0
+   },
+   {
+    "line": "rmdir empty && echo gone",
+    "out": "gone\n",
+    "status": 0
+   }
+  ],
+  [
+   {
+    "line": "cp notes.txt copy.txt",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "cat copy.txt",
+    "out": "milk\nbread\nCall Ana\n",
+    "status": 0
+   },
+   {
+    "line": "cp notes.txt photos",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "ls photos",
+    "out": "notes.txt\nold\nroof.jpg\nteam.png\n",
+    "status": 0
+   },
+   {
+    "line": "cp photos pics",
+    "out": "cp: -r not specified; omitting directory 'photos'\n",
+    "status": 1
+   },
+   {
+    "line": "cp -r photos pics",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "ls pics",
+    "out": "notes.txt\nold\nroof.jpg\nteam.png\n",
+    "status": 0
+   },
+   {
+    "line": "cp -r photos pics",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "ls pics",
+    "out": "notes.txt\nold\nphotos\nroof.jpg\nteam.png\n",
+    "status": 0
+   },
+   {
+    "line": "cp nope x",
+    "out": "cp: cannot stat 'nope': No such file or directory\n",
+    "status": 1
+   },
+   {
+    "line": "cp notes.txt",
+    "out": "cp: missing destination file operand after 'notes.txt'\nTry 'cp --help' for more information.\n",
+    "status": 1
+   },
+   {
+    "line": "cp",
+    "out": "cp: missing file operand\nTry 'cp --help' for more information.\n",
+    "status": 1
+   },
+   {
+    "line": "cp notes.txt notes.txt",
+    "out": "cp: 'notes.txt' and 'notes.txt' are the same file\n",
+    "status": 1
+   },
+   {
+    "line": "cp notes.txt /srv/x",
+    "out": "cp: cannot create regular file '/srv/x': Permission denied\n",
+    "status": 1
+   },
+   {
+    "line": "cp /srv/private/diary.txt .",
+    "out": "cp: cannot stat '/srv/private/diary.txt': Permission denied\n",
+    "status": 1
+   },
+   {
+    "line": "cp notes.txt names.txt nope",
+    "out": "cp: target 'nope': No such file or directory\n",
+    "status": 1
+   },
+   {
+    "line": "cp notes.txt names.txt empty/",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "ls empty",
+    "out": "names.txt\nnotes.txt\n",
+    "status": 0
+   },
+   {
+    "line": "cp *.txt empty",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "ls empty",
+    "out": "copy.txt\nmore.txt\nnames.txt\nnotes.txt\nsizes.txt\n",
+    "status": 0
+   },
+   {
+    "line": "cp -v notes.txt c2.txt",
+    "out": "'notes.txt' -> 'c2.txt'\n",
+    "status": 0
+   },
+   {
+    "line": "cp /srv/radio/plan.txt plan.txt",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "ls -l plan.txt run.sh",
+    "out": "-rw-r----- 1 noor noor 13 <just now> plan.txt\n-rwxr-xr-x 1 noor noor 70 Mar  9 10:00 run.sh\n",
+    "status": 0
+   },
+   {
+    "line": "cp run.sh run2.sh",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "ls -l run2.sh",
+    "out": "-rwxr-xr-x 1 noor noor 70 <just now> run2.sh\n",
+    "status": 0
+   },
+   {
+    "line": "cp notes.txt nope/",
+    "out": "cp: cannot create regular file 'nope/': Not a directory\n",
+    "status": 1
+   },
+   {
+    "line": "cp -a photos/old old2",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "ls -l old2",
+    "out": "total 4\n-rw-r--r-- 1 noor noor 1 Feb  3 10:00 a.jpg\n",
+    "status": 0
+   },
+   {
+    "line": "cp -p notes.txt kept.txt",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "ls -l kept.txt",
+    "out": "-rw-r--r-- 1 noor noor 20 Mar 10 09:15 kept.txt\n",
+    "status": 0
+   },
+   {
+    "line": "cp notes.txt nope/x.txt",
+    "out": "cp: cannot create regular file 'nope/x.txt': No such file or directory\n",
+    "status": 1
+   }
+  ],
+  [
+   {
+    "line": "mv notes.txt n.txt",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "ls n.txt notes.txt",
+    "out": "ls: cannot access 'notes.txt': No such file or directory\nn.txt\n",
+    "status": 2
+   },
+   {
+    "line": "mv n.txt photos/",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "ls photos",
+    "out": "n.txt\nold\nroof.jpg\nteam.png\n",
+    "status": 0
+   },
+   {
+    "line": "mv photos pics",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "ls",
+    "out": "empty\nhello.sh\nlatest\nlist.csv\nmore.txt\nmy song.mp3\nnames.txt\npics\nrun.sh\nsizes.txt\n",
+    "status": 0
+   },
+   {
+    "line": "mv nope x",
+    "out": "mv: cannot stat 'nope': No such file or directory\n",
+    "status": 1
+   },
+   {
+    "line": "mv pics/n.txt pics/team.png empty",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "ls empty",
+    "out": "n.txt\nteam.png\n",
+    "status": 0
+   },
+   {
+    "line": "mv sizes.txt /srv/",
+    "out": "mv: cannot move 'sizes.txt' to '/srv/sizes.txt': Permission denied\n",
+    "status": 1
+   },
+   {
+    "line": "mv /srv/site.conf .",
+    "out": "mv: cannot move '/srv/site.conf' to './site.conf': Permission denied\n",
+    "status": 1
+   },
+   {
+    "line": "mv names.txt more.txt nope",
+    "out": "mv: target 'nope': No such file or directory\n",
+    "status": 1
+   },
+   {
+    "line": "mv names.txt names.txt",
+    "out": "mv: 'names.txt' and 'names.txt' are the same file\n",
+    "status": 1
+   },
+   {
+    "line": "mv pics pics/old",
+    "out": "mv: cannot move 'pics' to a subdirectory of itself, 'pics/old/pics'\n",
+    "status": 1
+   },
+   {
+    "line": "mv -v names.txt n2",
+    "out": "renamed 'names.txt' -> 'n2'\n",
+    "status": 0
+   },
+   {
+    "line": "mv -n n2 more.txt",
+    "out": "mv: not replacing 'more.txt'\n",
+    "status": 1
+   },
+   {
+    "line": "ls n2 more.txt",
+    "out": "more.txt\nn2\n",
+    "status": 0
+   },
+   {
+    "line": "mv",
+    "out": "mv: missing file operand\nTry 'mv --help' for more information.\n",
+    "status": 1
+   },
+   {
+    "line": "mv x",
+    "out": "mv: missing destination file operand after 'x'\nTry 'mv --help' for more information.\n",
+    "status": 1
+   },
+   {
+    "line": "mv /srv/radio/open.txt .",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "ls -l open.txt",
+    "out": "-rw-rw-r-- 1 ana radio 5 Mar  1 10:00 open.txt\n",
+    "status": 0
+   },
+   {
+    "line": "mv empty pics",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "ls pics",
+    "out": "empty\nold\nroof.jpg\n",
+    "status": 0
+   }
+  ],
+  [
+   {
+    "line": "rm notes.txt",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "ls notes.txt",
+    "out": "ls: cannot access 'notes.txt': No such file or directory\n",
+    "status": 2
+   },
+   {
+    "line": "rm photos",
+    "out": "rm: cannot remove 'photos': Is a directory\n",
+    "status": 1
+   },
+   {
+    "line": "rm -r photos",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "ls photos",
+    "out": "ls: cannot access 'photos': No such file or directory\n",
+    "status": 2
+   },
+   {
+    "line": "rm nope",
+    "out": "rm: cannot remove 'nope': No such file or directory\n",
+    "status": 1
+   },
+   {
+    "line": "rm -f nope",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "rm",
+    "out": "rm: missing operand\nTry 'rm --help' for more information.\n",
+    "status": 1
+   },
+   {
+    "line": "rm /srv/site.conf",
+    "out": "rm: cannot remove '/srv/site.conf': Permission denied\n",
+    "status": 1
+   },
+   {
+    "line": "rm -r /srv/private",
+    "out": "rm: cannot remove '/srv/private': Permission denied\n",
+    "status": 1
+   },
+   {
+    "line": "rm -rf empty nope",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "rm *.csv",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "rm *.zip",
+    "out": "rm: cannot remove '*.zip': No such file or directory\n",
+    "status": 1
+   },
+   {
+    "line": "rm -v names.txt",
+    "out": "removed 'names.txt'\n",
+    "status": 0
+   },
+   {
+    "line": "rm .",
+    "out": "rm: cannot remove '.': Is a directory\n",
+    "status": 1
+   },
+   {
+    "line": "rm -r ..",
+    "out": "rm: refusing to remove '.' or '..' directory: skipping '..'\n",
+    "status": 1
+   },
+   {
+    "line": "ls",
+    "out": "hello.sh\nlatest\nmore.txt\nmy song.mp3\nrun.sh\nsizes.txt\n",
+    "status": 0
+   },
+   {
+    "line": "rm my song.mp3",
+    "out": "rm: cannot remove 'my': No such file or directory\nrm: cannot remove 'song.mp3': No such file or directory\n",
+    "status": 1
+   },
+   {
+    "line": "rm 'my song.mp3'",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "ls",
+    "out": "hello.sh\nlatest\nmore.txt\nrun.sh\nsizes.txt\n",
+    "status": 0
+   }
+  ],
+  [
+   {
+    "line": "ln -s notes.txt link",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "ls -l link",
+    "out": "lrwxrwxrwx 1 noor noor 9 <just now> link -> notes.txt\n",
+    "status": 0
+   },
+   {
+    "line": "cat link",
+    "out": "milk\nbread\nCall Ana\n",
+    "status": 0
+   },
+   {
+    "line": "ln -s /nope broken",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "cat broken",
+    "out": "cat: broken: No such file or directory\n",
+    "status": 1
+   },
+   {
+    "line": "ls -l broken",
+    "out": "lrwxrwxrwx 1 noor noor 5 <just now> broken -> /nope\n",
+    "status": 0
+   },
+   {
+    "line": "ln -s notes.txt link",
+    "out": "ln: failed to create symbolic link 'link': File exists\n",
+    "status": 1
+   },
+   {
+    "line": "ln -sf names.txt link",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "cat link | head -n 1",
+    "out": "ben\n",
+    "status": 0
+   },
+   {
+    "line": "readlink link",
+    "out": "names.txt\n",
+    "status": 0
+   },
+   {
+    "line": "readlink -f latest",
+    "out": "/home/noor/photos/team.png\n",
+    "status": 0
+   },
+   {
+    "line": "ln -s ../notes.txt photos/",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "cat photos/notes.txt",
+    "out": "milk\nbread\nCall Ana\n",
+    "status": 0
+   },
+   {
+    "line": "rm link",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "cat names.txt | head -1",
+    "out": "ben\n",
+    "status": 0
+   },
+   {
+    "line": "realpath photos/old",
+    "out": "/home/noor/photos/old\n",
+    "status": 0
+   },
+   {
+    "line": "cd latest",
+    "out": "bash: cd: latest: Not a directory\n",
+    "status": 1
+   },
+   {
+    "line": "cp latest l2",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "ls -l l2",
+    "out": "-rw-r--r-- 1 noor noor 1500 <just now> l2\n",
+    "status": 0
+   }
+  ],
+  [
+   {
+    "line": "chmod 600 notes.txt",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "ls -l notes.txt",
+    "out": "-rw------- 1 noor noor 20 Mar 10 09:15 notes.txt\n",
+    "status": 0
+   },
+   {
+    "line": "chmod u+x hello.sh",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "ls -l hello.sh",
+    "out": "-rwxr--r-- 1 noor noor 32 Mar  9 10:00 hello.sh\n",
+    "status": 0
+   },
+   {
+    "line": "./hello.sh Ana",
+    "out": "hello Ana\n/home/noor\n",
+    "status": 0
+   },
+   {
+    "line": "chmod -x hello.sh",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "./hello.sh",
+    "out": "bash: ./hello.sh: Permission denied\n",
+    "status": 126
+   },
+   {
+    "line": "chmod go-r notes.txt",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "chmod a+r notes.txt",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "ls -l notes.txt",
+    "out": "-rw-r--r-- 1 noor noor 20 Mar 10 09:15 notes.txt\n",
+    "status": 0
+   },
+   {
+    "line": "chmod 755 photos",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "chmod g+w,o-rx photos",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "ls -ld photos",
+    "out": "drwxrwx--- 3 noor noor 4096 Mar  8 10:00 photos\n",
+    "status": 0
+   },
+   {
+    "line": "chmod 999 notes.txt",
+    "out": "chmod: invalid mode: ‘999’\nTry 'chmod --help' for more information.\n",
+    "status": 1
+   },
+   {
+    "line": "chmod u+y notes.txt",
+    "out": "chmod: invalid mode: ‘u+y’\nTry 'chmod --help' for more information.\n",
+    "status": 1
+   },
+   {
+    "line": "chmod 600 /srv/site.conf",
+    "out": "chmod: changing permissions of '/srv/site.conf': Operation not permitted\n",
+    "status": 1
+   },
+   {
+    "line": "chmod 600 nope",
+    "out": "chmod: cannot access 'nope': No such file or directory\n",
+    "status": 1
+   },
+   {
+    "line": "chmod 600",
+    "out": "chmod: missing operand after ‘600’\nTry 'chmod --help' for more information.\n",
+    "status": 1
+   },
+   {
+    "line": "chmod",
+    "out": "chmod: missing operand\nTry 'chmod --help' for more information.\n",
+    "status": 1
+   },
+   {
+    "line": "chmod -R o-r photos",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "ls -l photos",
+    "out": "total 72\ndrwxr-x--x 2 noor noor  4096 Mar  1 10:00 old\n-rw-r----- 1 noor noor 64000 Mar  2 10:00 roof.jpg\n-rw-r----- 1 noor noor  1500 Mar  3 10:00 team.png\n",
+    "status": 0
+   },
+   {
+    "line": "chmod ug=rw,o= notes.txt",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "stat -c '%a %U %G' notes.txt",
+    "out": "660 noor noor\n",
+    "status": 0
+   },
+   {
+    "line": "chmod g+s photos",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "ls -ld photos",
+    "out": "drwxrws--- 3 noor noor 4096 Mar  8 10:00 photos\n",
+    "status": 0
+   },
+   {
+    "line": "chmod 750 photos",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "stat -c %a photos",
+    "out": "2750\n",
+    "status": 0
+   },
+   {
+    "line": "chmod +x hello.sh",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "stat -c '%A %n' hello.sh",
+    "out": "-rwxr-xr-x hello.sh\n",
+    "status": 0
+   },
+   {
+    "line": "chmod 000 notes.txt",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "cat notes.txt",
+    "out": "cat: notes.txt: Permission denied\n",
+    "status": 1
+   },
+   {
+    "line": "chmod +t empty",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "ls -ld empty",
+    "out": "drwxr-xr-t 2 noor noor 4096 Mar  1 10:00 empty\n",
+    "status": 0
+   },
+   {
+    "line": "chmod -v 644 notes.txt",
+    "out": "mode of 'notes.txt' changed from 0000 (---------) to 0644 (rw-r--r--)\n",
+    "status": 0
+   },
+   {
+    "line": "chmod -v 644 notes.txt",
+    "out": "mode of 'notes.txt' retained as 0644 (rw-r--r--)\n",
+    "status": 0
+   }
+  ],
+  [
+   {
+    "line": "id",
+    "out": "uid=1000(noor) gid=1001(noor) groups=1001(noor),27(sudo),1000(radio)\n",
+    "status": 0
+   },
+   {
+    "line": "id ana",
+    "out": "uid=1001(ana) gid=1002(ana) groups=1002(ana),1000(radio)\n",
+    "status": 0
+   },
+   {
+    "line": "id nobody2",
+    "out": "id: ‘nobody2’: no such user\n",
+    "status": 1
+   },
+   {
+    "line": "whoami",
+    "out": "noor\n",
+    "status": 0
+   },
+   {
+    "line": "groups",
+    "out": "noor sudo radio\n",
+    "status": 0
+   },
+   {
+    "line": "groups ana",
+    "out": "ana : ana radio\n",
+    "status": 0
+   },
+   {
+    "line": "id -u",
+    "out": "1000\n",
+    "status": 0
+   },
+   {
+    "line": "id -un",
+    "out": "noor\n",
+    "status": 0
+   },
+   {
+    "line": "id -Gn",
+    "out": "noor sudo radio\n",
+    "status": 0
+   },
+   {
+    "line": "id -gn ben",
+    "out": "ben\n",
+    "status": 0
+   },
+   {
+    "line": "sudo whoami",
+    "out": "root\n",
+    "status": 0
+   },
+   {
+    "line": "sudo -u ana whoami",
+    "out": "ana\n",
+    "status": 0
+   },
+   {
+    "line": "sudo -u ana cat /srv/private/diary.txt",
+    "out": "dear diary\n",
+    "status": 0
+   },
+   {
+    "line": "sudo cat /srv/private/diary.txt",
+    "out": "dear diary\n",
+    "status": 0
+   },
+   {
+    "line": "sudo -u ben cat /srv/radio/plan.txt",
+    "out": "cat: /srv/radio/plan.txt: Permission denied\n",
+    "status": 1
+   },
+   {
+    "line": "sudo ls /srv/private",
+    "out": "diary.txt\n",
+    "status": 0
+   },
+   {
+    "line": "sudo nope",
+    "out": "sudo: nope: command not found\n",
+    "status": 1
+   },
+   {
+    "line": "getent group radio",
+    "out": "radio:x:1000:noor,ana\n",
+    "status": 0
+   },
+   {
+    "line": "getent group nope",
+    "out": "",
+    "status": 2
+   }
+  ],
+  [
+   {
+    "line": "chown ana notes.txt",
+    "out": "chown: changing ownership of 'notes.txt': Operation not permitted\n",
+    "status": 1
+   },
+   {
+    "line": "sudo chown ana notes.txt",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "ls -l notes.txt",
+    "out": "-rw-r--r-- 1 ana noor 20 Mar 10 09:15 notes.txt\n",
+    "status": 0
+   },
+   {
+    "line": "echo hi >> notes.txt",
+    "out": "bash: notes.txt: Permission denied\n",
+    "status": 1
+   },
+   {
+    "line": "sudo chown ana:radio names.txt",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "ls -l names.txt",
+    "out": "-rw-r--r-- 1 ana radio 29 Mar  9 10:00 names.txt\n",
+    "status": 0
+   },
+   {
+    "line": "chgrp radio more.txt",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "ls -l more.txt",
+    "out": "-rw-r--r-- 1 noor radio 14 Jan  5  2025 more.txt\n",
+    "status": 0
+   },
+   {
+    "line": "chgrp ana more.txt",
+    "out": "chgrp: changing group of 'more.txt': Operation not permitted\n",
+    "status": 1
+   },
+   {
+    "line": "sudo chown nope notes.txt",
+    "out": "chown: invalid user: ‘nope’\n",
+    "status": 1
+   },
+   {
+    "line": "sudo chown ana:nope notes.txt",
+    "out": "chown: invalid group: ‘ana:nope’\n",
+    "status": 1
+   },
+   {
+    "line": "sudo chown :radio notes.txt",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "ls -l notes.txt",
+    "out": "-rw-r--r-- 1 ana radio 20 Mar 10 09:15 notes.txt\n",
+    "status": 0
+   },
+   {
+    "line": "sudo chown -R ana: photos",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "ls -l photos",
+    "out": "total 72\ndrwxr-xr-x 2 ana ana  4096 Mar  1 10:00 old\n-rw-r--r-- 1 ana ana 64000 Mar  2 10:00 roof.jpg\n-rw-r--r-- 1 ana ana  1500 Mar  3 10:00 team.png\n",
+    "status": 0
+   },
+   {
+    "line": "sudo chgrp nope notes.txt",
+    "out": "chgrp: invalid group: ‘nope’\n",
+    "status": 1
+   },
+   {
+    "line": "chown",
+    "out": "chown: missing operand\nTry 'chown --help' for more information.\n",
+    "status": 1
+   },
+   {
+    "line": "chown ana",
+    "out": "chown: missing operand after ‘ana’\nTry 'chown --help' for more information.\n",
+    "status": 1
+   },
+   {
+    "line": "sudo chown ana nope",
+    "out": "chown: cannot access 'nope': No such file or directory\n",
+    "status": 1
+   },
+   {
+    "line": "chown noor:radio sizes.txt",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "stat -c '%U:%G' sizes.txt",
+    "out": "noor:radio\n",
+    "status": 0
+   }
+  ],
+  [
+   {
+    "line": "echo hello",
+    "out": "hello\n",
+    "status": 0
+   },
+   {
+    "line": "echo hello   world",
+    "out": "hello world\n",
+    "status": 0
+   },
+   {
+    "line": "echo 'hello   world'",
+    "out": "hello   world\n",
+    "status": 0
+   },
+   {
+    "line": "echo \"home: $HOME\"",
+    "out": "home: /home/noor\n",
+    "status": 0
+   },
+   {
+    "line": "echo '$HOME'",
+    "out": "$HOME\n",
+    "status": 0
+   },
+   {
+    "line": "echo $USER",
+    "out": "noor\n",
+    "status": 0
+   },
+   {
+    "line": "echo -n abc",
+    "out": "abc",
+    "status": 0
+   },
+   {
+    "line": "echo \"a\\\"b\"",
+    "out": "a\"b\n",
+    "status": 0
+   },
+   {
+    "line": "echo a\\ b",
+    "out": "a b\n",
+    "status": 0
+   },
+   {
+    "line": "echo *",
+    "out": "empty hello.sh latest list.csv more.txt my song.mp3 names.txt notes.txt photos run.sh sizes.txt\n",
+    "status": 0
+   },
+   {
+    "line": "echo \"*\"",
+    "out": "*\n",
+    "status": 0
+   },
+   {
+    "line": "echo {a,b}{1,2}",
+    "out": "a1 a2 b1 b2\n",
+    "status": 0
+   },
+   {
+    "line": "echo {1..4}",
+    "out": "1 2 3 4\n",
+    "status": 0
+   },
+   {
+    "line": "echo {01..03}.txt",
+    "out": "01.txt 02.txt 03.txt\n",
+    "status": 0
+   },
+   {
+    "line": "echo ~",
+    "out": "/home/noor\n",
+    "status": 0
+   },
+   {
+    "line": "echo ~ana",
+    "out": "/home/ana\n",
+    "status": 0
+   },
+   {
+    "line": "echo \"~\"",
+    "out": "~\n",
+    "status": 0
+   },
+   {
+    "line": "X=5",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "echo $X ${X}0",
+    "out": "5 50\n",
+    "status": 0
+   },
+   {
+    "line": "echo \"$Xa\"",
+    "out": "\n",
+    "status": 0
+   },
+   {
+    "line": "echo -e 'a\\tb'",
+    "out": "a\tb\n",
+    "status": 0
+   },
+   {
+    "line": "echo $(whoami)",
+    "out": "noor\n",
+    "status": 0
+   },
+   {
+    "line": "echo \"lines: $(wc -l < notes.txt)\"",
+    "out": "lines: 3\n",
+    "status": 0
+   },
+   {
+    "line": "echo `pwd`",
+    "out": "/home/noor\n",
+    "status": 0
+   },
+   {
+    "line": "echo $?",
+    "out": "0\n",
+    "status": 0
+   },
+   {
+    "line": "false",
+    "out": "",
+    "status": 1
+   },
+   {
+    "line": "echo $?",
+    "out": "1\n",
+    "status": 0
+   },
+   {
+    "line": "echo # a comment",
+    "out": "\n",
+    "status": 0
+   },
+   {
+    "line": "printf '%s-%s\\n' a b c",
+    "out": "a-b\nc-\n",
+    "status": 0
+   },
+   {
+    "line": "printf 'hi\\n'",
+    "out": "hi\n",
+    "status": 0
+   },
+   {
+    "line": "printf '%05d|%-4s|\\n' 42 ab",
+    "out": "00042|ab  |\n",
+    "status": 0
+   },
+   {
+    "line": "N='a  b'; echo $N; echo \"$N\"",
+    "out": "a b\na  b\n",
+    "status": 0
+   }
+  ],
+  [
+   {
+    "line": "echo one > f",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "echo two >> f",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "cat f",
+    "out": "one\ntwo\n",
+    "status": 0
+   },
+   {
+    "line": "cat nope > g",
+    "out": "cat: nope: No such file or directory\n",
+    "status": 1
+   },
+   {
+    "line": "cat g",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "cat nope 2> e",
+    "out": "",
+    "status": 1
+   },
+   {
+    "line": "cat e",
+    "out": "cat: nope: No such file or directory\n",
+    "status": 0
+   },
+   {
+    "line": "cat nope notes.txt > both 2>&1",
+    "out": "",
+    "status": 1
+   },
+   {
+    "line": "cat both",
+    "out": "cat: nope: No such file or directory\nmilk\nbread\nCall Ana\n",
+    "status": 0
+   },
+   {
+    "line": "ls nope notes.txt 2>/dev/null",
+    "out": "notes.txt\n",
+    "status": 2
+   },
+   {
+    "line": "ls nope notes.txt &> all",
+    "out": "",
+    "status": 2
+   },
+   {
+    "line": "cat all",
+    "out": "ls: cannot access 'nope': No such file or directory\nnotes.txt\n",
+    "status": 0
+   },
+   {
+    "line": "echo x > /srv/x",
+    "out": "bash: /srv/x: Permission denied\n",
+    "status": 1
+   },
+   {
+    "line": "echo x > nope/y",
+    "out": "bash: nope/y: No such file or directory\n",
+    "status": 1
+   },
+   {
+    "line": "echo x > photos",
+    "out": "bash: photos: Is a directory\n",
+    "status": 1
+   },
+   {
+    "line": "sudo echo x > /srv/x",
+    "out": "bash: /srv/x: Permission denied\n",
+    "status": 1
+   },
+   {
+    "line": "echo x | sudo tee /srv/x",
+    "out": "x\n",
+    "status": 0
+   },
+   {
+    "line": "cat /srv/x",
+    "out": "x\n",
+    "status": 0
+   },
+   {
+    "line": "> empty.txt",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "ls -l empty.txt",
+    "out": "-rw-rw-r-- 1 noor noor 0 <just now> empty.txt\n",
+    "status": 0
+   },
+   {
+    "line": "sort < names.txt > names.txt",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "cat names.txt",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "echo a > a1 && cat a1 || echo no",
+    "out": "a\n",
+    "status": 0
+   },
+   {
+    "line": "cat nope 2>/dev/null || echo none",
+    "out": "none\n",
+    "status": 0
+   },
+   {
+    "line": "false && echo yes",
+    "out": "",
+    "status": 1
+   },
+   {
+    "line": "true && echo yes; echo end",
+    "out": "yes\nend\n",
+    "status": 0
+   },
+   {
+    "line": "! true; echo $?",
+    "out": "1\n",
+    "status": 0
+   },
+   {
+    "line": "cat < nope",
+    "out": "bash: nope: No such file or directory\n",
+    "status": 1
+   },
+   {
+    "line": "echo err >&2",
+    "out": "err\n",
+    "status": 0
+   },
+   {
+    "line": "echo hi | tee t1 t2",
+    "out": "hi\n",
+    "status": 0
+   },
+   {
+    "line": "cat t1 t2",
+    "out": "hi\nhi\n",
+    "status": 0
+   },
+   {
+    "line": "echo ho | tee -a t1 > /dev/null",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "cat t1",
+    "out": "hi\nho\n",
+    "status": 0
+   }
+  ],
+  [
+   {
+    "line": "find . -name '*.jpg'",
+    "out": "./photos/old/a.jpg\n./photos/roof.jpg\n",
+    "status": 0
+   },
+   {
+    "line": "find photos",
+    "out": "photos\nphotos/old\nphotos/old/a.jpg\nphotos/team.png\nphotos/roof.jpg\n",
+    "status": 0
+   },
+   {
+    "line": "find . -type d",
+    "out": ".\n./empty\n./photos\n./photos/old\n",
+    "status": 0
+   },
+   {
+    "line": "find . -maxdepth 1 -type f",
+    "out": "./more.txt\n./list.csv\n./names.txt\n./hello.sh\n./run.sh\n./notes.txt\n./sizes.txt\n./.hidden\n./my song.mp3\n",
+    "status": 0
+   },
+   {
+    "line": "find /srv -name plan.txt",
+    "out": "/srv/radio/plan.txt\nfind: ‘/srv/private’: Permission denied\n",
+    "status": 1
+   },
+   {
+    "line": "find /srv -name plan.txt 2>/dev/null",
+    "out": "/srv/radio/plan.txt\n",
+    "status": 1
+   },
+   {
+    "line": "find . -size +10k",
+    "out": "./photos/roof.jpg\n",
+    "status": 0
+   },
+   {
+    "line": "find . -empty",
+    "out": "./empty\n",
+    "status": 0
+   },
+   {
+    "line": "find . -type f -mtime -3",
+    "out": "./notes.txt\n",
+    "status": 0
+   },
+   {
+    "line": "find . -mtime +30",
+    "out": "./more.txt\n./photos/old/a.jpg\n./.hidden\n",
+    "status": 0
+   },
+   {
+    "line": "find . -iname 'NOTES*'",
+    "out": "./notes.txt\n",
+    "status": 0
+   },
+   {
+    "line": "find /srv -user ana 2>/dev/null",
+    "out": "/srv/radio\n/srv/radio/plan.txt\n/srv/radio/open.txt\n/srv/private\n",
+    "status": 1
+   },
+   {
+    "line": "find . -perm 600",
+    "out": "./.hidden\n",
+    "status": 0
+   },
+   {
+    "line": "find . -perm -u=x -type f",
+    "out": "./run.sh\n",
+    "status": 0
+   },
+   {
+    "line": "find . -not -name '*.txt' -type f",
+    "out": "./list.csv\n./hello.sh\n./run.sh\n./photos/old/a.jpg\n./photos/team.png\n./photos/roof.jpg\n./.hidden\n./my song.mp3\n",
+    "status": 0
+   },
+   {
+    "line": "find . -name '*.txt' -o -name '*.csv'",
+    "out": "./more.txt\n./list.csv\n./names.txt\n./notes.txt\n./sizes.txt\n",
+    "status": 0
+   },
+   {
+    "line": "find photos -name '*.jpg' -exec ls {} \\;",
+    "out": "photos/old/a.jpg\nphotos/roof.jpg\n",
+    "status": 0
+   },
+   {
+    "line": "find photos -type f -exec cat {} + | wc -c",
+    "out": "65501\n",
+    "status": 0
+   },
+   {
+    "line": "find nope",
+    "out": "find: ‘nope’: No such file or directory\n",
+    "status": 1
+   },
+   {
+    "line": "find . -name",
+    "out": "find: missing argument to `-name'\n",
+    "status": 1
+   },
+   {
+    "line": "find . -type f -name '*.sh' | sort",
+    "out": "./hello.sh\n./run.sh\n",
+    "status": 0
+   },
+   {
+    "line": "find photos -name '*.jpg' -delete",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "find photos",
+    "out": "photos\nphotos/old\nphotos/team.png\n",
+    "status": 0
+   },
+   {
+    "line": "find . -type l",
+    "out": "./latest\n",
+    "status": 0
+   },
+   {
+    "line": "find -name more.txt",
+    "out": "./more.txt\n",
+    "status": 0
+   },
+   {
+    "line": "find . -type x",
+    "out": "find: Unknown argument to -type: x\n",
+    "status": 1
+   },
+   {
+    "line": "find ./photos/ -name '*.png'",
+    "out": "./photos/team.png\n",
+    "status": 0
+   },
+   {
+    "line": "find . -type f -newer notes.txt",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "find . \\( -name a.jpg -o -name f \\) -print",
+    "out": "",
+    "status": 0
+   }
+  ],
+  [
+   {
+    "line": "find . -name '*.txt' | xargs wc -l",
+    "out": " 4 ./more.txt\n 7 ./names.txt\n 3 ./notes.txt\n 4 ./sizes.txt\n18 total\n",
+    "status": 0
+   },
+   {
+    "line": "echo a b c | xargs -n 1 echo x",
+    "out": "x a\nx b\nx c\n",
+    "status": 0
+   },
+   {
+    "line": "ls *.txt | xargs -I{} echo '[{}]'",
+    "out": "[more.txt]\n[names.txt]\n[notes.txt]\n[sizes.txt]\n",
+    "status": 0
+   },
+   {
+    "line": "find . -name '*.txt' -print0 | xargs -0 ls",
+    "out": "./more.txt\n./names.txt\n./notes.txt\n./sizes.txt\n",
+    "status": 0
+   },
+   {
+    "line": "echo notes.txt | xargs cat",
+    "out": "milk\nbread\nCall Ana\n",
+    "status": 0
+   },
+   {
+    "line": "cat names.txt | xargs",
+    "out": "ben ana noor ana zoe ben ana\n",
+    "status": 0
+   },
+   {
+    "line": "echo | xargs echo none",
+    "out": "none\n",
+    "status": 0
+   }
+  ],
+  [
+   {
+    "line": "diff names.txt names.txt",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "diff notes.txt names.txt",
+    "out": "1,3c1,7\n< milk\n< bread\n< Call Ana\n---\n> ben\n> ana\n> noor\n> ana\n> zoe\n> ben\n> ana\n",
+    "status": 1
+   },
+   {
+    "line": "cp names.txt n2; sed -i 's/noor/NOOR/' n2; diff names.txt n2",
+    "out": "3c3\n< noor\n---\n> NOOR\n",
+    "status": 1
+   },
+   {
+    "line": "diff -q names.txt n2",
+    "out": "Files names.txt and n2 differ\n",
+    "status": 1
+   },
+   {
+    "line": "echo end >> n2; diff names.txt n2",
+    "out": "3c3\n< noor\n---\n> NOOR\n7a8\n> end\n",
+    "status": 1
+   },
+   {
+    "line": "sed -i 1d n2; diff names.txt n2",
+    "out": "1d0\n< ben\n3c2\n< noor\n---\n> NOOR\n7a7\n> end\n",
+    "status": 1
+   },
+   {
+    "line": "diff names.txt nope",
+    "out": "diff: nope: No such file or directory\n",
+    "status": 2
+   },
+   {
+    "line": "diff names.txt",
+    "out": "diff: missing operand after 'names.txt'\ndiff: Try 'diff --help' for more information.\n",
+    "status": 2
+   },
+   {
+    "line": "diff n2 names.txt",
+    "out": "0a1\n> ben\n2c3\n< NOOR\n---\n> noor\n7d7\n< end\n",
+    "status": 1
+   }
+  ],
+  [
+   {
+    "line": "du -s photos",
+    "out": "80\tphotos\n",
+    "status": 0
+   },
+   {
+    "line": "du photos",
+    "out": "8\tphotos/old\n80\tphotos\n",
+    "status": 0
+   },
+   {
+    "line": "du -h photos",
+    "out": "8.0K\tphotos/old\n80K\tphotos\n",
+    "status": 0
+   },
+   {
+    "line": "du -sh photos",
+    "out": "80K\tphotos\n",
+    "status": 0
+   },
+   {
+    "line": "du -a photos",
+    "out": "4\tphotos/old/a.jpg\n8\tphotos/old\n4\tphotos/team.png\n64\tphotos/roof.jpg\n80\tphotos\n",
+    "status": 0
+   },
+   {
+    "line": "du -sh photos notes.txt",
+    "out": "80K\tphotos\n4.0K\tnotes.txt\n",
+    "status": 0
+   },
+   {
+    "line": "du -h -d 1 .",
+    "out": "4.0K\t./empty\n80K\t./photos\n128K\t.\n",
+    "status": 0
+   },
+   {
+    "line": "du -sh *",
+    "out": "4.0K\tempty\n4.0K\thello.sh\n0\tlatest\n4.0K\tlist.csv\n4.0K\tmore.txt\n8.0K\tmy song.mp3\n4.0K\tnames.txt\n4.0K\tnotes.txt\n80K\tphotos\n4.0K\trun.sh\n4.0K\tsizes.txt\n",
+    "status": 0
+   },
+   {
+    "line": "du -ch photos empty",
+    "out": "8.0K\tphotos/old\n80K\tphotos\n4.0K\tempty\n84K\ttotal\n",
+    "status": 0
+   },
+   {
+    "line": "du nope",
+    "out": "du: cannot access 'nope': No such file or directory\n",
+    "status": 1
+   },
+   {
+    "line": "du -s /srv/private",
+    "out": "du: cannot read directory '/srv/private': Permission denied\n4\t/srv/private\n",
+    "status": 1
+   },
+   {
+    "line": "du -sh photos/* | sort -h",
+    "out": "4.0K\tphotos/team.png\n8.0K\tphotos/old\n64K\tphotos/roof.jpg\n",
+    "status": 0
+   }
+  ],
+  [
+   {
+    "line": "tar -czf p.tar.gz photos",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "tar -tzf p.tar.gz | sort",
+    "out": "photos/\nphotos/old/\nphotos/old/a.jpg\nphotos/roof.jpg\nphotos/team.png\n",
+    "status": 0
+   },
+   {
+    "line": "mkdir out",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "tar -xzf p.tar.gz -C out",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "ls -R out",
+    "out": "out:\nphotos\n\nout/photos:\nold\nroof.jpg\nteam.png\n\nout/photos/old:\na.jpg\n",
+    "status": 0
+   },
+   {
+    "line": "tar -czvf q.tar.gz empty notes.txt",
+    "out": "empty/\nnotes.txt\n",
+    "status": 0
+   },
+   {
+    "line": "tar -tf q.tar.gz",
+    "out": "empty/\nnotes.txt\n",
+    "status": 0
+   },
+   {
+    "line": "tar -xzf nope.tar.gz",
+    "out": "tar (child): nope.tar.gz: Cannot open: No such file or directory\ntar (child): Error is not recoverable: exiting now\ntar: Child returned status 2\ntar: Error is not recoverable: exiting now\n",
+    "status": 2
+   },
+   {
+    "line": "tar -tzf notes.txt",
+    "out": "\ngzip: stdin: not in gzip format\ntar: Child returned status 1\ntar: Error is not recoverable: exiting now\n",
+    "status": 2
+   },
+   {
+    "line": "tar -czf r.tar.gz nope",
+    "out": "tar: nope: Cannot stat: No such file or directory\ntar: Exiting with failure status due to previous errors\n",
+    "status": 2
+   },
+   {
+    "line": "tar -xzf p.tar.gz -C nope",
+    "out": "tar: nope: Cannot open: No such file or directory\ntar: Error is not recoverable: exiting now\n",
+    "status": 2
+   },
+   {
+    "line": "tar -czf s.tar.gz /srv/site.conf",
+    "out": "tar: Removing leading `/' from member names\n",
+    "status": 0
+   },
+   {
+    "line": "tar tzf s.tar.gz",
+    "out": "srv/site.conf\n",
+    "status": 0
+   },
+   {
+    "line": "tar -xzvf q.tar.gz -C out notes.txt",
+    "out": "notes.txt\n",
+    "status": 0
+   },
+   {
+    "line": "tar -cf x.tar",
+    "out": "tar: Cowardly refusing to create an empty archive\nTry 'tar --help' or 'tar --usage' for more information.\n",
+    "status": 2
+   },
+   {
+    "line": "tar",
+    "out": "tar: You must specify one of the '-Acdtrux', '--delete' or '--test-label' options\nTry 'tar --help' or 'tar --usage' for more information.\n",
+    "status": 2
+   },
+   {
+    "line": "file p.tar.gz | cut -c1-32",
+    "out": "p.tar.gz: gzip compressed data, \n",
+    "status": 0
+   }
+  ],
+  [
+   {
+    "line": "bash hello.sh Ana",
+    "out": "hello Ana\n/home/noor\n",
+    "status": 0
+   },
+   {
+    "line": "./run.sh Zoe",
+    "out": "hi Zoe\noops\n",
+    "status": 0
+   },
+   {
+    "line": "./hello.sh",
+    "out": "bash: ./hello.sh: Permission denied\n",
+    "status": 126
+   },
+   {
+    "line": "./nope.sh",
+    "out": "bash: ./nope.sh: No such file or directory\n",
+    "status": 127
+   },
+   {
+    "line": "nope",
+    "out": "bash: nope: command not found\n",
+    "status": 127
+   },
+   {
+    "line": "bash nope.sh",
+    "out": "bash: nope.sh: No such file or directory\n",
+    "status": 127
+   },
+   {
+    "line": "sh run.sh Bo",
+    "out": "hi Bo\noops\n",
+    "status": 0
+   },
+   {
+    "line": "./photos",
+    "out": "bash: ./photos: Is a directory\n",
+    "status": 126
+   },
+   {
+    "line": "bash -c 'echo $0 $1' a b",
+    "out": "a b\n",
+    "status": 0
+   },
+   {
+    "line": "sudo sh -c 'echo x > /srv/y'",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "cat /srv/y",
+    "out": "x\n",
+    "status": 0
+   },
+   {
+    "line": "type cd",
+    "out": "cd is a shell builtin\n",
+    "status": 0
+   },
+   {
+    "line": "command -v ls",
+    "out": "/usr/bin/ls\n",
+    "status": 0
+   },
+   {
+    "line": "command -v nope",
+    "out": "",
+    "status": 1
+   },
+   {
+    "line": "seq 3",
+    "out": "1\n2\n3\n",
+    "status": 0
+   },
+   {
+    "line": "seq 2 4",
+    "out": "2\n3\n4\n",
+    "status": 0
+   },
+   {
+    "line": "test -f notes.txt && echo yes",
+    "out": "yes\n",
+    "status": 0
+   },
+   {
+    "line": "[ -d photos ] && echo folder",
+    "out": "folder\n",
+    "status": 0
+   },
+   {
+    "line": "[ -f nope ] || echo missing",
+    "out": "missing\n",
+    "status": 0
+   },
+   {
+    "line": "[ 3 -gt 2 ] && echo more",
+    "out": "more\n",
+    "status": 0
+   },
+   {
+    "line": "basename /srv/site.conf",
+    "out": "site.conf\n",
+    "status": 0
+   },
+   {
+    "line": "basename /srv/site.conf .conf",
+    "out": "site\n",
+    "status": 0
+   },
+   {
+    "line": "dirname /srv/site.conf",
+    "out": "/srv\n",
+    "status": 0
+   },
+   {
+    "line": "tac notes.txt",
+    "out": "Call Ana\nbread\nmilk\n",
+    "status": 0
+   },
+   {
+    "line": "nl notes.txt",
+    "out": "     1\tmilk\n     2\tbread\n     3\tCall Ana\n",
+    "status": 0
+   },
+   {
+    "line": "file notes.txt run.sh empty latest",
+    "out": "notes.txt: ASCII text\nrun.sh:    Bourne-Again shell script, ASCII text executable\nempty:     directory\nlatest:    symbolic link to photos/team.png\n",
+    "status": 0
+   },
+   {
+    "line": "date +%F",
+    "out": "2026-03-12\n",
+    "status": 0
+   },
+   {
+    "line": "date '+%a %b %d'",
+    "out": "Thu Mar 12\n",
+    "status": 0
+   },
+   {
+    "line": "stat -c '%s %F' notes.txt photos",
+    "out": "20 regular file\n4096 directory\n",
+    "status": 0
+   }
+  ],
+  [
+   {
+    "line": "echo 'unclosed",
+    "out": "bash: unexpected EOF while looking for matching `''\n",
+    "status": 2
+   },
+   {
+    "line": "echo )",
+    "out": "bash: syntax error near unexpected token `)'\n",
+    "status": 2
+   },
+   {
+    "line": "| cat",
+    "out": "bash: syntax error near unexpected token `|'\n",
+    "status": 2
+   },
+   {
+    "line": "ls ;; ls",
+    "out": "bash: syntax error near unexpected token `;;'\n",
+    "status": 2
+   },
+   {
+    "line": "echo a; echo b",
+    "out": "a\nb\n",
+    "status": 0
+   },
+   {
+    "line": "echo \"unclosed",
+    "out": "bash: unexpected EOF while looking for matching `\"'\n",
+    "status": 2
+   }
+  ],
+  [
+   {
+    "line": "cd /tmp",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "touch mine",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "sudo -u ana touch hers",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "rm hers",
+    "out": "rm: cannot remove 'hers': Operation not permitted\n",
+    "status": 1
+   },
+   {
+    "line": "mv hers x",
+    "out": "mv: cannot move 'hers' to 'x': Operation not permitted\n",
+    "status": 1
+   },
+   {
+    "line": "sudo -u ana rm mine",
+    "out": "rm: cannot remove 'mine': Operation not permitted\n",
+    "status": 1
+   },
+   {
+    "line": "ls -l",
+    "out": "total 0\n-rw-rw-r-- 1 ana  ana  0 <just now> hers\n-rw-rw-r-- 1 noor noor 0 <just now> mine\n",
+    "status": 0
+   },
+   {
+    "line": "stat -c %A /tmp",
+    "out": "drwxrwxrwt\n",
+    "status": 0
+   },
+   {
+    "line": "sudo rm hers",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "ls",
+    "out": "mine\n",
+    "status": 0
+   }
+  ],
+  [
+   {
+    "line": "echo hi > /srv/radio/new.txt",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "ls -l /srv/radio",
+    "out": "total 12\n-rw-rw-r-- 1 noor radio  3 <just now> new.txt\n-rw-rw-r-- 1 ana  radio  5 Mar  1 10:00 open.txt\n-rw-r----- 1 ana  radio 13 Mar  1 10:00 plan.txt\n",
+    "status": 0
+   },
+   {
+    "line": "cat /srv/radio/new.txt",
+    "out": "hi\n",
+    "status": 0
+   },
+   {
+    "line": "echo more >> /srv/radio/open.txt",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "echo more >> /srv/radio/plan.txt",
+    "out": "bash: /srv/radio/plan.txt: Permission denied\n",
+    "status": 1
+   },
+   {
+    "line": "cd /srv/radio",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "ls",
+    "out": "new.txt\nopen.txt\nplan.txt\n",
+    "status": 0
+   },
+   {
+    "line": "mkdir sub",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "ls -ld sub",
+    "out": "drwxrwsr-x 2 noor radio 4096 <just now> sub\n",
+    "status": 0
+   },
+   {
+    "line": "sudo -u ben ls /srv/radio",
+    "out": "ls: cannot open directory '/srv/radio': Permission denied\n",
+    "status": 2
+   },
+   {
+    "line": "sudo -u ana cat new.txt",
+    "out": "hi\n",
+    "status": 0
+   },
+   {
+    "line": "sudo usermod -aG radio ben",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "sudo -u ben ls /srv/radio",
+    "out": "new.txt\nopen.txt\nplan.txt\nsub\n",
+    "status": 0
+   },
+   {
+    "line": "sudo usermod -aG nope ben",
+    "out": "usermod: group 'nope' does not exist\n",
+    "status": 6
+   },
+   {
+    "line": "sudo usermod -aG radio nope",
+    "out": "usermod: user 'nope' does not exist\n",
+    "status": 6
+   },
+   {
+    "line": "usermod -aG radio ben",
+    "out": "usermod: Permission denied.\nusermod: cannot lock /etc/passwd; try again later.\n",
+    "status": 1
+   },
+   {
+    "line": "sudo groupadd radio",
+    "out": "groupadd: group 'radio' already exists\n",
+    "status": 9
+   },
+   {
+    "line": "sudo groupadd team",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "getent group team radio",
+    "out": "team:x:1004:\nradio:x:1000:noor,ana,ben\n",
+    "status": 0
+   }
+  ]
+ ],
+ "lab-lost-recording": [
+  [
+   {
+    "line": "find ~ -name '*interview*.mp3' -not -empty",
+    "out": "/home/noor/recordings/2026/march/week1/interview-baker.mp3\n",
+    "status": 0
+   },
+   {
+    "line": "cp recordings/2026/march/week1/interview-baker.mp3 on-air/",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "ls -l on-air",
+    "out": "total 8\n-rw-r--r-- 1 noor noor 4500 <just now> interview-baker.mp3\n",
+    "status": 0
+   }
+  ],
+  [
+   {
+    "line": "ls -R",
+    "out": ".:\ndocuments\nmusic\non-air\nrecordings\ntodo.txt\n\n./documents:\ninterview-questions.txt\nplans\n\n./documents/plans:\nmarch.txt\n\n./music:\njingle.mp3\nold\n\n./music/old:\ninterview-test.mp3\n\n./on-air:\n\n./recordings:\n2026\n\n./recordings/2026:\nfebruary\nmarch\n\n./recordings/2026/february:\ninterview-mayor.mp3\n\n./recordings/2026/march:\nweek1\n\n./recordings/2026/march/week1:\ninterview-baker.mp3\nstreet-noise.mp3\n",
+    "status": 0
+   },
+   {
+    "line": "cd recordings/2026/march/week1",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "ls -l",
+    "out": "total 12\n-rw-r--r-- 1 noor noor 4500 Mar  4 15:42 interview-baker.mp3\n-rw-r--r-- 1 noor noor 1500 Mar  4 15:10 street-noise.mp3\n",
+    "status": 0
+   },
+   {
+    "line": "cp interview-baker.mp3 ~/on-air",
+    "out": "",
+    "status": 0
+   }
+  ],
+  [
+   {
+    "line": "find recordings -type f -name '*interview*.mp3' -size +1k -exec cp {} on-air \\;",
+    "out": "",
+    "status": 0
+   }
+  ],
+  [
+   {
+    "line": "cp \"$(find . -name 'interview*.mp3' -size +0)\" on-air/baker.mp3",
+    "out": "",
+    "status": 0
+   }
+  ],
+  [
+   {
+    "line": "find . -name 'interview*.mp3' -not -empty | xargs -I{} cp {} on-air/",
+    "out": "",
+    "status": 0
+   }
+  ],
+  [
+   {
+    "line": "cat recordings/*/*/*/interview-baker.mp3 > on-air/interview-baker.mp3",
+    "out": "",
+    "status": 0
+   }
+  ]
+ ],
+ "lab-tidy-downloads": [
+  [
+   {
+    "line": "ls downloads",
+    "out": "a81.tmp\nb02.tmp\ninvoice 17.pdf\nlogo.png\nmanual.pdf\nplaylist.txt\nroof.jpg\nsummer party.jpg\ntmp-keep.txt\n",
+    "status": 0
+   },
+   {
+    "line": "mkdir pictures",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "mv downloads/*.jpg downloads/*.png pictures/",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "mv downloads/*.pdf documents/",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "ls downloads/*.tmp",
+    "out": "downloads/a81.tmp\ndownloads/b02.tmp\n",
+    "status": 0
+   },
+   {
+    "line": "rm downloads/*.tmp",
+    "out": "",
+    "status": 0
+   }
+  ],
+  [
+   {
+    "line": "cd downloads",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "mkdir ../pictures",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "mv roof.jpg 'summer party.jpg' logo.png ../pictures",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "mv invoice\\ 17.pdf manual.pdf ../documents",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "rm a81.tmp b02.tmp",
+    "out": "",
+    "status": 0
+   }
+  ],
+  [
+   {
+    "line": "mkdir -p ~/pictures && mv ~/downloads/*.{jpg,png} ~/pictures",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "mv ~/downloads/*.pdf ~/documents",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "find ~/downloads -name '*.tmp' -delete",
+    "out": "",
+    "status": 0
+   }
+  ],
+  [
+   {
+    "line": "mkdir pictures",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "find downloads \\( -name '*.jpg' -o -name '*.png' \\) -exec mv {} pictures \\;",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "find downloads -name '*.pdf' -exec mv -t documents {} +",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "rm -f downloads/*.tmp",
+    "out": "",
+    "status": 0
+   }
+  ],
+  [
+   {
+    "line": "mkdir pictures",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "cp downloads/*.jpg downloads/*.png pictures",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "rm downloads/*.jpg downloads/*.png downloads/*.tmp",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "cp downloads/*.pdf documents/ && rm downloads/*.pdf",
+    "out": "",
+    "status": 0
+   }
+  ]
+ ],
+ "lab-guest-list": [
+  [
+   {
+    "line": "cat party/*.txt",
+    "out": "Mia Berg\nTom Adler\n\nRosa Lind (cancelled)\nIda Falk\nIda Falk\nOle Brandt\nMia Berg\nKim Sund\n\nTom Adler\nEva Moe\nPer Holm (cancelled)\nOle Brandt\nAxel Dahl\n",
+    "status": 0
+   },
+   {
+    "line": "cat party/*.txt | grep -v cancelled | grep -v '^$' | sort -u",
+    "out": "Axel Dahl\nEva Moe\nIda Falk\nKim Sund\nMia Berg\nOle Brandt\nTom Adler\n",
+    "status": 0
+   },
+   {
+    "line": "cat party/*.txt | grep -v cancelled | grep -v '^$' | sort -u > guests.txt",
+    "out": "",
+    "status": 0
+   }
+  ],
+  [
+   {
+    "line": "sort party/ana.txt party/ben.txt party/zoe.txt | uniq | grep -vE 'cancelled|^$' > guests.txt",
+    "out": "",
+    "status": 0
+   }
+  ],
+  [
+   {
+    "line": "cat party/*.txt > all.txt",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "sed -i '/cancelled/d; /^$/d' all.txt",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "sort -u -o guests.txt all.txt",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "rm all.txt",
+    "out": "",
+    "status": 0
+   }
+  ],
+  [
+   {
+    "line": "awk 'NF && !/cancelled/' party/*.txt | sort | uniq | tee guests.txt",
+    "out": "Axel Dahl\nEva Moe\nIda Falk\nKim Sund\nMia Berg\nOle Brandt\nTom Adler\n",
+    "status": 0
+   }
+  ],
+  [
+   {
+    "line": "grep -hv cancelled party/*.txt | grep . | sort -u > guests.txt",
+    "out": "",
+    "status": 0
+   }
+  ]
+ ],
+ "lab-missing-pages": [
+  [
+   {
+    "line": "head -n 3 access.log",
+    "out": "192.0.2.14 - - [11/Mar/2026:06:02:11 +0000] \"GET / HTTP/1.1\" 200 5120\n192.0.2.14 - - [11/Mar/2026:06:02:12 +0000] \"GET /style.css HTTP/1.1\" 200 2210\n198.51.100.23 - - [11/Mar/2026:06:10:40 +0000] \"GET /schedule HTTP/1.1\" 200 3120\n",
+    "status": 0
+   },
+   {
+    "line": "awk '$9 == 404 {print $7}' access.log | sort -u > missing.txt",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "cat missing.txt",
+    "out": "/logo-small.png\n/old/jobs\n/shows/2022\n/shows/2023\n/shows/2024\n",
+    "status": 0
+   },
+   {
+    "line": "awk '$9 == 404 {print $1}' access.log | sort | uniq -c | sort -rn",
+    "out": "      4 203.0.113.50\n      2 198.51.100.23\n      1 198.51.100.7\n",
+    "status": 0
+   },
+   {
+    "line": "awk '$9 == 404 {print $1}' access.log | sort | uniq -c | sort -rn | head -n 1 | awk '{print $2}' > busiest.txt",
+    "out": "",
+    "status": 0
+   }
+  ],
+  [
+   {
+    "line": "grep '\" 404 ' access.log | cut -d' ' -f7 | sort | uniq > missing.txt",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "grep '\" 404 ' access.log | cut -d ' ' -f 1 | sort | uniq -c | sort -n",
+    "out": "      1 198.51.100.7\n      2 198.51.100.23\n      4 203.0.113.50\n",
+    "status": 0
+   },
+   {
+    "line": "echo 203.0.113.50 > busiest.txt",
+    "out": "",
+    "status": 0
+   }
+  ],
+  [
+   {
+    "line": "grep ' 404 [0-9]*$' access.log > bad.txt",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "cut -d' ' -f7 bad.txt | sort -u | tee missing.txt",
+    "out": "/logo-small.png\n/old/jobs\n/shows/2022\n/shows/2023\n/shows/2024\n",
+    "status": 0
+   },
+   {
+    "line": "cut -d' ' -f1 bad.txt | sort | uniq -c | sort -nr | head -1 | tr -s ' ' | cut -d' ' -f3 > busiest.txt",
+    "out": "",
+    "status": 0
+   }
+  ],
+  [
+   {
+    "line": "awk '$9 == 404 {c[$1]++} END {for (a in c) print c[a], a}' access.log | sort -n | tail -n 1 | cut -d' ' -f2 > busiest.txt",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "awk '$9 ~ /404/ {print $7}' access.log | sort | uniq | sed -n 'p' > missing.txt",
+    "out": "",
+    "status": 0
+   }
+  ]
+ ],
+ "lab-open-doors": [
+  [
+   {
+    "line": "ls -l keys diary.txt website bin",
+    "out": "-rw-rw-rw- 1 noor noor   29 Mar 11 22:10 diary.txt\n\nbin:\ntotal 4\n-rw-rw-r-- 1 noor noor 40 Mar  5 12:30 hello.sh\n\nkeys:\ntotal 8\n-rw-r--r-- 1 noor noor 44 Mar  2 08:00 id_station\n-rw-r--r-- 1 noor noor 36 Mar  2 08:00 id_station.pub\n\nwebsite:\ntotal 4\n-rw-rw-rw- 1 noor noor 22 Mar  5 12:00 index.html\n",
+    "status": 0
+   },
+   {
+    "line": "chmod 700 keys",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "chmod 600 keys/id_station diary.txt",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "chmod 644 website/index.html",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "chmod 755 bin/hello.sh",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "./bin/hello.sh",
+    "out": "Good morning, studio\n",
+    "status": 0
+   }
+  ],
+  [
+   {
+    "line": "chmod go= keys keys/id_station diary.txt",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "chmod go-w website/index.html",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "chmod u+x,g-w bin/hello.sh",
+    "out": "",
+    "status": 0
+   }
+  ],
+  [
+   {
+    "line": "cd keys",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "chmod 400 id_station",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "chmod 700 .",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "cd ..",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "chmod u=rw,go= diary.txt",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "chmod u=rw,go=r website/index.html",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "chmod 700 bin/hello.sh",
+    "out": "",
+    "status": 0
+   }
+  ],
+  [
+   {
+    "line": "chmod -R go-rwx keys diary.txt",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "chmod go-w website/index.html bin/hello.sh",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "chmod a+x bin/hello.sh",
+    "out": "",
+    "status": 0
+   }
+  ]
+ ],
+ "lab-shared-folder": [
+  [
+   {
+    "line": "sudo usermod -aG morning ben",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "sudo chgrp -R morning /srv/morning",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "sudo chmod -R g+rwX,o= /srv/morning",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "sudo chmod g+s /srv/morning",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "sudo -u ben touch /srv/morning/ben.txt",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "sudo ls -l /srv/morning",
+    "out": "total 8\n-rw-rw-r-- 1 ben  morning  0 Jan  2 01:32 ben.txt\n-rw-rw---- 1 ana  morning 21 Mar 10  2026 jingles.txt\n-rw-rw---- 1 root morning 23 Mar 10  2026 plan.txt\n",
+    "status": 0
+   },
+   {
+    "line": "sudo -u zoe ls /srv/morning",
+    "out": "ls: cannot open directory '/srv/morning': Permission denied\n",
+    "status": 2
+   }
+  ],
+  [
+   {
+    "line": "sudo usermod -aG morning ben",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "sudo chown -R root:morning /srv/morning",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "sudo chmod 2770 /srv/morning",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "sudo chmod 660 /srv/morning/jingles.txt /srv/morning/plan.txt",
+    "out": "",
+    "status": 0
+   }
+  ],
+  [
+   {
+    "line": "sudo usermod -a -G morning ben",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "sudo chown -R ana:morning /srv/morning",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "sudo chmod -R 770 /srv/morning",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "sudo chmod g+s /srv/morning",
+    "out": "",
+    "status": 0
+   }
+  ]
+ ],
+ "lab-silent-radio": [
+  [
+   {
+    "line": "sudo sed -i 's/80o0/8000/' /etc/streamer.conf",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "ls /srv",
+    "out": "music\n",
+    "status": 0
+   },
+   {
+    "line": "sudo sed -i 's/musik/music/' /etc/streamer.conf",
+    "out": "",
+    "status": 0
+   }
+  ],
+  [
+   {
+    "line": "sudo nano /etc/streamer.conf\nname = Studio radio\nport=8000\nmusic=/srv/music\n",
+    "out": "",
+    "status": 0
+   }
+  ],
+  [
+   {
+    "line": "sudo mv /srv/music /srv/musik",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "sudo sed -i 's/^port.*/port = 8000/' /etc/streamer.conf",
+    "out": "",
+    "status": 0
+   }
+  ],
+  [
+   {
+    "line": "sudo ln -s /srv/music /srv/musik",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "sudo sed -i 's/80o0/8000 # was broken/' /etc/streamer.conf",
+    "out": "",
+    "status": 0
+   }
+  ]
+ ],
+ "lab-backup-script": [
+  [
+   {
+    "line": "nano backup.sh\n#!/bin/bash\n# Packs all shows into one archive\nmkdir -p backups\ntar -czf backups/shows.tar.gz shows\n",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "chmod +x backup.sh",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "./backup.sh",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "tar -tzf backups/shows.tar.gz",
+    "out": "shows/\nshows/friday.txt\nshows/monday.txt\n",
+    "status": 0
+   }
+  ],
+  [
+   {
+    "line": "printf '#!/bin/bash\\nmkdir -p ~/backups\\ncd ~\\ntar -czf backups/shows.tar.gz shows\\n' > backup.sh",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "chmod 755 backup.sh",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "./backup.sh",
+    "out": "",
+    "status": 0
+   }
+  ],
+  [
+   {
+    "line": "echo '#!/bin/bash' > backup.sh",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "echo '[ -d \"$HOME/backups\" ] || mkdir \"$HOME/backups\"' >> backup.sh",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "echo 'tar -C \"$HOME\" -czf \"$HOME/backups/shows.tar.gz\" shows' >> backup.sh",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "chmod u+x backup.sh",
+    "out": "",
+    "status": 0
+   }
+  ],
+  [
+   {
+    "line": "nano backup.sh\n#!/bin/sh\nmkdir -p backups && tar czf backups/shows.tar.gz shows/*.txt\n",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "chmod +x backup.sh",
+    "out": "",
+    "status": 0
+   }
+  ]
+ ],
+ "lab-full-disk": [
+  [
+   {
+    "line": "sudo du -ah /srv/studio | sort -h",
+    "out": "4.0K\t/srv/studio/logs/recorder.log\n4.0K\t/srv/studio/notes.txt\n352K\t/srv/studio/recordings/2026-03-10.ogg\n432K\t/srv/studio/recordings/2026-03-11.ogg\n788K\t/srv/studio/recordings\n4.0M\t/srv/studio/logs\n4.0M\t/srv/studio/logs/debug.log\n4.8M\t/srv/studio\n",
+    "status": 0
+   },
+   {
+    "line": "sudo tail -n 3 /srv/studio/logs/debug.log",
+    "out": "2026-03-12 14:02 DEBUG level meter 17 17 18\n2026-03-12 14:02 DEBUG level meter 17 17 18\n2026-03-12 14:02 DEBUG level meter 17 17 18\n",
+    "status": 0
+   },
+   {
+    "line": "sudo truncate -s 0 /srv/studio/logs/debug.log",
+    "out": "",
+    "status": 0
+   }
+  ],
+  [
+   {
+    "line": "sudo sh -c '> /srv/studio/logs/debug.log'",
+    "out": "",
+    "status": 0
+   }
+  ],
+  [
+   {
+    "line": "sudo cp /dev/null /srv/studio/logs/debug.log",
+    "out": "",
+    "status": 0
+   }
+  ],
+  [
+   {
+    "line": "sudo find /srv/studio -size +1M -exec ls -lh {} \\;",
+    "out": "-rw-r----- 1 recorder recorder 4.0M Mar 12  2026 /srv/studio/logs/debug.log\n",
+    "status": 0
+   },
+   {
+    "line": "echo -n | sudo tee /srv/studio/logs/debug.log",
+    "out": "",
+    "status": 0
+   }
+  ],
+  [
+   {
+    "line": "sudo -u recorder truncate -s 100K /srv/studio/logs/debug.log",
+    "out": "",
+    "status": 0
+   }
+  ]
+ ],
+ "lab-broken-shop": [
+  [
+   {
+    "line": "sudo ls -l /etc/shop /srv/shop",
+    "out": "/etc/shop:\ntotal 4\n-rw------- 1 root root 30 Mar 12  2026 shop.conf\n\n/srv/shop:\ntotal 8\n-rw------- 1 ben  ben  43 Mar 12  2026 index.html\n-rw-r----- 1 root shop 14 Feb  1  2026 mugs.html\n",
+    "status": 0
+   },
+   {
+    "line": "sudo chgrp shop /etc/shop/shop.conf",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "sudo chmod 640 /etc/shop/shop.conf",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "sudo chown root:shop /srv/shop/index.html",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "sudo chmod 640 /srv/shop/index.html",
+    "out": "",
+    "status": 0
+   }
+  ],
+  [
+   {
+    "line": "sudo chown root:shop /etc/shop/shop.conf /srv/shop/index.html",
+    "out": "",
+    "status": 0
+   },
+   {
+    "line": "sudo chmod 640 /etc/shop/shop.conf /srv/shop/index.html",
+    "out": "",
+    "status": 0
+   }
+  ],
+  [
+   {
+    "line": "sudo chmod 644 /etc/shop/shop.conf /srv/shop/index.html",
+    "out": "",
+    "status": 0
+   }
+  ],
+  [
+   {
+    "line": "sudo chown -R shop: /srv/shop /etc/shop",
+    "out": "",
+    "status": 0
+   }
+  ]
+ ]
+}
