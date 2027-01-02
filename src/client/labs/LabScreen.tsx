@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import type { Course } from "../../content/courses/types.js";
 import { goalsOf } from "../../labs/goals.js";
+import { plan } from "../../labs/design.js";
 import type { Lab } from "../../labs/types.js";
 import { courseProgress } from "../../shared/course.js";
 import type { Progress } from "../../shared/daily.js";
@@ -12,6 +13,7 @@ import { unitStyle } from "../topicColors.js";
 import { useFocusOnMount } from "../useFocusOnMount.js";
 import type { Route } from "../useRoute.js";
 import { Board } from "./Board.js";
+import { DesignInWords, Designer } from "./Designer.js";
 import { Terminal } from "./Terminal.js";
 
 type Props = { course: Course; lab: Lab; progress: Progress; onChange: (edit: (p: Progress) => Progress) => void; go: (to: Route) => void };
@@ -63,7 +65,7 @@ export default function LabScreen({ course, lab, progress, onChange, go }: Props
 
         <section className="bench" aria-labelledby="bench-heading">
           <h3 id="bench-heading">Try it</h3>
-          {lab.kind === "terminal" ? <Terminal lab={lab} work={state.work} onWork={change} /> : <Board lab={lab} work={state.work} onWork={change} />}
+          {lab.kind === "terminal" ? <Terminal lab={lab} work={state.work} onWork={change} /> : lab.kind === "board" ? <Board lab={lab} work={state.work} onWork={change} /> : <Designer lab={lab} work={state.work} onWork={change} />}
         </section>
 
         <section aria-labelledby="goals-heading">
@@ -167,6 +169,7 @@ function Recap({ lab }: { lab: Lab }) {
 
 function Solution({ lab }: { lab: Lab }) {
   if (lab.kind !== "terminal") {
+    const design = lab.kind === "design" ? lab.solution.filter((s) => s.design).at(-1)?.design : undefined;
     return (
       <div className="solution">
         <h4>One way to do it</h4>
@@ -175,6 +178,7 @@ function Solution({ lab }: { lab: Lab }) {
             <li key={say}><Inline text={say} /></li>
           ))}
         </ol>
+        {design && <DesignInWords design={plan(design)} />}
       </div>
     );
   }

@@ -43,7 +43,7 @@ Design Drill is a place to learn a tech subject properly and keep it fresh with 
 
 ## What you can do
 - Take the Cyber Security, System Design and Linux courses, from zero to advanced: 153 lessons and 797 questions, and in Linux you type many commands yourself
-- Try it out in hands-on labs, such as repairing a server in a practice terminal
+- Try it out in hands-on labs, such as repairing a server or growing a design
 - Answer five questions a day from lessons you finished, and keep your streak
 - See questions you missed again, spaced out over days, and practice your weakest units
 - Ask an AI to explain a question another way, or for feedback on a written answer. This uses your publik credit, and everything else works without it

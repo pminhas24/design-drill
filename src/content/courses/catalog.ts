@@ -22,7 +22,7 @@ export const COURSES: CourseInfo[] = [
     units: 10,
     items: 64,
     questions: 270,
-    labs: 0,
+    labs: 7,
     sizes: { start: 6, requests: 6, data: 6, scale: 6, cache: 7, copies: 7, queues: 6, reliable: 6, links: 6, feeds: 6 },
     load: () => import("./system-design/index.js").then((m) => m.systemDesign),
   },
