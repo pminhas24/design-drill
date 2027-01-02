@@ -11,6 +11,7 @@ import { Mark } from "../Mark.js";
 import { unitStyle } from "../topicColors.js";
 import { useFocusOnMount } from "../useFocusOnMount.js";
 import type { Route } from "../useRoute.js";
+import { Board } from "./Board.js";
 import { Terminal } from "./Terminal.js";
 
 type Props = { course: Course; lab: Lab; progress: Progress; onChange: (edit: (p: Progress) => Progress) => void; go: (to: Route) => void };
@@ -62,7 +63,7 @@ export default function LabScreen({ course, lab, progress, onChange, go }: Props
 
         <section className="bench" aria-labelledby="bench-heading">
           <h3 id="bench-heading">Try it</h3>
-          <Terminal lab={lab} work={state.work} onWork={change} />
+          {lab.kind === "terminal" ? <Terminal lab={lab} work={state.work} onWork={change} /> : <Board lab={lab} work={state.work} onWork={change} />}
         </section>
 
         <section aria-labelledby="goals-heading">
@@ -165,6 +166,18 @@ function Recap({ lab }: { lab: Lab }) {
 }
 
 function Solution({ lab }: { lab: Lab }) {
+  if (lab.kind !== "terminal") {
+    return (
+      <div className="solution">
+        <h4>One way to do it</h4>
+        <ol>
+          {lab.solution.map(({ say }) => (
+            <li key={say}><Inline text={say} /></li>
+          ))}
+        </ol>
+      </div>
+    );
+  }
   return (
     <div className="solution">
       <h4>One way to do it</h4>

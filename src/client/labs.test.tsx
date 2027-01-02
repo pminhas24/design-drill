@@ -136,3 +136,34 @@ describe("a lab", () => {
     expect(saved().streak).toEqual({ count: 0, lastDay: null });
   });
 });
+
+describe("a lab of choices", () => {
+  const at = async (id: string) => {
+    location.hash = `#/courses/cyber-security/${id}`;
+    render(<App />);
+    await screen.findByRole("button", { name: "Check my work" }, { timeout: 5000 });
+  };
+  const kept = (id: string) => saved().courses["cyber-security"]!.labs![id]!;
+
+  it("shows at once what a choice leads to, keeps one value for each field, and survives a reload", async () => {
+    await at("lab-unsafe-search");
+    expect(screen.getByText(/the browser runs it/)).toBeTruthy();
+    fireEvent.click(screen.getByLabelText(/Remove the word/));
+    fireEvent.click(screen.getByLabelText(/Put it in as text/));
+    expect(screen.getByText(/the page shows the signs as they are/)).toBeTruthy();
+    expect(kept("lab-unsafe-search").work).toEqual(["output=text"]);
+    cleanup();
+    await at("lab-unsafe-search");
+    expect((screen.getByLabelText(/Put it in as text/) as HTMLInputElement).checked).toBe(true);
+  });
+
+  it("moves steps with buttons that keep the focus, and stops at the ends", async () => {
+    await at("lab-leaked-key");
+    const up = () => button("Move up: Make the old key invalid");
+    up().focus();
+    for (let i = 0; i < 8; i++) fireEvent.click(up());
+    expect(document.activeElement).toBe(up());
+    expect(up().getAttribute("aria-disabled")).toBe("true");
+    expect(kept("lab-leaked-key").work).toEqual(["steps=revoke,clean,scan,switch,log,newkey"]);
+  });
+});

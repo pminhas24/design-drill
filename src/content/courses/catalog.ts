@@ -10,7 +10,7 @@ export const COURSES: CourseInfo[] = [
     units: 10,
     items: 63,
     questions: 262,
-    labs: 0,
+    labs: 9,
     sizes: { basics: 5, passwords: 5, permissions: 5, cryptography: 6, network: 6, web: 7, coding: 6, cloud: 7, threats: 7, response: 7 },
     load: () => import("./cyber-security/index.js").then((m) => m.cyberSecurity),
   },

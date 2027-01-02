@@ -44,7 +44,11 @@ A course has units, a unit has short lessons and a quiz, and the course can end 
 # Adding a lab
 
 A lab gives a realistic task, lets people try things in any sensible order, and checks the result instead of one exact answer.
-`src/content/courses/linux/labs` has examples, and the types are in `src/labs/types.ts`.
+The types are in `src/labs/types.ts`. There are these kinds:
+
+- `terminal`: a practice terminal with files you set up. Examples: `src/content/courses/linux/labs`.
+- `board`: lines to mark, settings, tables and steps to put in order. `preview` shows what the choices lead to. Examples:
+  `src/content/courses/cyber-security/labs`.
 
 1. Write the lab in the `labs` folder of its course, add it to the list in `labs/index.ts`, and raise `labs` in `catalog.ts`.
 2. Give it an id of the form `lab-<words>`. It is never renamed or reused, because progress is stored by it.
