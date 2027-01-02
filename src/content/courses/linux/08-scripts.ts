@@ -94,7 +94,7 @@ export const scripts: Unit = {
         "## Three switches at the top",
         "```\n#!/bin/bash\nset -euo pipefail\n```",
         "- `-e`: stop when a command fails\n- `-u`: stop when a variable was never set\n- `-o pipefail`: a pipe fails if *any* part of it fails, and not only the last",
-        "They are a net and not a guarantee. `-e` does not apply inside an `if` or before `&&`. So check important steps yourself: `cd \"$dir\" || exit 1`.",
+        "They are a net and not a guarantee. `-e` does not apply to the condition of an `if` or before `&&`. So check important steps yourself: `cd \"$dir\" || exit 1`.",
         "## The empty variable",
         "`rm -rf \"$dir/\"*` with an empty `dir` becomes `rm -rf /*`. `\"${dir:?}\"` stops the script with an error if `dir` is empty.",
         "## Tidy up",

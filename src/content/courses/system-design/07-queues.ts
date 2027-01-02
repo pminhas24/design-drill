@@ -68,7 +68,7 @@ export const queues: Unit = {
         "## Order and speed",
         "One log is in perfect order, but one machine has to handle it all. So a topic is split into **partitions**. Within a partition the order holds, and across partitions it does not.",
         "The **key** of an event decides its partition. With the recipe's id as the key, all events about recipe 42 stay in order: published, changed, deleted. Events about different recipes may overtake each other, and that does no harm.",
-        "In one group of readers, each partition is read by only one of them. With 6 partitions, a seventh reader has nothing to do. The number of partitions limits how much you can do side by side.",
+        "In an ordinary group of readers, each partition is read by only one of them. With 6 partitions, a seventh reader has nothing to do. The number of partitions limits how much you can do side by side.",
         "> You rarely need everything in order. You need the events about one *thing* in order, so use that thing as the key.",
       ],
       questions: [

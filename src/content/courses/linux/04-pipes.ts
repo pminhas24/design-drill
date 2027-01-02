@@ -65,7 +65,7 @@ export const pipes: Unit = {
       body: [
         "Two commands answer most questions that begin with \"how many\" and \"which most often\".",
         "## sort",
-        "- `sort names.txt` sorts by letters.\n- `sort -n` sorts by numbers. Without it, 10 comes before 9, because 1 comes before 9.\n- `sort -h` understands sizes such as `2K` and `1G`.\n- `sort -r` turns the order around.\n- `sort -k 2` sorts by the second column, and `-t ,` says that commas separate the columns.\n- `sort -u` also drops repeated lines.",
+        "- `sort names.txt` sorts by letters.\n- `sort -n` sorts by numbers. Without it, 10 comes before 9, because 1 comes before 9.\n- `sort -h` understands sizes such as `2K` and `1G`.\n- `sort -r` turns the order around.\n- `sort -k 2,2` sorts by the second column (`-k 2` by everything from there on), and `-t ,` says that commas separate the columns.\n- `sort -u` also drops repeated lines.",
         "## uniq",
         "`uniq` drops lines that are the same as the line right above. It only sees neighbors, so you nearly always sort first. `uniq -c` puts the number in front, and `uniq -d` shows only the lines that occur more than once.",
         "## The most useful line of this course",

@@ -16,7 +16,7 @@ export const network: Unit = {
         "```\n$ ip a\n1: lo: ...\n    inet 127.0.0.1/8 ...\n2: eth0: ...\n    inet 192.168.1.20/24 ...\n```",
         "`lo` is the machine itself: `127.0.0.1`, also called `localhost`. `eth0` or a similar name is the real connection. `ip route` shows the way out, the line with `default`. On a Mac, use `ifconfig` and `route -n get default`.",
         "## Names",
-        "- `dig +short example.com` asks DNS and prints only the address.\n- `getent hosts example.com` asks the way programs do. It also looks into `/etc/hosts`, a small list of names on your own machine. A Mac does not have it.",
+        "- `dig +short example.com` asks DNS and prints only the address.\n- `getent hosts example.com` asks the way programs do. It also looks into `/etc/hosts`, a small list of names on your own machine. A Mac has that file, but not `getent`.",
         "`dig` skips `/etc/hosts`. So if the two disagree, look in that file.",
         "## Is anyone there?",
         "`ping -c 4 example.com` sends four small packets and shows how long the answers take. No answer does not prove much, since many servers ignore ping on purpose.",

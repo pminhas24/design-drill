@@ -42,7 +42,7 @@ export const data: Unit = {
         "```\nindex on recipe_id\n 41 -> rows 7, 90\n 42 -> rows 3, 18, 55 ...\n 43 -> row 12\n```",
         "Most indexes are **B-trees**, which are shaped like a family tree with many children at each step. Even with millions of entries, three or four steps lead to the right one.",
         "## The order of columns",
-        "An index on `(country, city)` is sorted by country first, and by city within each country, like a phone book sorted by last name and then first name. It is great for \"Spain\" and for \"Spain, Seville\". For \"Seville in any country\" it is of little use, because Sevilles may be anywhere in it.",
+        "An index on `(country, city)` is sorted by country first, and by city within each country, like a phone book sorted by last name and then first name. It is great for \"Spain\" and for \"Spain, Seville\". For \"Seville in any country\" it is of little use, because Sevilles may be anywhere in it. (Since version 18, PostgreSQL can jump from country to country, which helps if there are only a few.)",
         "## The price",
         "- Every insert and every delete has to change the indexes too.\n- Indexes take space on disk and in memory.\n- If a query returns most of the table anyway, reading the table is faster than going back and forth through an index.",
         "So do not index everything. Look at your slow queries and ask the database how it runs them. In PostgreSQL, `EXPLAIN` shows whether it scanned the table or used an index.",
