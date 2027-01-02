@@ -346,6 +346,36 @@ code { padding: 1px 5px; border-radius: 4px; background: color-mix(in srgb, curr
 .steps-list .name { flex: 1; min-width: 0; }
 .steps-list button { flex: none; width: 44px; min-height: 44px; padding: 0; }
 .steps-list [aria-disabled="true"] { color: var(--quiet); border-color: var(--line); cursor: default; }
+.drawing { position: relative; display: grid; grid-template: repeat(5, 88px) / repeat(3, minmax(0, 1fr)); margin-top: 14px; }
+.drawing svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.drawing polyline { fill: none; stroke: var(--quiet); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.drawing polyline.on { stroke: var(--main); stroke-width: 4; }
+.drawing button { position: relative; flex-direction: column; gap: 2px; align-self: center; justify-self: center; width: calc(100% - 12px); max-width: 190px; min-height: 60px; padding: 4px; border-color: var(--quiet); background: var(--page); font-size: 15px; line-height: 1.2; }
+.drawing small { color: var(--quiet); font-size: 13px; font-weight: 400; }
+.drawing .absent { border: 1px dashed var(--control); color: var(--quiet); font-weight: 400; }
+.drawing .over { border-color: var(--wrong); background: var(--wrong-fill); }
+.drawing .over small { color: var(--wrong); font-weight: 600; }
+.drawing [aria-pressed="true"] { box-shadow: 0 0 0 3px var(--main); }
+.nothing { padding-block: 16px; }
+.details { margin-top: 14px; padding: 16px 18px; border: 1px solid var(--control); border-radius: 10px; }
+.details h5 { margin: 0 0 4px; font-size: 17px; font-weight: 600; }
+.details .count { flex-flow: row wrap; align-items: center; margin-top: 12px; }
+.details .count > * { flex: none; width: auto; }
+.in-words { margin-top: 16px; }
+.in-words li { margin: 0; }
+.count output { min-width: 32px; font-weight: 600; text-align: center; }
+.count [aria-disabled="true"] { opacity: 0.45; cursor: default; }
+.links { min-width: 0; margin: 14px 0 0; padding: 0; border: 0; }
+.links legend { padding: 0; font-weight: 600; }
+.links label { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; }
+.links input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--main); }
+.links + .muted { margin-top: 6px; }
+.traffic { display: block; }
+.traffic input { display: block; width: 100%; height: 44px; margin: 0; accent-color: var(--main); }
+.designer .row [aria-pressed="true"] { border-color: var(--main); box-shadow: inset 0 0 0 1px var(--main); }
+.designer .setting { margin-top: 10px; }
+.rules { margin-top: 18px; }
+.rules summary { min-height: 44px; padding-block: 9px; font-weight: 500; cursor: pointer; }
 .preview { padding: 16px 18px 6px; border-radius: 10px; background: var(--tile); }
 
 /* Progress */

@@ -49,6 +49,8 @@ The types are in `src/labs/types.ts`. There are these kinds:
 - `terminal`: a practice terminal with files you set up. Examples: `src/content/courses/linux/labs`.
 - `board`: lines to mark, settings, tables and steps to put in order. `preview` shows what the choices lead to. Examples:
   `src/content/courses/cyber-security/labs`.
+- `design`: parts to choose and connect, under load. Designs are written in short, such as `"lb server*3 users>lb lb>server"`. Examples:
+  `src/content/courses/system-design/labs`.
 
 1. Write the lab in the `labs` folder of its course, add it to the list in `labs/index.ts`, and raise `labs` in `catalog.ts`.
 2. Give it an id of the form `lab-<words>`. It is never renamed or reused, because progress is stored by it.
@@ -61,6 +63,12 @@ The types are in `src/labs/types.ts`. There are these kinds:
 - Everything works by touch and by keyboard, on a screen 320 pixels wide, and without a connection.
 - Use made-up companies, people and addresses. For addresses, take the ranges kept for examples (192.0.2.0/24, 198.51.100.0/24,
   203.0.113.0/24) and names that end in `.example`. Teach defense: no working attack on a real system.
+
+## The model of the design labs
+
+`src/labs/design.ts` works out what happens to a design under load. It is made to teach what matters first, and not to predict a real
+system. `RULES` in the same file explains it to the person, so change both together, and keep the rules few. Goals check what a design
+can do, and never how it looks, so that every good design counts. Write two or more in `otherWays`. The tests try them all.
 
 ## The practice terminal
 

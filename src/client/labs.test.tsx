@@ -167,3 +167,43 @@ describe("a lab of choices", () => {
     expect(kept("lab-leaked-key").work).toEqual(["steps=revoke,clean,scan,switch,log,newkey"]);
   });
 });
+
+describe("a lab of parts to connect", () => {
+  const at = async () => {
+    location.hash = "#/courses/system-design/lab-growing-shop";
+    render(<App />);
+    await screen.findByRole("button", { name: "Check my work" }, { timeout: 5000 });
+  };
+  const work = () => saved().courses["system-design"]!.labs!["lab-growing-shop"]!.work;
+  const part = (name: RegExp) => within(screen.getByRole("group", { name: "Your design" })).getByRole("button", { name });
+
+  it("adds, connects and removes parts with buttons only, and keeps the design", async () => {
+    await at();
+    fireEvent.click(part(/^Add:\s*Load balancer/));
+    fireEvent.click(screen.getByLabelText("Visitors"));
+    fireEvent.click(screen.getByLabelText("Web server"));
+    fireEvent.click(part(/^Web server/));
+    fireEvent.click(button("One more"));
+    fireEvent.click(button("One more"));
+    fireEvent.click(screen.getByLabelText("Visitors"));
+    expect(work()).toEqual(["design lb server*3 db server>db users>lb lb>server"]);
+    fireEvent.click(button("Check my work"));
+    expect(screen.getByText("All done. Well solved!")).toBeTruthy();
+    cleanup();
+    await at();
+    fireEvent.click(part(/^Load balancer/));
+    fireEvent.click(button("Remove"));
+    expect(work()).toEqual(["design server*3 db server>db"]);
+    expect(document.activeElement).toBe(part(/^Add:\s*Load balancer/));
+  });
+
+  it("shows what more traffic and a failed part do, without saving either", async () => {
+    await at();
+    expect(screen.getByText(/all of 500 a second/)).toBeTruthy();
+    fireEvent.change(screen.getByRole("slider"), { target: { value: "3" } });
+    expect(screen.getByText(/only 64\.1% of 1,500 a second/)).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Let a part fail"), { target: { value: "db" } });
+    expect(screen.getByText(/none of 1,500 a second/)).toBeTruthy();
+    expect(saved().courses["system-design"]?.labs).toBeUndefined();
+  });
+});

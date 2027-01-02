@@ -1,4 +1,5 @@
 import type { Block, Source } from "../content/courses/types.js";
+import type { Design, Kind, Outcome, Traffic } from "./design.js";
 import type { Machine, MachineSpec } from "./shell/machine.js";
 
 /** Something a lab asks for. `check` says null when it is done, and otherwise what is still missing, without giving the way away. */
@@ -65,4 +66,31 @@ export type BoardLab = LabText & {
   otherWays: Settings[];
 };
 
-export type Lab = TerminalLab | BoardLab;
+export type DesignState = {
+  design: Design;
+  cost: number;
+  /** What happens at the peak and in normal times, also when one part of a kind has failed. */
+  peak: (failed?: Kind | null) => Outcome;
+  normal: (failed?: Kind | null) => Outcome;
+  /** The parts of this design that can fail. */
+  breakable: Kind[];
+  /** Minutes until the queue is empty after an hour of peak. */
+  catchUp: () => number;
+};
+/** Parts to choose and connect. Designs are written in short, as `plan` in design.ts reads them. */
+export type DesignLab = LabText & {
+  kind: "design";
+  /** In normal times. */
+  traffic: Traffic;
+  /** What slow jobs are here, such as "tickets sent". */
+  jobName?: string;
+  /** How many times the normal traffic the peak is. */
+  peak: number;
+  budget: number;
+  start: string;
+  goals: Goal<DesignState>[];
+  solution: { design?: string; say: string }[];
+  otherWays: string[];
+};
+
+export type Lab = TerminalLab | BoardLab | DesignLab;
