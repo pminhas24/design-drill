@@ -39,22 +39,23 @@ and keeps the text.
 
 <!-- about:start -->
 ```text
-Design Drill is a place to learn a tech subject properly and keep it fresh with daily practice. Lessons are short and in plain language, with questions right after.
+Design Drill is a place to learn a tech subject properly and keep it fresh with daily practice. Short lessons in plain language, with questions right after.
 
 ## What you can do
-- Take the Cyber Security, System Design and Linux courses, from zero to advanced: 153 lessons and 797 questions, and in Linux you type many commands yourself
-- Try it out in hands-on labs, such as repairing a server or growing a design
+- Take the Cyber Security, System Design and Linux courses, from zero to advanced: 153 lessons and 797 questions, and in Linux you type commands yourself
+- Try hands-on labs, such as repairing a server or growing a design
 - Answer five questions a day from lessons you finished, and keep your streak
 - See questions you missed again, spaced out over days, and practice your weakest units
 - Ask an AI to explain a question another way, or for feedback on a written answer. This uses your publik credit, and everything else works without it
-- Learn on your phone and your laptop with the same progress, also offline after your first visit
+- Download a certificate when you finish a course (not official)
+- Learn on phone and laptop with the same progress, also offline after your first visit
 
 ## How to set it up
-1. Press the button on this page to open Design Drill in your browser. There is nothing to install.
+1. Press the button on this page to open Design Drill in your browser.
 2. Press Sign in with publik and sign in. You need a publik account.
 3. Pick a course and press Start.
 
-Your first visit can take about a minute to load. Your progress is saved in your browser and to your account on Design Drill's server. You can export or delete it on the Progress screen. What you do in a lab is saved there too. A short answer stays in your browser unless you press Get feedback, which sends it to an AI through publik. AI can be wrong, and it never changes your score. A bug report sends only what its page shows you.
+The first visit can take about a minute to load. Your progress is saved in your browser and to your account on Design Drill's server. You can export or delete it on the Progress screen. What you do in a lab is saved there too. A short answer stays in your browser unless you press Get feedback, which sends it to an AI through publik. AI can be wrong, and it never changes your score. A bug report sends only what its page shows you.
 ```
 <!-- about:end -->
 
@@ -73,7 +74,7 @@ Your first visit can take about a minute to load. Your progress is saved in your
 - [ ] publik clears the listing. It was held for the sign-in, before the slug was in the code.
 - [ ] The checks against the real publik listed in [pull request #6](https://github.com/pminhas24/design-drill/pull/6)
 
-The text above was updated on January 1, 2027, when AI help was added. The listing on publik still has an earlier text, which says that
+The text above was updated on January 1, 2027, for AI help, the labs and the certificate. The listing on publik still has an earlier text, which says that
 answers stay in the browser.
 
 ## What to change on publik for AI help

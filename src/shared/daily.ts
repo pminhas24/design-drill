@@ -103,6 +103,8 @@ export type CourseProgress = {
   last: string | null;
   /** Labs, by id. Missing until one is begun, and in older progress. */
   labs?: Record<string, LabState>;
+  /** When every lesson and test was done for the first time. Missing until then, and in older progress. */
+  finished?: number;
 };
 
 export type Progress = {
@@ -333,6 +335,7 @@ export function readProgress(value: unknown): { progress: Progress; damaged: boo
         runs: entries(c.runs, (_, r) => isSession(r)),
         last,
         ...(c.labs === undefined ? {} : { labs: entries<LabState>(c.labs, (_, l) => isLabState(l)) }),
+        ...(isCount(c.finished) ? { finished: c.finished } : {}),
       };
     }
   }

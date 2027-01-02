@@ -2,7 +2,7 @@ import { useLayoutEffect, useMemo, useState, type CSSProperties, type ReactNode 
 import { itemsOf, type Course, type Lesson, type Test, type Unit } from "../content/courses/types.js";
 import type { QuestionBody } from "../content/types.js";
 import {
-  answerRun, courseProgress, isTestedOut, lessonsToTake, needed, nextItem, openInRun, passes, practiceId, practiceIds, REVIEW, REVIEW_SIZE, reviewIds, runOf, startRun,
+  answerRun, COMPLETED, courseProgress, finishedAt, isTestedOut, lessonsToTake, needed, nextItem, openInRun, passes, practiceId, practiceIds, REVIEW, REVIEW_SIZE, reviewIds, runOf, startRun,
   testOutId, testOutIds,
 } from "../shared/course.js";
 import { dayKeyOf, isFinished, isOver, rightIn, type DayKey, type Progress, type Session } from "../shared/daily.js";
@@ -128,6 +128,11 @@ export function ItemScreen({ course, itemId, progress, today, onChange, go }: Pr
         {next && !review && (
           <button className="primary" onClick={() => go({ screen: "item", course: course.id, item: next.id })}>
             {`Next: ${next.title}`}
+          </button>
+        )}
+        {!next && !review && !practice && finishedAt(course, c) !== null && (
+          <button className="primary" onClick={() => go({ screen: "item", course: course.id, item: COMPLETED })}>
+            You finished the course. See what you learned
           </button>
         )}
         {more > 0 && (

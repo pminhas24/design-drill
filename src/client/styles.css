@@ -346,6 +346,17 @@ code { padding: 1px 5px; border-radius: 4px; background: color-mix(in srgb, curr
 .steps-list .name { flex: 1; min-width: 0; }
 .steps-list button { flex: none; width: 44px; min-height: 44px; padding: 0; }
 .steps-list [aria-disabled="true"] { color: var(--quiet); border-color: var(--line); cursor: default; }
+.learned { margin-top: 16px; padding: 0; list-style: none; }
+.learned li { display: flex; gap: 16px; padding-block: 14px; }
+.learned li + li { border-top: 1px solid var(--line); }
+.learned p { margin-top: 2px; }
+.scores { margin-top: 20px; padding-left: 20px; }
+.certificate { margin-top: 40px; }
+.certificate > p { margin-top: 8px; }
+.certificate label { display: block; margin-top: 20px; font-weight: 600; }
+.certificate input { width: 100%; max-width: 420px; min-height: 52px; margin-top: 8px; padding: 10px 14px; border: 1px solid var(--control); border-radius: 10px; background: var(--page); color: var(--text); font: inherit; }
+.certificate img { display: block; width: 100%; height: auto; margin-top: 20px; border: 1px solid var(--line); border-radius: 10px; }
+.certificate .primary { margin-top: 20px; }
 .drawing { position: relative; display: grid; grid-template: repeat(5, 88px) / repeat(3, minmax(0, 1fr)); margin-top: 14px; }
 .drawing svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .drawing polyline { fill: none; stroke: var(--quiet); stroke-width: 2; vector-effect: non-scaling-stroke; }

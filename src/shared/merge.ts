@@ -111,7 +111,8 @@ function mergeCourses(x: CourseProgress, y: CourseProgress, xIsNewer: boolean, a
     if (done !== undefined && !run.open && !isOver(run) && done >= latest) delete runs[item];
   }
   const labs = x.labs && y.labs ? mergeMaps(x.labs, y.labs, mergeLab) : (x.labs ?? y.labs);
-  return { lessons, tests, runs, last: xIsNewer ? (x.last ?? y.last) : (y.last ?? x.last), ...(labs && { labs }) };
+  const finished = Math.min(x.finished ?? Infinity, y.finished ?? Infinity);
+  return { lessons, tests, runs, last: xIsNewer ? (x.last ?? y.last) : (y.last ?? x.last), ...(labs && { labs }), ...(finished < Infinity && { finished }) };
 }
 
 function betterResult(x: TestResult, y: TestResult): TestResult {
@@ -154,6 +155,7 @@ export function forAccount(p: Progress, now: number): Progress {
       runs: keep(c.runs, (run) => (isOver(run) ? null : session(run))),
       last: c.last !== null && isId(c.last) ? c.last : null,
       ...(c.labs && { labs: keep(c.labs, (lab) => labForAccount(lab, now)) }),
+      ...(c.finished !== undefined && { finished: time(c.finished) }),
     })),
   };
 }

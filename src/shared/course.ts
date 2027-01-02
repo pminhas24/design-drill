@@ -34,6 +34,19 @@ const change = (p: Progress, course: string, edit: (c: CourseProgress) => Course
 /** Whether any of its questions have been begun. */
 export const isStarted = (c: CourseProgress) => c.last !== null || [c.lessons, c.tests, c.runs].some((x) => Object.keys(x).length > 0);
 export const isDone = (c: CourseProgress, item: string) => item in c.lessons || item in c.tests || isTestedOut(c, unitOf(item));
+/** The id of the page that is shown once a course is finished. */
+export const COMPLETED = "completed";
+/** The lessons and tests that are not done yet. */
+export const missingItems = (course: Course, c: CourseProgress): (Lesson | Test)[] => itemsOf(course).filter((i) => !isDone(c, i.id));
+/**
+ * When the course was finished: every unit, the final test and the capstone. Null if it is not. Older progress has no date of its
+ * own, so the newest of its lessons and tests counts. Once finished, a course stays so, also when it gets new lessons.
+ */
+export function finishedAt(course: Course, c: CourseProgress): number | null {
+  if (c.finished !== undefined) return c.finished;
+  if (missingItems(course, c).length > 0) return null;
+  return Math.max(...Object.values(c.lessons), ...Object.values(c.tests).map((t) => t.at));
+}
 /**
  * How many lessons and tests have been finished. Works without loading the course: `sizes` has the number of lessons and tests
  * in each unit, all of which count when the person has tested out of it.
@@ -122,14 +135,19 @@ export function answerRun(p: Progress, course: Course, item: string, id: string,
   const run = old && (isLesson ? answerInLesson : answerIn)(old, id, correct, pick);
   if (!run) return p;
   return change(recordPractice(p, id, correct, day, at, pick?.spot), course.id, (c) => {
+    const before = finishedAt(course, c);
+    const dated = (now: CourseProgress): CourseProgress => {
+      const finished = before ?? (missingItems(course, now).length === 0 ? at : null);
+      return finished === null ? now : { ...now, finished };
+    };
     const next = { ...c, runs: { ...c.runs, [item]: run }, last: isAside(item) || isTestOut(item) ? c.last : item };
     if (!isOver(run) || isAside(item)) return next;
-    if (isLesson) return { ...next, lessons: { ...c.lessons, [item]: at } };
+    if (isLesson) return dated({ ...next, lessons: { ...c.lessons, [item]: at } });
     const result = { correct: rightIn(run), total: run.ids.length, at };
     const best = c.tests[item];
     // The course goes on after the unit that was skipped.
     if (isTestOut(item) && passes(result)) next.last = `${unitOf(item)}-quiz`;
-    return { ...next, tests: { ...c.tests, [item]: best && best.correct / best.total > result.correct / result.total ? best : result } };
+    return dated({ ...next, tests: { ...c.tests, [item]: best && best.correct / best.total > result.correct / result.total ? best : result } });
   });
 }
 
