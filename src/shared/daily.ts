@@ -1,4 +1,5 @@
 import type { Question, QuestionBody } from "../content/types.js";
+import { isLabState, type LabState } from "./labs.js";
 
 /** A calendar day in the person's own time zone, as YYYY-MM-DD. */
 export type DayKey = string;
@@ -100,6 +101,8 @@ export type CourseProgress = {
   runs: Record<string, Session>;
   /** The lesson or test used last. Continue goes on from here. */
   last: string | null;
+  /** Labs, by id. Missing until one is begun, and in older progress. */
+  labs?: Record<string, LabState>;
 };
 
 export type Progress = {
@@ -329,6 +332,7 @@ export function readProgress(value: unknown): { progress: Progress; damaged: boo
         tests: entries(c.tests, (_, t) => isTestResult(t)),
         runs: entries(c.runs, (_, r) => isSession(r)),
         last,
+        ...(c.labs === undefined ? {} : { labs: entries<LabState>(c.labs, (_, l) => isLabState(l)) }),
       };
     }
   }

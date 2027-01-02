@@ -1,6 +1,9 @@
+import type { ReactNode } from "react";
 import type { Course, Lesson, Test, Unit } from "../content/courses/types.js";
 import { itemsOf } from "../content/courses/types.js";
 import { continueItem, courseProgress, isDone, isTestedOut, needed, REVIEW, REVIEW_SIZE, reviewIds, testOutId, testOutIds } from "../shared/course.js";
+import type { Lab } from "../labs/types.js";
+import { isLabDone, isLabStarted } from "../shared/labs.js";
 import type { CourseProgress, DayKey, Progress } from "../shared/daily.js";
 import { useLook } from "./look.js";
 import { Mark } from "./Mark.js";
@@ -63,6 +66,13 @@ export function CourseScreen({ course, progress, today, go }: Props) {
             {!unitItems(unit).every((x) => isDone(c, x.id)) && <TestOut unit={unit} c={c} onOpen={open} />}
           </details>
         ))}
+        {course.labs && course.labs.length > 0 && (
+          <div className="finals">
+            <h3>Labs</h3>
+            <p className="muted">Real tasks to try out what you learned. They are optional, and do not change your scores.</p>
+            <Labs labs={course.labs} course={course} c={c} onOpen={open} />
+          </div>
+        )}
         {course.finals.length > 0 && (
           <div className="finals">
             <h3>At the end</h3>
@@ -71,6 +81,47 @@ export function CourseScreen({ course, progress, today, go }: Props) {
         )}
       </div>
     </section>
+  );
+}
+
+function Labs({ labs, course, c, onOpen }: { labs: Lab[]; course: Course; c: CourseProgress; onOpen: (item: string) => void }) {
+  return (
+    <ul className="items">
+      {labs.map((lab) => (
+        <li key={lab.id}>
+          <ItemLink course={course.id} item={lab.id} onOpen={onOpen}>
+            <span className="name">
+              {lab.title}
+              <span className="muted">{course.units.find((u) => u.id === lab.unit)!.title}</span>
+            </span>
+            {isLabDone(c, lab.id) ? <Done /> : isLabStarted(c, lab.id) ? <span className="result muted">Started</span> : null}
+          </ItemLink>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+const Done = () => (
+  <span className="result right">
+    <Mark right />
+    Done
+  </span>
+);
+
+function ItemLink({ course, item, onOpen, children }: { course: string; item: string; onOpen: (item: string) => void; children: ReactNode }) {
+  return (
+    <a
+      href={hrefOf({ screen: "item", course, item })}
+      onClick={(e) => {
+        // Ctrl, Cmd and Shift still open it in a new tab or window.
+        if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        onOpen(item);
+      }}
+    >
+      {children}
+    </a>
   );
 }
 
@@ -99,29 +150,18 @@ function Items({ items, course, c, onOpen }: ItemsProps) {
         const test = c.tests[item.id];
         return (
           <li key={item.id}>
-            <a
-              href={hrefOf({ screen: "item", course, item: item.id })}
-              onClick={(e) => {
-                // Ctrl, Cmd and Shift still open it in a new tab or window.
-                if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
-                e.preventDefault();
-                onOpen(item.id);
-              }}
-            >
+            <ItemLink course={course} item={item.id} onOpen={onOpen}>
               <span className="name">{item.title}</span>
               {test ? (
                 <span className="result">{`Best ${test.correct} of ${test.total}`}</span>
               ) : isDone(c, item.id) && !(item.id in c.lessons) ? (
                 <span className="result muted">Tested out</span>
               ) : isDone(c, item.id) ? (
-                <span className="result right">
-                  <Mark right />
-                  Done
-                </span>
+                <Done />
               ) : c.runs[item.id] ? (
                 <span className="result muted">Started</span>
               ) : null}
-            </a>
+            </ItemLink>
           </li>
         );
       })}

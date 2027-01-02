@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { COURSES } from "../content/courses/catalog.js";
 import { REVIEW, reviewIds } from "../shared/course.js";
 import { mergeProgress } from "../shared/merge.js";
@@ -243,6 +243,9 @@ function DrillWaiting({ failed }: { failed: boolean }) {
   );
 }
 
+/** The labs bring a pretend computer with them, which only loads when one is opened. */
+const LabScreen = lazy(() => import("./labs/LabScreen.js"));
+
 type CourseAreaProps = {
   route: Extract<Route, { screen: "course" | "item" }>;
   progress: Progress;
@@ -254,20 +257,26 @@ type CourseAreaProps = {
 /** Loads the course in the address, then shows its contents or one of its lessons. */
 function CourseArea({ route, ...rest }: CourseAreaProps) {
   const { course, failed } = useCourse(route.course);
+  const lab = route.screen === "item" ? course?.labs?.find((l) => l.id === route.item) : undefined;
+  if (course && lab) {
+    return (
+      <Suspense fallback={<Opening what="lab" />}>
+        <LabScreen key={lab.id} course={course} lab={lab} progress={rest.progress} onChange={rest.onChange} go={rest.go} />
+      </Suspense>
+    );
+  }
   if (course && route.screen === "item") return <ItemScreen key={route.item} course={course} itemId={route.item} {...rest} />;
   if (course) return <CourseScreen course={course} {...rest} />;
   return <Waiting failed={failed} known={COURSES.some((c) => c.id === route.course)} go={rest.go} />;
 }
 
+const Opening = ({ what }: { what: string }) => (
+  <p className="column body" role="status">{`Opening the ${what}…`}</p>
+);
+
 function Waiting({ failed, known, go }: { failed: boolean; known: boolean; go: (to: Route) => void }) {
   useLook("courses");
-  if (!failed) {
-    return (
-      <p className="column body" role="status">
-        Opening the course…
-      </p>
-    );
-  }
+  if (!failed) return <Opening what="course" />;
   return (
     <div className="column body page">
       <p role="alert">{known ? "The course did not load. Check your connection." : "There is no such course."}</p>

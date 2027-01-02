@@ -278,6 +278,49 @@ code { padding: 1px 5px; border-radius: 4px; background: color-mix(in srgb, curr
 .again summary { padding-block: 12px; font-weight: 500; cursor: pointer; }
 .again .prose { padding-bottom: 16px; font-size: 17px; }
 
+/* Labs */
+.lab section { margin-top: 32px; }
+.lab h3 { margin-bottom: 10px; font-size: 21px; }
+.lab .muted + .prose { margin-top: 16px; }
+.items .name .muted { display: block; font-weight: 400; }
+.finals > .muted { margin-top: 4px; }
+.terminal { border: 1px solid var(--control); border-radius: 10px; font-family: ui-monospace, Consolas, Menlo, monospace; font-size: 14px; line-height: 1.5; overflow: hidden; }
+.terminal:focus-within { outline: 3px solid var(--focus); outline-offset: 3px; }
+.terminal .scroll { min-height: 120px; max-height: min(420px, 55vh); padding: 12px 14px; background: var(--tile); overflow-y: auto; outline: 0; }
+.terminal .scroll > * + * { margin-top: 8px; }
+.terminal .scroll .muted { font-family: "Host Grotesk Variable", "Helvetica Neue", Arial, sans-serif; }
+.terminal pre { margin: 0; font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
+.terminal .line { font-weight: 600; white-space: pre-wrap; overflow-wrap: anywhere; }
+.terminal .at { color: var(--quiet); font-weight: 400; }
+.terminal form { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; padding: 0 14px; border-top: 1px solid var(--line); }
+.terminal form .at { max-width: 100%; overflow-wrap: anywhere; }
+/* Under 16px, an iPhone zooms in on the field. */
+.terminal input { flex: 1 1 260px; min-width: 0; min-height: 52px; padding: 0; border: 0; outline: 0; background: transparent; color: inherit; font: inherit; font-size: 16px; }
+.signs.many { flex-wrap: wrap; }
+.signs.many button { flex: 1 0 44px; }
+.signs.many button:first-child { font-size: 15px; }
+.editor label { display: block; margin-bottom: 8px; font-weight: 500; overflow-wrap: anywhere; }
+.editor textarea { display: block; width: 100%; padding: 12px 14px; border: 1px solid var(--control); border-radius: 10px; background: var(--tile); color: inherit; font: 16px/1.5 ui-monospace, Consolas, Menlo, monospace; resize: vertical; }
+.editor .row { margin-top: 12px; }
+.goals { padding: 0; list-style: none; }
+.goals li { display: flex; gap: 12px; padding-block: 12px; }
+.goals li + li { border-top: 1px solid var(--line); }
+.goals .sign { flex: none; display: grid; place-items: center; width: 22px; height: 26px; }
+.goals .sign:empty::before { content: ""; width: 14px; height: 14px; border: 2px solid var(--control); border-radius: 50%; }
+.goals .right .sign { color: var(--right); }
+.goals .wrong .sign { color: var(--wrong); }
+.goals .said { margin-top: 2px; color: var(--quiet); }
+.checked { min-height: 28px; margin-block: 4px 10px; font-weight: 600; }
+.hints { margin-bottom: 16px; padding-left: 24px; }
+.hints li + li { margin-top: 10px; }
+.recap { padding: 18px 20px; border: 1px solid var(--right); border-radius: 10px; background: var(--right-fill); }
+.solution { margin-top: 20px; }
+.solution h4 { margin: 0 0 10px; font-size: 18px; font-weight: 600; }
+.solution ol { padding-left: 24px; }
+.solution li + li { margin-top: 16px; }
+.solution pre { margin: 0 0 6px; padding: 10px 14px; border-radius: 10px; background: var(--tile); font-size: 16px; line-height: 1.5; white-space: pre-wrap; }
+.solution pre code { padding: 0; background: none; }
+
 /* Progress */
 .progress .body { padding-top: 16px; }
 .progress section { padding-block: 32px; }

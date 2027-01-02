@@ -1,5 +1,6 @@
 import { problemsInMarks } from "../marks.js";
 import { validateBodies, type Problem } from "../validate.js";
+import type { Lab } from "../../labs/types.js";
 import { itemsOf, LEVELS, type Block, type Course, type CourseInfo } from "./types.js";
 
 /** What fits on a phone without scrolling sideways. */
@@ -17,6 +18,12 @@ export function validateCourse(course: Course, info: CourseInfo): Problem[] {
   if (info.units !== course.units.length) add(course.id, `the catalog says ${info.units} units, the course has ${course.units.length}`);
   if (info.items !== items.length) add(course.id, `the catalog says ${info.items} items, the course has ${items.length}`);
   if (info.questions !== questions.length) add(course.id, `the catalog says ${info.questions} questions, the course has ${questions.length}`);
+
+  const labs = course.labs ?? [];
+  if (info.labs !== labs.length) add(course.id, `the catalog says ${info.labs} labs, the course has ${labs.length}`);
+  for (const lab of labs) for (const message of problemsInLab(lab, course)) add(lab.id, message);
+  for (const id of labs.map((l) => l.id).filter((x, i, all) => all.indexOf(x) !== i)) add(id, "duplicate lab id");
+  if (course.units.some((u) => u.id === "lab")) add("lab", "this id is taken by the labs");
 
   const sizes = Object.fromEntries(course.units.map((u) => [u.id, u.lessons.length + 1]));
   if (JSON.stringify(info.sizes) !== JSON.stringify(sizes)) add(course.id, `the catalog needs the sizes ${JSON.stringify(sizes)}`);
@@ -57,6 +64,20 @@ export function validateCourse(course: Course, info: CourseInfo): Problem[] {
     }
   }
   return problems;
+}
+
+function problemsInLab(lab: Lab, course: Course): string[] {
+  const out: string[] = [];
+  if (!/^lab(-[a-z]+)+$/.test(lab.id)) out.push("lab id must be lab-<words>");
+  if (!course.units.some((u) => u.id === lab.unit)) out.push(`there is no unit ${lab.unit}`);
+  if (lab.title.trim().length < 3) out.push("title is too short");
+  if (lab.goals.length < 2) out.push("needs at least 2 goals");
+  if (lab.hints.length < 3) out.push("needs at least 3 hints");
+  if (lab.solution.length === 0 || lab.otherWays.length === 0) out.push("needs a solution and another way that is accepted");
+  for (const block of [...lab.task, ...lab.recap]) out.push(...problemsIn(block).map((m) => `${m}: ${block.slice(0, 40)}`));
+  for (const text of [...lab.hints, ...lab.goals.map((g) => g.text), ...lab.solution.map((s) => s.say)]) out.push(...problemsInMarks(text).map((m) => `${m}: ${text.slice(0, 40)}`));
+  for (const s of lab.sources ?? []) if (!URL.canParse(s.url) || new URL(s.url).protocol !== "https:") out.push(`source is not an https address: ${s.url}`);
+  return out;
 }
 
 /** Mistakes in the small text format of a block, which would show up as stray marks on the page. */

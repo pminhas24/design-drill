@@ -9,6 +9,7 @@ import { network } from "./07-network.js";
 import { scripts } from "./08-scripts.js";
 import { disks } from "./09-disks.js";
 import { rescue } from "./10-rescue.js";
+import { labs } from "./labs/index.js";
 import { capstone, finalTest } from "./11-finals.js";
 
 export const linux: Course = {
@@ -16,4 +17,5 @@ export const linux: Course = {
   title: "Linux and the Command Line",
   units: [start, files, text, pipes, permissions, services, network, scripts, disks, rescue],
   finals: [finalTest, capstone],
+  labs,
 };

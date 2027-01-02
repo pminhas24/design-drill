@@ -20,3 +20,20 @@ test and a capstone. About half of the questions ask for a typed command.
 
 The lessons use Ubuntu 24.04 and say where a Mac or another distribution differs. **Careful** marks commands that can delete data or
 lock you out. The commands that can be run safely were run in a throwaway Ubuntu 24.04 container.
+
+## Labs
+
+Optional tasks in a practice terminal. Its output is compared with a real Ubuntu 24.04 (see [CONTRIBUTING.md](../CONTRIBUTING.md#the-practice-terminal)).
+
+| Lab | Goes with unit |
+|---|---|
+| Find the lost recording | 2 |
+| Tidy up a full folder | 2 |
+| Three lists become one | 4 |
+| Read a web server's log | 4 |
+| Close what stands open | 5 |
+| A folder for the team | 5 |
+| A service that does not start | 6 |
+| Write a backup script | 8 |
+| The disk is full | 9 |
+| Repair the shop | 10 |

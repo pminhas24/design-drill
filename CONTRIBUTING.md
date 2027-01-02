@@ -40,3 +40,36 @@ A course has units, a unit has short lessons and a quiz, and the course can end 
 - In a security lesson, explain how an attack works so that people can spot and stop it. Leave out working malware and steps
   for attacking real systems.
 - After writing, answer every question again without looking at the key.
+
+# Adding a lab
+
+A lab gives a realistic task, lets people try things in any sensible order, and checks the result instead of one exact answer.
+`src/content/courses/linux/labs` has examples, and the types are in `src/labs/types.ts`.
+
+1. Write the lab in the `labs` folder of its course, add it to the list in `labs/index.ts`, and raise `labs` in `catalog.ts`.
+2. Give it an id of the form `lab-<words>`. It is never renamed or reused, because progress is stored by it.
+3. Write the task, at least two goals, at least three hints (from a nudge to nearly the answer), one solution, and a short recap.
+4. Each goal's `check` looks at the state and returns `null`, or says what is still missing without giving the way away. Never
+   check which commands were used, only what came out of them.
+5. List other good ways in `otherWays`. The tests run them all, and the solution, and check that the start does not count as done.
+
+- Labs are optional. They must not change scores, streaks, the drill, or a course someone has finished.
+- Everything works by touch and by keyboard, on a screen 320 pixels wide, and without a connection.
+- Use made-up companies, people and addresses. For addresses, take the ranges kept for examples (192.0.2.0/24, 198.51.100.0/24,
+  203.0.113.0/24) and names that end in `.example`. Teach defense: no working attack on a real system.
+
+## The practice terminal
+
+`src/labs/shell` is a small pretend Linux computer. It is data in memory: it never runs anything on a real one, and never uses `eval`.
+Commands are in `commands/`. One that is not there, or an option it lacks, must say so clearly and not fail in a strange way.
+
+Its output is compared with a real Ubuntu 24.04. After you add a command or a lab, add lines to `testing/cases.ts` (a lab's solutions
+are included by themselves) and run this, which needs Docker and takes under a minute:
+
+```sh
+npx tsx src/labs/shell/testing/real.ts
+```
+
+It starts throwaway containers without a network, and writes what the real commands printed to `testing/real.json`. `npm test` compares
+the practice terminal with that file. Services, processes and disks (`systemctl`, `journalctl`, `ps`, `kill`, `curl`, `ss`, `df`) do not work in
+such a container. They were compared by hand with a container that runs systemd, and show less detail than the real ones.

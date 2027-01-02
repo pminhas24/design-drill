@@ -1,3 +1,4 @@
+import type { Lab } from "../../labs/types.js";
 import type { QuestionBody } from "../types.js";
 
 export const LEVELS = ["Beginner", "Intermediate", "Advanced"] as const;
@@ -48,6 +49,8 @@ export type Course = {
   units: Unit[];
   /** Tests at the end of the course, such as the final test. */
   finals: Test[];
+  /** Optional tasks to try out what was learned. They count for nothing else. */
+  labs?: Lab[];
 };
 
 /** What the app knows about a course before it is opened. */
@@ -61,6 +64,7 @@ export type CourseInfo = {
   /** Lessons, quizzes and tests. */
   items: number;
   questions: number;
+  labs: number;
   /** The number of lessons and tests in each unit, by unit id. */
   sizes: Record<string, number>;
   load: () => Promise<Course>;
